@@ -1,6 +1,46 @@
 # Releases and controlled project adoption
 
-## Unpublished local follow-up
+## ENG-17 integration candidate
+
+ENG-12 was merged to main at `c59fe84dc327971b22138014cb7877b9823bffd4`.
+ENG-13 through ENG-16 were subsequently integrated into
+`codex/token-context-efficiency-dev`; ENG-17 starts at
+`07224d98295ccefd0d6e33d496c1805af8be91cb`. This follow-up prepares future
+scaffolds and adoption; it does not release that integration branch to main,
+create a tag, upgrade applications or certify role performance.
+
+The factory metadata remains `1.0.0-pre.5`. Use an exact independently reviewed
+commit/tree to distinguish candidates. Shared contract 1.1.0, PM 1.2.0, all other
+prompts, registry and skill metadata are unchanged. The
+[bounded assessment](implementation/ENG-17.md) records why shortening was rejected.
+The installer/bootstrap and managed file set are unchanged; project context and
+profiles live in the existing [AGENTS template](../templates/project/AGENTS.md).
+
+For a future scaffold, run the existing bootstrapper from the reviewed checkout
+with an explicit selected operational role list. Include `project-manager` if a
+new conversation should default to PM; the existing five-role bootstrap default
+does not include PM and must refuse an unqualified default rather than substitute
+a factory/global role. Only selected prompt/skill pairs, the shared contract and
+registry enter the managed manifest. AI Systems Architect/CTO and Lyra source are
+never bundled. Populate project requirements and links before live delivery;
+creating a scaffold does not make its tickets ready or its empty test suite pass.
+
+For an existing application, use the controlled pack procedure below only under
+separate authorization. It preserves the same ordered roles and refuses conflicts.
+ENG-17's AGENTS changes are **project-owned template guidance**, outside that
+manifest: installing a pack does not adopt them. If wanted, propose a separate
+reviewed project-policy diff, retaining local requirements, checks and decisions.
+Review only references available in that application's selected pack and docs;
+do not copy links to factory-only role-selection/coordinator/evaluation runbooks.
+Retain an earlier project commit for an explicit reviewed rollback of that policy.
+Never rerun bootstrap over an existing directory or rewrite hashes to hide edits.
+
+Factory Pilot and Job Search repositories/pins are unchanged by this ticket.
+Job Search stays paused and ENG-4 stays open. Synthetic fixture checks establish
+packaging/refusal behavior only; comparative model runs remain separately bounded
+and unauthorized here. Integration Review/QA must name the actual submitted head.
+
+## ENG-12 initial local follow-up (historical)
 
 `1.0.0-pre.5` is the ENG-12 local role-selection candidate. Registry schema 2
 adds aliases, scope, PM default and a separate owner-only AI Systems Architect.
@@ -57,6 +97,11 @@ For rollback, create a new PR restoring only managed files plus their manifest
 from the recorded previous project commit. Preserve unrelated application work
 and project-owned tooling; rerun checks and obtain owner approval. Do not reset
 shared history, silently edit generated prompts, or move an existing release tag.
+Alternatively, an explicitly reviewed update from the exact previous factory
+source may restore the same managed file set/roles through the installer; all
+current destination hashes must still match. A local conflict must be resolved
+explicitly first. Recheck selected pins and recover/reselect the conversation's
+role after either update or rollback; stale checkpoints never silently upgrade.
 
 ## First controlled adoption
 

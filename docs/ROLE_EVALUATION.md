@@ -1,7 +1,25 @@
 # Role candidate evaluation
 
 Date: 2026-12-10. Tracking: ENG-4. Status: authored candidates, not independently
-accepted professional roles. Factory candidate version: 1.0.0-pre.4.
+accepted professional roles. Factory candidate metadata: 1.0.0-pre.5; identify
+integration follow-ups by exact commit. Operational versions remain as below.
+
+## Bounded template adoption assessment (ENG-17)
+
+The [Lyra DEEP assessment](implementation/ENG-17.md) retains shared contract 1.1.0
+and PM 1.2.0 byte-for-byte. The existing project AGENTS template now contains
+portable context/recovery and execution-profile guidance with local references.
+No role/skill/registry version change, managed file expansion or application
+upgrade is part of this follow-up. See [controlled adoption](RELEASES.md).
+
+Offline acceptance exercises fresh generated artifacts, selected operational-only
+packs, local link resolution, same-role updates/explicit rollback, atomic refusal
+of local conflicts, all selected hashes, missing-PM refusal and owner-role
+exclusion. These are deterministic packaging tests, not model-output comparisons.
+Independent Review/QA must assess semantics and these criteria at the submitted
+head; author checks are not independent acceptance. The future comparison protocol
+below remains pending. ENG-4 stays open and Job Search paused; neither shorter
+context nor passing fixtures establishes savings or professional certification.
 
 ## Authoring record
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased integration follow-up — ENG-17, 2026-12-10
+
+- Applied unchanged Lyra DEEP to a bounded shared-contract/PM assessment. Retained
+  contract 1.1.0 and PM 1.2.0 bytes: portable authority and role-specific decisions
+  cannot be replaced by references to factory-only runbooks in installed packs.
+- Added portable context/recovery and advisory execution profiles to the existing
+  project AGENTS template; no managed file set, installer or role-version change.
+- Added synthetic scaffold/update/rollback, conflict and selection-pin regressions
+  and documented separate adoption of project-owned guidance. Existing application
+  snapshots stay unchanged. Factory metadata remains 1.0.0-pre.5; identify this
+  integration candidate by exact commit, not a moving branch or a new release tag.
+- No main release, application upgrade, model comparison, measured savings or
+  professional-role acceptance is implied. ENG-4 remains open; Job Search paused.
+
 ## 1.0.0-pre.5 — unpublished local candidate, 2026-12-10
 
 - Added conversation-local selection instructions, English/Russian aliases,
