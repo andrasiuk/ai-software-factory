@@ -4,10 +4,45 @@ Owner request: [MASTER TASK](requirements/MASTER_TASK.md). Audit date: 2026-12-1
 (Europe/Warsaw). Initial branch: `setup/factory-v1`; current follow-up branch:
 `codex/factory-handover-checkpoint` after the approved PR 3 merge. Status is evidence-based.
 
-Current local work is ENG-12 on `codex/eng-12-persistent-role-selection`, based on
-`5f7663f`. The older branch checkpoints below remain historical. See the
-[readiness, design and verification record](implementation/ENG-12.md) for the
-owner-authorized local-only scope. No application work resumes.
+Current local work is ENG-13 on `codex/eng-13-offline-usage`, based on
+`codex/token-context-efficiency-dev` at `c59fe84dc327971b22138014cb7877b9823bffd4`.
+The [offline usage contract](ROLE_EVALUATION.md#offline-usage-measurement-eng-13)
+defines supported input, accounting limits and evaluation fixtures. Existing
+ENG-12 behavior and pinned role packs remain unchanged. The older branch
+checkpoints below are historical. No application work resumes.
+
+## ENG-13 implementation checkpoint
+
+Tech Lead 1.2.0, worker `efficiency_readiness`, accepted the bounded design and
+privacy addendum on 2026-12-10. The owner selected AI Systems Architect 1.0.0 for
+this factory-only AI-system change; reuse ADR 0001 and ENG-12 rather than changing
+role prompts or application packs. The coordinator verified the complete live
+ticket and Ready for Development in the UI after stale connector reads.
+No blocking dependencies, assignee or conflicting claim were observed.
+The implementation worker recorded its advisory claim at 14:50 UTC; claim and
+In Progress state were read back successfully.
+
+SEC-1 applies to the private-file-to-public-summary boundary: bounded regular-file
+reads, strict types, fixed output fields and generic failures. Synthetic tests
+cover secret-like values, private paths, transcript text, arbitrary metadata,
+invalid numbers/structures, resource limits and unavailable files. Raw logs and
+diagnostics stay outside the checkout. Authentication, browser APIs, containers,
+production exposure and paid dependencies are N/A because no such boundary changes.
+
+The implementation adds one standard-library CLI, synthetic tests and additive
+evaluation documentation/template fields. Baseline checks passed 82 tests.
+The initial implementation passed 94 tests (exit 0), including 12 synthetic usage
+tests. Independent review then reproduced two compatibility blockers: native
+`token_usage_record` was ignored and the installed Guardian subagent source was
+misclassified. The implementation claim resumed at 15:01 UTC after live state and
+claim checks. The correction adds those exact adapters and synthetic regressions,
+including native/raw mirror deduplication with differing metadata coverage.
+Both review fixtures were synthetic; no private logs entered the checkout.
+The implementation suite and publication scans are recorded at handoff for the
+exact submitted commit; independent Review/QA and publication belong to the coordinator. No
+model evaluation, savings measurement, release to main or application upgrade
+is claimed. The claim is released to the coordinator at implementation handoff;
+the same implementation chat remains available for fixes.
 
 Owner amendment on 2026-12-10: both existing repositories and future products
 are public, with MIT for original work. This supersedes the original private
