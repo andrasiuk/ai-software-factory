@@ -14,6 +14,12 @@ An inaccessible source is a blocker for dependent work, not permission to guess.
   out of public packets. A new worker makes its own authorized role selection;
   a resumed worker verifies its retained checkpoint.
 - Approved scope and criterion IDs; covered IDs and remaining gaps.
+- Execution profile proposed (FAST/STANDARD/DEEP, or not recorded) and short
+  rationale; see the target's applicable profile guidance. Requested model/effort
+  and other settings separately from actually observed model/effort/settings,
+  client/surface/version, observation source/time and unknowns. Include tools,
+  fixture repository/commit/case when evaluating, and verified role pins above.
+  Profile labels do not change authority or prove settings took effect.
 
 ## Sources and authority
 
@@ -38,6 +44,10 @@ An inaccessible source is a blocker for dependent work, not permission to guess.
 - Failures, contradictions, defects, blockers, risks and unknowns, including
   missing sources, truncated/incomplete results and mandatory checks not run.
   Keep full diagnostics privately when needed; publish only sanitized evidence.
+- Profile escalation, if any: diagnosed cause, requested change, attempt/time
+  bounds and every failed/interrupted/corrective attempt. Link reviewed ENG-13
+  usage aggregates and coverage limits when measured; otherwise mark not-run.
+  Keep tokens/cache, context use, subscription allowance and API cost distinct.
 
 ## Claim and next action
 

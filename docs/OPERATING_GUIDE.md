@@ -23,6 +23,40 @@ For owner-requested coordination, use PM in [session coordinator mode](COORDINAT
 It assembles current context and proposes the next role; it does not dispatch
 workers or grant merge authority.
 
+## Manual model and effort selection
+
+Use the [profile criteria](COORDINATOR.md#advisory-execution-profiles-eng-16)
+to propose FAST, STANDARD or DEEP and record why. These names do not map to fixed
+model IDs or effort values. Start with the available default; a lower supported
+effort is a hypothesis for mechanical work, and a higher supported effort is a
+hypothesis for difficult work. Validate quality before recommending either.
+There is no verified universal cheapest model for all tasks.
+
+Official capability references, consulted **2026-12-10**:
+
+| Surface/source | Documented manual control and limit |
+| --- | --- |
+| [ChatGPT Work/Codex model guide](https://learn.chatgpt.com/docs/models) | Desktop uses the model/reasoning control under the composer; where a Power slider is shown, Advanced exposes model selection. Work web and IDE also have model/effort controls. Available models and effort choices vary; the guide describes Ultra as using subagents, so it is outside this ticket's authorization. |
+| [Codex CLI commands](https://learn.chatgpt.com/docs/developer-commands?surface=cli#set-the-active-model-with-model) | In an already authorized CLI session, `/model` offers available models and supported reasoning choices. Confirm the result with `/status`. The CLI's `/fast` is a separate catalog-dependent service tier, not the factory FAST profile; do not enable it for this task. |
+| [Codex changelog, CLI 0.175.0, 2026-12-09](https://learn.chatgpt.com/docs/changelog) and [upstream change/tests](https://github.com/openai/codex/pull/65357) | `-c`/`--config` overrides are deprecated and limited to legacy keys in that release. This guide supplies no configuration edits or universal flag recipe; verify the installed version before using version-specific syntax. |
+
+These are documentation observations, not proof of this session's selected model,
+effort, client build or account entitlement. Hosted Cloud controls and unattended
+API settings are not verified here; do not copy desktop/CLI syntax into them.
+If the current surface lacks a control, cannot show its effective value, or offers
+only an unavailable model/effort, record unavailable/unknown and the limitation.
+Do not silently substitute a model, install a client or edit account/config files.
+Documentation may change; refresh the product-specific source before future use.
+
+Manual selection is for separately authorized work. ENG-16 changes guidance and
+templates only: no settings changes, hidden model calls, new workers, benchmarks
+or paid tiers. Preserve the [cost policy](COST_POLICY.md). A proposed/requested
+setting stays separate from a value actually reported by the client or run record;
+record the observation source and time, and retain mismatches. Available tool
+arguments alone do not prove current settings. Copy only sanitized observations,
+never account exports. Use [the existing evaluation record](ROLE_EVALUATION.md#execution-profile-record)
+and [ENG-13 metrics](ROLE_EVALUATION.md#offline-usage-measurement-eng-13).
+
 ## Develop and hand off
 
 Read live state/dependencies/current claimant. Record and read back the claim.
