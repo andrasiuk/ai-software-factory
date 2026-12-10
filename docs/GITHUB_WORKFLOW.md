@@ -75,3 +75,12 @@ Follow [the security policy](SECURITY.md#before-every-publication-including-conn
 before sending any Git object or PR text. Public draft branches are already public
 before CI/merge review. Local hooks cannot intercept connector writes. The
 [publication audit](PUBLICATION_AUDIT.md) records bounded scan coverage and residual risks.
+
+## Authorized initial-history cleanup
+
+The owner's explicit 2026-12-10 privacy request authorized a one-time replacement
+of the initial factory task-branch history with a sanitized snapshot. This is
+complete for advertised Git refs; provider-side cached access remains pending.
+See [History cleanup](HISTORY_CLEANUP.md). Main protection was not weakened and
+no merge occurred. Normal no-force-push rules still apply. Use the clean local
+branch or a fresh clone; never merge or republish the private original history.

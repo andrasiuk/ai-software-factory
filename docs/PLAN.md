@@ -59,3 +59,12 @@ Git hooks, CI checks and scaffold rules; removed unnecessary host metadata from
 the candidate. Secret Protection and Push protection are enabled in both repos.
 These controls reduce risk; no claim of complete confidentiality or merge
 approval is made. Historical metadata is not removed by a new commit.
+
+## Authorized history cleanup — 2026-12-10
+
+The owner subsequently authorized removal of historical personal paths and host
+metadata. The initial factory task branch was replaced with a clean snapshot,
+its file tree preserved, and all advertised branch/PR refs were checked. Full
+Git-history scanning passed. Anonymous old-object URLs still return the obsolete
+content: GitHub Support cleanup remains required. See [cleanup status](HISTORY_CLEANUP.md).
+This privacy follow-up does not establish full MVP acceptance or authorize merge.

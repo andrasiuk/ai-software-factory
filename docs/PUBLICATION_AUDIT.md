@@ -1,8 +1,9 @@
 # Public content audit — 2026-12-10
 
 Scope: AI Software Factory draft PR 1, its published main/task-branch history,
-current local candidate, publication tooling and language policy. The owner's
-request authorizes this hardening; it does not authorize merging or history rewriting.
+current local candidate, publication tooling and language policy. The initial request authorized hardening without a merge or history rewrite.
+The later explicit history-cleanup authorization and outcome are recorded in
+[History cleanup](HISTORY_CLEANUP.md).
 
 ## Findings and remediation
 
@@ -18,7 +19,9 @@ in the candidate. Historical QA JSON is explicitly marked as sanitized; its
 original test results/commit identifiers remain historical, not a new QA run.
 Relevant runtime versions and public resource links remain for reproducibility.
 Local original history is preserved and must still not be pushed publicly.
-The already published history retains earlier metadata; no history was rewritten.
+At this checkpoint the old history still retained metadata. A later authorized
+rewrite removed it from branch ancestry; provider-side cleanup remains pending.
+See [History cleanup](HISTORY_CLEANUP.md).
 
 New controls: a standard-library scanner with exact-index/tree/history modes,
 commit/push hooks, CI integration, expanded ignore rules and sanitized reporting

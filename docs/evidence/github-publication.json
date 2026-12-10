@@ -2,18 +2,18 @@
   "date": "2026-12-10",
   "repository": "andrasiuk/ai-software-factory",
   "pr": "https://github.com/andrasiuk/ai-software-factory/pull/1",
-  "draft": true,
   "merged": false,
-  "source": "cf7ed3cb56525d766cbb3d5539b1d9a49b7ebc30",
-  "remote": "b0bf50a6173765c92cfee9cd025d708d96ca3bbd",
-  "tree": "2d781cec6a46616133081ad372f44d7e2d7cf907",
+  "publication": "Owner-authorized sanitized initial-history replacement; earlier snapshot receipt superseded",
+  "replacement_snapshot": "7a8490154363c8713818c16aff4b2b774d0b77b7",
+  "preserved_tree": "38595493e39860273d727ecf5e0334b603142efb",
   "tree_diff_exit": 0,
-  "independent_review": "PASS for exact source/tree",
-  "workflow_run_id": 48492062871,
-  "job_id": 148965100933,
-  "tested_merge_sha": "ef3162f3ba4f0c624a4f118a32a690504ef3a922",
-  "conclusion": "success",
-  "tests": 33,
-  "workflow_run_url": "https://github.com/andrasiuk/ai-software-factory/actions/runs/48492062871",
-  "publication": "Clean snapshots via connector; original local history with Lyra not published"
+  "history_scan": {
+    "commits": 3,
+    "file_revisions": 143,
+    "findings": 0
+  },
+  "pre_rewrite_tests": 48,
+  "provider_cleanup": "pending: anonymous old-object access still succeeds",
+  "current_delivery_evidence": "PR body contains final head and hosted CI evidence",
+  "private_backup": "Stored outside the tracked worktree; never republish"
 }
