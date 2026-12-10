@@ -1,5 +1,13 @@
 # Lyra provenance and evaluation
 
+ENG-17 follow-up: the existing installation was read and applied in DEEP mode to
+the bounded contract/PM assessment and portable project instructions. Its source
+hash remains unchanged; no source or support file was edited or distributed.
+The contract and PM prompt were deliberately retained byte-for-byte, with their
+separate versions unchanged. The application pointer in `agents/lyra-source.json`
+now names [the assessment and validation record](implementation/ENG-17.md).
+Editorial and offline checks do not establish comparative model performance.
+
 ENG-12 follow-up: the same unchanged installation and support metadata were read
 for the owner-source AI Systems Architect and conversation selection contract.
 See [source correspondence and validation limits](implementation/ENG-12-authoring.md).

@@ -2,6 +2,65 @@
 
 ## Current checkpoint
 
+2026-12-10: ENG-17 is the current factory task on
+`codex/eng-17-prompt-template-efficiency`, based on integration branch
+`codex/token-context-efficiency-dev` at
+`07224d98295ccefd0d6e33d496c1805af8be91cb`. ENG-16 is Done after PR 9 merged
+at that head. ENG-12 remains merged to main at
+`c59fe84dc327971b22138014cb7877b9823bffd4`; dev integration is not a main release
+or application upgrade. ENG-4 stays open and Job Search remains paused.
+
+The live [ENG-17 ticket](https://linear.app/aliaksei-andrasiuk/issue/ENG-17/optimize-duplicated-instructions-with-lyra-deep-and-prepare-controlled)
+is canonical scope and acceptance. Independent Tech Lead readiness accepts ADR
+0001 and ENG-12 reuse conditional on ENG-16 integration. AI Systems Architect
+1.0.0, implementation chat 5, verified that integration, current head, Ready for
+Development and no assignee/delegate/conflicting claim. The advisory claim and
+In Progress were written sequentially and read back at 15:46 UTC. Parent
+coordinator owns publication, independent current-head Review/QA and the
+owner-authorized dev-only merge. No main merge, application/settings change,
+paid service, model run or further worker launch is authorized here.
+
+### ENG-17 implementation and author validation
+
+The [assessment and criterion evidence](implementation/ENG-17.md) records actual
+Lyra DEEP use and unchanged source provenance. Shared contract 1.1.0 and PM 1.2.0
+remain byte-for-byte unchanged after the bounded deduplication assessment:
+installed packs still need their portable rules and role-specific responsibilities.
+All other role prompts, wrappers and registry metadata remain unchanged.
+
+The existing project AGENTS template gains task-selected context, freshness and
+local advisory profile guidance. Generated apps need no factory-only runbook.
+Installer/bootstrap/resolver code and managed file sets remain unchanged.
+Project-owned policy adoption is separate from same-role managed updates, with
+explicit conflict resolution, reviewed rollback and pin recovery. No existing
+application was touched. Factory metadata remains 1.0.0-pre.5; exact commits
+identify integration candidates, not a main release or professional acceptance.
+
+`python3 scripts/check.py` passed all 101 offline tests on Python 3.14.4, exit 0,
+including the five new scaffold/update/refusal/pin regressions. Targeted
+`python3 -m unittest discover -s tests -p test_installation.py -v` and
+`python3 -m unittest discover -s tests -p test_role_selection.py -v` passed
+19 and 23 tests respectively, exit 0. `git diff --check` passed, exit 0.
+Inline Python assertions, exit 0, compared all role/contract/wrapper, registry
+and helper bytes to the base; verified the unchanged installed Lyra hash and
+metadata except the application pointer; preserved prior plan history; and
+confirmed the exact ten-file scope. Live ENG-4 remains In Progress.
+
+Final staged/tree/history publication scans and commit/tree are reported in the
+handoff receipt. These are author checks, not independent Review/QA or model-output
+evaluations. Independent acceptance remains pending at handoff; the coordinator
+must obtain it for the submitted head before the dev merge. Claim release requires
+a Linear readback; this chat remains available for fixes. No remote publication
+or merge is performed by this worker.
+
+## Historical checkpoints
+
+Everything below preserves dated evidence and earlier plans, including former
+"current" branches and pending gates. Use the checkpoint above for current work;
+historical status is not live Linear state or authority for a new action.
+
+### ENG-16 checkpoint (historical)
+
 2026-12-10: ENG-16 is the current factory task on
 `codex/eng-16-execution-profiles`, based on integration branch
 `codex/token-context-efficiency-dev` at `9e867e0057d15f920c0af8ac6e3b22216cce5fd7`.
@@ -20,7 +79,7 @@ sequentially and read back at 15:34 UTC. Parent coordinator owns publication,
 independent current-head Review/QA and the authorized dev merge; no main merge,
 application/settings change, model run or further worker launch is authorized.
 
-### ENG-16 implementation and author validation
+#### ENG-16 implementation and author validation
 
 Only the six ticket-listed files change: coordinator, operating, role-evaluation
 and plan documentation, plus handoff and role-evaluation report templates.
@@ -66,12 +125,6 @@ Exact staged/tree/history publication scans and final commit/tree are reported a
 handoff. Independent Review/QA must assess the submitted head before the parent
 merges it. Claim release requires a Linear readback at handoff; this chat remains
 available for fixes. No remote publication or merge is performed by this worker.
-
-## Historical checkpoints
-
-Everything below preserves dated evidence and earlier plans, including former
-"current" branches and pending gates. Use the checkpoint above for current work;
-historical status is not live Linear state or authority for a new action.
 
 ### ENG-15 checkpoint (historical)
 

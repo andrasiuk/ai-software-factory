@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import select_role
+from bootstrap_project import bootstrap
 from install_skills import build_pack, install
 from select_role import digest, registry_errors, resolve
 
@@ -279,6 +280,39 @@ class RoleSelectionTests(unittest.TestCase):
         (self.target / '.factory/manifest.json').unlink()
         with self.assertRaises(ValueError):
             resolve(self.target, 'QA')
+
+    def test_generated_scaffold_checks_each_selected_pin_without_writes(self):
+        target = bootstrap(self.target / 'sample', 'sample', ['project-manager', 'qa-engineer'])
+        selected = resolve(target, 'QA')
+        pins = selected['checkpoint']['instruction_sha256']
+        for relative in ['.factory/registry.json', *pins]:
+            with self.subTest(relative=relative):
+                path = target / relative
+                original = path.read_bytes()
+                path.write_bytes(original + b'\n')
+                before = {p: p.read_bytes() for p in target.rglob('*') if p.is_file()}
+                with self.assertRaisesRegex(ValueError, 'pin mismatch'):
+                    resolve(target, 'QA', selected['checkpoint'])
+                self.assertEqual(before, {p: p.read_bytes() for p in target.rglob('*') if p.is_file()})
+                path.write_bytes(original)
+        self.assertEqual(resolve(target, current=selected['checkpoint']), selected)
+
+    def test_default_scaffold_missing_pm_and_owner_roles_do_not_fall_back(self):
+        target = self.target / 'sample'
+        result = subprocess.run([sys.executable, str(ROOT / 'scripts/bootstrap_project.py'),
+                                 '--target', str(target), '--name', 'sample'],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        before = {p: p.read_bytes() for p in target.rglob('*') if p.is_file()}
+        for choice in (None, 'PM', 'CTO', 'AI Architect', 'ai-systems-architect'):
+            with self.subTest(choice=choice), self.assertRaisesRegex(ValueError, 'role unavailable'):
+                resolve(target, choice)
+        self.assertEqual(resolve(target, 'QA')['role_id'], 'qa-engineer')
+        self.assertEqual(before, {p: p.read_bytes() for p in target.rglob('*') if p.is_file()})
+        forbidden = self.target / 'forbidden'
+        with self.assertRaises(ValueError):
+            bootstrap(forbidden, 'forbidden', ['project-manager', 'ai-systems-architect'])
+        self.assertFalse(forbidden.exists())
 
     def test_manifest_registry_version_and_owner_injection_are_rejected(self):
         install(self.target, ['qa-engineer'])
