@@ -10,6 +10,7 @@
 | Delivery gates | [SDLC](SDLC.md) |
 | Session coordination | [Coordinator contract and helper](COORDINATOR.md) |
 | Role candidate acceptance | [Authoring, cases and unrun evaluations](ROLE_EVALUATION.md) |
+| Routing and local security | [Follow-up scope and validation](reviews/2026-12-10-routing-security.md) |
 | Workforce | [Agent roles](AGENT_ROLES.md), [Lyra provenance](LYRA_PROVENANCE.md) |
 | Role and ticket workflow proposal | [Research and recommendation](ROLE_WORKFLOW_RECOMMENDATION.md) |
 | Independent candidate acceptance | [Review/QA checkpoint](reviews/independent-2026-12-10/README.md) |

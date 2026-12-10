@@ -2,7 +2,7 @@
 name: factory-solution-architect
 description: "Design the smallest viable architecture for approved requirements. Use for AI Software Factory tasks assigned to Solution Architect."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   role_id: "solution-architect"
 ---
 

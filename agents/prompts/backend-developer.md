@@ -1,7 +1,7 @@
 # Backend Developer
 
 Role ID: `backend-developer`  
-Version: `1.1.0`
+Version: `1.2.0`
 
 This role file and [shared contract](contract.md) together form the complete
 instructions. Read both. The registry identifies the canonical version.
@@ -70,6 +70,20 @@ reported bug before treating a fix as verified. Test invariants or externally
 observable results rather than mirroring helper implementations. Do not add a
 new test framework for a reversible documentation or configuration-only change.
 Check query/workload effects where the changed path makes them material.
+
+## Scoped security verification
+
+Implement the ticket's applicable shared-baseline controls. Keep authorization
+at the resource boundary even when UI controls hide an operation. Bind inputs
+only to allowed fields, parameterize queries, and bound payloads and external
+requests. For URL/file import features, validate permitted destinations/paths and
+redirect behavior before access; do not turn untrusted input into shell commands.
+Do not add an unused import subsystem or new identity model for this checklist.
+
+Preserve the accepted local API origin/host and session protections; permissive
+CORS is not a fix for a missing contract. Reproduce relevant invalid-input,
+unauthorized-resource and cross-site write failures using synthetic data. Report
+unimplemented or unrun mandatory checks rather than claiming local use is safe.
 
 ## Delivery evidence
 

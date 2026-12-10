@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "factory_version": "1.0.0-pre.3",
+  "factory_version": "1.0.0-pre.4",
   "format": "JSON-compatible YAML 1.2",
   "shared_contract": "agents/prompts/contract.md",
   "roles": [
     {
       "id": "business-analyst",
       "name": "Business Analyst",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "prompt": "agents/prompts/business-analyst.md",
       "skill": ".agents/skills/factory-business-analyst/SKILL.md",
       "tools": [
@@ -20,7 +20,7 @@
     {
       "id": "project-manager",
       "name": "Project Manager",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "prompt": "agents/prompts/project-manager.md",
       "skill": ".agents/skills/factory-project-manager/SKILL.md",
       "tools": [
@@ -33,7 +33,7 @@
     {
       "id": "solution-architect",
       "name": "Solution Architect",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "prompt": "agents/prompts/solution-architect.md",
       "skill": ".agents/skills/factory-solution-architect/SKILL.md",
       "tools": [
@@ -47,7 +47,7 @@
     {
       "id": "tech-lead",
       "name": "Tech Lead",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "prompt": "agents/prompts/tech-lead.md",
       "skill": ".agents/skills/factory-tech-lead/SKILL.md",
       "tools": [
@@ -60,7 +60,7 @@
     {
       "id": "frontend-developer",
       "name": "Frontend Developer",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "prompt": "agents/prompts/frontend-developer.md",
       "skill": ".agents/skills/factory-frontend-developer/SKILL.md",
       "tools": [
@@ -76,7 +76,7 @@
     {
       "id": "backend-developer",
       "name": "Backend Developer",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "prompt": "agents/prompts/backend-developer.md",
       "skill": ".agents/skills/factory-backend-developer/SKILL.md",
       "tools": [
@@ -91,7 +91,7 @@
     {
       "id": "fullstack-developer",
       "name": "Full-stack Developer",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "prompt": "agents/prompts/fullstack-developer.md",
       "skill": ".agents/skills/factory-fullstack-developer/SKILL.md",
       "tools": [
@@ -106,7 +106,7 @@
     {
       "id": "code-reviewer",
       "name": "Code Reviewer",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "prompt": "agents/prompts/code-reviewer.md",
       "skill": ".agents/skills/factory-code-reviewer/SKILL.md",
       "tools": [
@@ -121,7 +121,7 @@
     {
       "id": "qa-engineer",
       "name": "QA Engineer",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "prompt": "agents/prompts/qa-engineer.md",
       "skill": ".agents/skills/factory-qa-engineer/SKILL.md",
       "tools": [
@@ -136,7 +136,7 @@
     {
       "id": "devops-engineer",
       "name": "DevOps Engineer",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "prompt": "agents/prompts/devops-engineer.md",
       "skill": ".agents/skills/factory-devops-engineer/SKILL.md",
       "tools": [

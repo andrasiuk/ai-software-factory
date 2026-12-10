@@ -34,6 +34,38 @@ A small task uses the technical ticket directly. A multi-step task can add one
 linked execution plan. The coordinator does not rewrite requirements into a
 second bespoke prompt. Stable role instructions and current task data stay separate.
 
+## Technical routing before implementation
+
+PM is the owner's delivery contact; Tech Lead owns the implementation-role
+recommendation and readiness. BA resolves unclear product behavior. Architect
+resolves material design gaps: a new system without accepted architecture,
+changed trust/access boundaries, new integrations, significant migrations or
+unresolved reliability tradeoffs. Existing accepted design can be reused; the
+absence of a new architecture stage needs a short reason, not a new approval.
+
+| Task boundary | Default next implementation role |
+| --- | --- |
+| UI with accepted API | Frontend |
+| Server/API/data behavior within accepted design | Backend |
+| Small end-to-end UI/API/persistence outcome | Full-stack |
+| Build, CI or local runtime | DevOps |
+| Independently complex UI and server work | Separate dependent Frontend/Backend tickets |
+
+Tech Lead records affected components, role/version, rationale, design reused or
+needed, dependencies and applicable security checks. PM arranges that handoff and
+tracks evidence. Role choice does not authorize parallel work, create a worker,
+or change scope. New scope or a design discovery triggers reassessment.
+
+For example, adding one field to an existing form/API/table can be a Full-stack
+slice. A server-only validation bug goes to Backend. Adding multi-user ownership
+to a single-user application first needs BA/owner requirements and Architect
+decisions, then technical decomposition. These are examples, not keyword routing.
+
+This technical selection happens through the role instructions. The helper below
+does not infer complexity, choose Architect/Tech Lead from ticket prose or judge
+security. Its Analysis route remains a BA handoff; PM must coordinate unresolved
+design/readiness work before supplying a ready implementation snapshot.
+
 ## Read-only helper
 
 ```bash
@@ -73,6 +105,9 @@ an application runtime.
 Use [the handoff template](../templates/reports/handoff.md), adding source
 revision/time, role version, relevant accepted decisions, scoped tool authority,
 verification commands and expected deliverable. Preserve canonical criterion IDs.
+Include the implementation-role rationale and applicable security criteria,
+control owners, checks and justified exceptions; reuse approved policy for
+unchanged boundaries. The shared contract carries the portable baseline.
 Do not put credentials, dumps or unnecessary account metadata into a packet.
 
 On resume, compare live ticket, claims and head with the last checkpoint. A changed

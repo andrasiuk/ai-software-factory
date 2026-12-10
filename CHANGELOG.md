@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0-pre.4 — routing and security candidate, 2026-12-10
+
+- Applied unchanged Lyra DEEP to Architect/Full-stack 1.1.0 and explicit PM/Tech
+  Lead implementation-role selection, reusing accepted design for small changes.
+- Added a portable shared-contract 1.1.0 application security baseline, including
+  local Docker. Distributed ownership across the existing roles and templates.
+- Updated BA/PM/Tech Lead/Backend/Frontend/Reviewer/QA to 1.2.0 and DevOps to 1.1.0;
+  Prompt Engineer remains 2.0.0. No new role, paid tool or automatic dispatch.
+- Preserved pinned application packs and the owner pause on Job Search. Role
+  performance and real application/runtime security remain separately unverified.
+
 ## 1.0.0-pre.3 — local candidate, 2026-12-10
 
 - Corrected current pilot merge summaries and restored unfinished role work.

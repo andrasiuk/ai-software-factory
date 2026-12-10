@@ -23,6 +23,9 @@ Cancelled requires an owner decision and reason. Done must reflect actual merge.
 - Exact target repository and relevant documents are known.
 - Dependencies are resolved; architecture decisions are available.
 - Test requirements are defined; no blocking question remains.
+- Tech Lead records the implementation role and rationale, reused or needed
+  architecture decisions, and applicable security criteria with owners/checks.
+  N/A and any exceptions need reasons; do not invent unrelated controls.
 - Required owner approval has evidence; no conflicting active worker claim.
 
 Tech Lead records the readiness decision. Only then may a Developer claim work.
@@ -37,6 +40,12 @@ session/worker performs review, with findings tied to that head. QA independentl
 uses a worker identity different from the implementer and maps each acceptance criterion to pass/fail/not-run evidence. Any mandatory
 failure, missing evidence or unresolved blocking finding prevents Ready to Merge.
 Fixes return to In Progress and pass review/QA again at the new head.
+
+Security criteria use the same evidence process as functional criteria. Reviewer
+inspects the changed boundaries; QA checks relevant negative outcomes and records
+runtime coverage separately from configuration inspection. Mandatory failed or
+not-run checks block merge readiness. This is a procedural policy; the gate
+script does not independently verify the supplied security claims.
 
 ## Ready to Merge and Definition of Done
 

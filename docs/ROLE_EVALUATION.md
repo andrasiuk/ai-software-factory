@@ -1,7 +1,7 @@
 # Role candidate evaluation
 
 Date: 2026-12-10. Tracking: ENG-4. Status: authored candidates, not independently
-accepted professional roles. Factory candidate version: 1.0.0-pre.3.
+accepted professional roles. Factory candidate version: 1.0.0-pre.4.
 
 ## Authoring record
 
@@ -10,11 +10,18 @@ its full 6-D method and editorial checks. Its SHA-256 still equals the recorded
 source hash in `agents/lyra-source.json`; neither source nor redistribution
 permissions changed. No Lyra source or third-party role package was copied.
 
-Backend, Frontend, BA, Tech Lead, Code Reviewer, QA and PM are now 1.1.0 candidates.
+At the first improvement checkpoint, Backend, Frontend, BA, Tech Lead,
+Code Reviewer, QA and PM became 1.1.0 candidates.
 Their canonical prompts, registry and skill metadata changed together. Shared
-contract 1.0.0 and tool authority remain unchanged. Solution Architect, Full-stack,
-DevOps and Prompt Engineer retain their previous versions. PM adds a session
-coordination mode; it remains one of eleven roles.
+contract 1.0.0 and tool authority were unchanged at that checkpoint. Solution
+Architect, Full-stack, DevOps and Prompt Engineer retained their previous versions.
+PM added a session coordination mode; it remains one of eleven roles.
+
+The subsequent owner-authorized routing/security update uses the same unchanged
+Lyra DEEP skill. Architect, Full-stack and DevOps are now 1.1.0; the seven roles
+above are 1.2.0; shared contract is 1.1.0. Prompt Engineer stays 2.0.0. Registry,
+wrappers and factory version move together. No tool authority or roster expansion.
+See [scope, cases and verification](reviews/2026-12-10-routing-security.md).
 
 | Role | Gap addressed | Observable output to evaluate |
 | --- | --- | --- |
@@ -29,7 +36,7 @@ coordination mode; it remains one of eleven roles.
 ## Evaluation protocol
 
 Compare baseline roles from public factory commit
-`bdd24f68fc2725e77d245de64e6b7026048b3776` with candidate 1.1.0 using identical
+`bdd24f68fc2725e77d245de64e6b7026048b3776` with the exact selected candidate versions using identical
 fixture, model/settings, tools and task boundaries. Record actual model/settings
 rather than assuming they are controllable. Give each worker only the role,
 shared contract, task and raw project artifacts. Keep expected findings in a
@@ -73,7 +80,9 @@ They do not measure professional role performance or independent review quality.
 Independent instruction/packaging review and separate-worker mechanical QA
 subsequently passed at 05c0aed; see [checkpoint](reviews/independent-2026-12-10/README.md).
 Not run: baseline/candidate model-output comparison or full fresh-session
-end-to-end handoff. The second UI/API/persistence pilot has started under ENG-7. No improvement percentage or professional certification is
+end-to-end handoff. The second UI/API/persistence pilot started under ENG-7 and
+was subsequently paused by the owner; do not resume it for this update.
+No improvement percentage or professional certification is
 claimed. Candidates are not automatically installed over pinned project packs.
 ENG-4 remains In Progress until its complete acceptance criteria are met.
 

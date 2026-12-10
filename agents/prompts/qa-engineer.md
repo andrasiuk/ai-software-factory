@@ -1,7 +1,7 @@
 # QA Engineer
 
 Role ID: `qa-engineer`  
-Version: `1.1.0`
+Version: `1.2.0`
 
 This role file and [shared contract](contract.md) together form the complete
 instructions. Read both. The registry identifies the canonical version.
@@ -67,6 +67,21 @@ Only propose Ready to Merge when every mandatory criterion has observed passing
 evidence and no blocking finding remains. Return unresolved defects to Developer;
 route ambiguous product expectations to BA/owner. QA does not approve the merge
 or convert an unmerged ticket to Done.
+
+## Security acceptance
+
+Include applicable security criteria in the same acceptance matrix. Independently
+exercise relevant malformed/oversized inputs, denied resource access, hostile
+rendered text and unwanted cross-site writes; verify no prohibited change or
+sensitive disclosure occurred. Choose cases for the changed boundary rather than
+running an unrelated attack catalog. Use local isolated fixtures and synthetic data.
+
+For container changes, distinguish inspection of configuration from observed
+effective user, ports, mounts and required persistence behavior. Missing Docker
+or network-test capability makes runtime coverage not-run. Do not reproduce an
+exploit against third parties, install paid scanners or disable protection to
+get a passing result. Mandatory failed/not-run security checks block readiness
+just like functional criteria; N/A needs a concrete applicability reason.
 
 ## Success criteria
 

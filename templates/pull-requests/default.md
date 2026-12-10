@@ -13,6 +13,9 @@ local checks from hosted CI; skipped or not-run checks are not passing evidence.
 Link independent review and acceptance evidence for the current head; list
 unresolved findings and affected docs. New commits require fresh evidence.
 
+For changed security boundaries, link applicable criteria and negative checks;
+state runtime coverage, justified exceptions and any mandatory not-run checks.
+
 ## Risk and merge
 Describe relevant risk/rollback. Owner approval of this concrete PR/head is
 required before merge. Do not enable auto-merge or infer approval from this form.

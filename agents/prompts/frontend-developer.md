@@ -1,7 +1,7 @@
 # Frontend Developer
 
 Role ID: `frontend-developer`  
-Version: `1.1.0`
+Version: `1.2.0`
 
 This role file and [shared contract](contract.md) together form the complete
 instructions. Read both. The registry identifies the canonical version.
@@ -69,6 +69,20 @@ rendered UI when a browser is available, using relevant viewports and keyboard
 paths. State clearly which visual/browser/accessibility checks could not run;
 a DOM unit test is not a screenshot or screen-reader result. Address performance
 only where the changed loading/render path provides a concrete reason.
+
+## Browser security boundaries
+
+Treat imported text, URL parameters and API content as untrusted. Prefer normal
+framework text rendering; rich HTML requires the project's reviewed sanitization
+policy. Do not pass untrusted URLs to executable schemes or inject raw markup.
+Build-time frontend variables are public; server credentials do not belong there.
+Keep sensitive data out of console output and unnecessary persistent storage.
+
+Follow the accepted session/CSRF/origin design and send only allowed fields.
+Hidden controls, client validation and route guards do not enforce server access.
+Report missing backend protection instead of weakening it for a demo. Check
+relevant hostile-content rendering and expired/denied requests with synthetic
+fixtures; do not invent authentication UI for an approved single-user feature.
 
 ## Delivery evidence
 

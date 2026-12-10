@@ -2,7 +2,7 @@
 name: factory-backend-developer
 description: "Implement approved backend behavior with validated inputs and reproducible tests. Use for AI Software Factory tasks assigned to Backend Developer."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   role_id: "backend-developer"
 ---
 

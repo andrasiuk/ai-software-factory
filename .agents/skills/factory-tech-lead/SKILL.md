@@ -2,7 +2,7 @@
 name: factory-tech-lead
 description: "Turn the accepted design into independently executable engineering tasks. Use for AI Software Factory tasks assigned to Tech Lead."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   role_id: "tech-lead"
 ---
 

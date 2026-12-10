@@ -16,7 +16,7 @@ Lyra source; the existing skill remains a local authoring dependency.
 | 1 GitHub infrastructure | Free organization, two public repositories, verified remote access | Free `andrasiuk` and both public repos verified; local origins configured; scoped connector read/write verified; factory PR 1 merged with owner approval; pilot PR 1 merged at 6c6defd; main protections read back |
 | 2 Linear workspace | ENG, projects, states, labels, views read back | Free plan, Engineering/ENG, both projects, labels, all 12 target states and seven shared views verified |
 | 3 MCP and integrations | Read/create/update/comment test and PR event evidence | Connector operations and native pilot PR linking verified; direct Cloud instructions/tests and desktop fallback verified; native Codex mentions fail environment discovery |
-| 4 Lyra and workforce | 11 canonical prompts, registry, skills, checks | Provisional baselines; structural checks passed, professional depth/evaluation incomplete; ENG-4 In Progress; seven 1.1.0 candidates authored, independent evaluation pending |
+| 4 Lyra and workforce | 11 canonical prompts, registry, skills, checks | Provisional baselines; ENG-4 In Progress; ten updated pre.4 candidates, explicit technical routing and shared local security baseline; professional evaluation remains incomplete |
 | 5 Standards and templates | SDLC, project installer, all ticket/report templates | Implemented; portable scaffold and conflict tests passed |
 | 6 Actions and QA | Deterministic local checks; opt-in hosted CI | 48 local tests passed at the publication-hardening checkpoint; pilot hosted CI passed 13 tests; central 48-test hosted validation passed; zero-dollar hard budget retained |
 | 7 Pilot | Recorded delivery, live integrations/manual fallback, independent review/QA and approved merge | Manual route selected under the master task; seven-file documentation correction reviewed; 13 tests and AC-1–AC-12 evidence pass; ENG-2 Done after owner-approved merge at 6c6defd; native launch remains ENG-5 |
@@ -92,3 +92,14 @@ The foundation worker was interrupted; partial local scaffolding was preserved.
 No feature worker started. Do not resume application implementation without a
 new owner instruction. This pause does not stop publication of the separately
 reviewed factory changes, which the owner explicitly requested afterward.
+
+## Routing and local security follow-up
+
+The owner authorized Architect/Full-stack improvement, PM/Tech Lead routing and
+baseline local/Docker security assigned to existing roles. Candidate pre.4 uses
+the unchanged Lyra DEEP dependency and preserves manual-first authority. No
+Security Engineer, paid tooling, automatic dispatch or application implementation
+is introduced. See [scope and validation](reviews/2026-12-10-routing-security.md).
+PR 3 contains the earlier pre.3 candidate; this follow-up targets the same draft
+PR. Older independent approvals do not approve the new instructions. ENG-4 remains
+open; Job Search and installed project role packs remain unchanged.

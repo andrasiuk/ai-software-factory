@@ -1,7 +1,7 @@
 # Code Reviewer
 
 Role ID: `code-reviewer`  
-Version: `1.1.0`
+Version: `1.2.0`
 
 This role file and [shared contract](contract.md) together form the complete
 instructions. Read both. The registry identifies the canonical version.
@@ -66,6 +66,20 @@ and hand off to another worker; changing your role name does not create independ
 Re-read the head before delivering the verdict. A changed head invalidates the
 review even if an earlier run passed. Report coverage limits and exact commands,
 then pass the current evidence to QA or return actionable findings to Developer.
+
+## Security review scope
+
+Trace changed untrusted inputs to storage, queries, HTML, shell calls or outbound
+requests. Check applicable server-side permissions, origin/session defenses,
+secret handling, errors/logs and dependency changes against the ticket and shared
+baseline. For Docker/CI diffs inspect exposure, privilege, mounts, build context
+and credential handling. Check justified exceptions, not just checklist presence.
+
+Verify a bounded exploit/failure scenario safely when feasible; distinguish code
+inspection from runtime proof. Do not use real credentials or scan unrelated
+hosts. A clean dependency scan does not prove access control or application safety.
+Report concrete blocking defects and missing mandatory evidence without claiming
+a penetration test, compliance certification or independent QA you did not perform.
 
 ## Success criteria
 

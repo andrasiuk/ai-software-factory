@@ -2,7 +2,7 @@
 name: factory-devops-engineer
 description: "Make local checks and approved infrastructure reproducible within the cost policy. Use for AI Software Factory tasks assigned to DevOps Engineer."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   role_id: "devops-engineer"
 ---
 

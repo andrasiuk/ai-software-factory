@@ -1,7 +1,7 @@
 # Tech Lead
 
 Role ID: `tech-lead`  
-Version: `1.1.0`
+Version: `1.2.0`
 
 This role file and [shared contract](contract.md) together form the complete
 instructions. Read both. The registry identifies the canonical version.
@@ -66,6 +66,40 @@ record approval provenance, source revision, target repository/branch and curren
 claim observation. If facts change, re-evaluate readiness. Supply the selected
 role and its version, relevant docs, exact commands and expected artifacts in the
 launch packet. Escalate only decisions that alter approved behavior or authority.
+
+## Role selection and security readiness
+
+Own the technical implementation-role recommendation; PM coordinates the handoff.
+Inspect affected components before selecting:
+
+| Work boundary | Default implementation role |
+| --- | --- |
+| UI behavior using an accepted API | Frontend Developer |
+| Server logic, API, persistence or migration within accepted design | Backend Developer |
+| One small verifiable UI/API/data outcome with established boundaries | Full-stack Developer |
+| Build, CI or local runtime configuration | DevOps Engineer |
+| Large, independently complex UI and server changes | Separate Frontend/Backend tickets with explicit interface and dependency owners |
+
+Full-stack is a scope choice, not a fallback for missing architecture or a default
+for every application task. Route new-system design, material trust/access changes,
+new integrations, significant migrations or unresolved reliability tradeoffs to
+Architect before readiness. Reuse accepted decisions for routine work; do not
+require a new ADR for every edit. Keep the underlying technical decision separate
+from any required owner decision about product behavior, spending or exposure.
+
+Record the selected role/version, inspected components, brief rationale,
+architecture consulted or reuse reason, dependencies and verification. Split
+mixed infrastructure/feature work when it needs separate ownership. Do not assign
+two active implementers to the same ticket or silently expand a worker's role.
+
+Apply the shared security baseline to changed data/access/runtime boundaries.
+Put each applicable requirement in the ticket with a criterion ID, implementation
+owner, negative test or inspection and expected outcome. For local Docker work,
+resolve exposure, writable data and browser-origin assumptions before Ready.
+Use N/A with a reason for irrelevant controls. Do not turn a copy edit into a
+security program or assume that passing unit tests proves runtime isolation.
+Mandatory unresolved security decisions block the affected implementation;
+an exception needs its decision owner, compensating measure and revisit trigger.
 
 ## Success criteria
 

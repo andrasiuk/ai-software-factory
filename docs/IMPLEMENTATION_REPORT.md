@@ -1,6 +1,6 @@
 # Implementation report
 
-Date: 2026-12-10, Europe/Warsaw. Version: **1.0.0-pre.3**.
+Date: 2026-12-10, Europe/Warsaw. Version: **1.0.0-pre.4**.
 **The integrated MVP is not fully accepted.** Local implementation is delivered;
 GitHub repositories and scoped connector access are verified; the pilot is
 published with passing hosted CI. The central PR was merged with owner approval and passing 48-test validation; both main protections
@@ -43,8 +43,8 @@ acceptance did not implement or evaluate professional roles. ENG-4 is now
 In Progress under the owner-authorized instruction/coordinator scope.
 
 All eleven prompts are provisional professional baselines, including Backend and
-Frontend 1.1.0 candidates. Their versions and structural checks do not certify final quality.
-See [role maturity](AGENT_ROLES.md#current-maturity) and ENG-4. Seven candidate
+Frontend 1.2.0 candidates. Their versions and structural checks do not certify final quality.
+See [role maturity](AGENT_ROLES.md#current-maturity) and ENG-4. Ten candidate
 prompts and their metadata changed; the original Lyra installation is unchanged.
 
 ## Workforce and Lyra
@@ -53,7 +53,9 @@ prompts and their metadata changed; the original Lyra installation is unchanged.
 Solution Architect, Tech Lead, Frontend Developer, Backend Developer, Full-stack
 Developer, Code Reviewer, QA Engineer, DevOps Engineer and Prompt Engineer.
 Prompt Engineer remains 2.0.0. BA, PM, Tech Lead, Backend, Frontend, Reviewer
-and QA have 1.1.0 candidates; the other roles and shared contract remain 1.0.0.
+and QA have 1.2.0 candidates; Architect, Full-stack, DevOps and the shared contract
+are 1.1.0. Role selection and local application security responsibilities are
+explicit; no new role or tool authority was introduced.
 
 Canonical instructions: `agents/prompts/contract.md` plus the selected role file.
 Entry points: `.agents/skills/factory-*/SKILL.md`. Prompt Engineer uses the
@@ -207,14 +209,22 @@ Role permissions and task claims are procedural where credentials are shared.
 The local gate validates evidence fields, not their remote truth. Saved branch protections do not authenticate procedural approvals. Cloud
 instruction discovery and live provider operations need their own verification.
 
-Next development: finish live integration acceptance, tag the verified release,
-then start a separately approved first application. Future automation remains
+Next development: evaluate the current role candidates and finish live integration
+acceptance. The separate Job Search application is paused by the owner; do not
+resume it through this factory update. Future automation remains
 bounded by the [roadmap](ROADMAP.md) and cost policy.
 
 ## Current local remediation and role candidate
 
-F1–F5 corrections, a read-only coordinator helper and seven Lyra DEEP 1.1.0 role
-candidates are prepared on task branches. The source changes were committed locally and independently reviewed at05c0aed;
-they have not been published or merged. See [remediation evidence](reviews/2026-12-10-remediation.md) and
-[role validation limits](ROLE_EVALUATION.md). Existing hosted runs validate the
-previous merged revisions, not this candidate.
+F1–F5 corrections, a read-only coordinator helper and the first seven role
+candidates were independently reviewed at source 05c0aed. Their final pre.3 tree
+was published in [draft PR 3](https://github.com/andrasiuk/ai-software-factory/pull/3)
+at 6a1834234b4db16cb16d068f4298ea5118cc48f6; its hosted CI passed. No merge occurred.
+
+The owner then authorized pre.4: Architect/Full-stack improvements, PM/Tech Lead
+routing and local/Docker security shared across existing roles. The new
+instructions have their own [scope and validation record](reviews/2026-12-10-routing-security.md).
+Prior reports/CI do not approve changed instructions. See also
+[remediation evidence](reviews/2026-12-10-remediation.md) and
+[role validation limits](ROLE_EVALUATION.md). Current-head checks and concrete
+owner merge approval remain required; full professional acceptance is open.

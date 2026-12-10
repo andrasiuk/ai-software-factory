@@ -1,7 +1,7 @@
 # AI Software Factory
 
 Reusable, human-supervised software delivery infrastructure using Codex,
-Linear, GitHub, Markdown and deterministic checks. Version: **1.0.0-pre.3**.
+Linear, GitHub, Markdown and deterministic checks. Version: **1.0.0-pre.4**.
 
 **MVP acceptance is pending. All eleven role prompts are provisional baselines,
 not final professional profiles.** See [role maturity](docs/AGENT_ROLES.md#current-maturity).
