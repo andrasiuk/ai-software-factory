@@ -8,13 +8,20 @@
 | System boundaries | [Architecture](ARCHITECTURE.md), [ADR 0001](adr/0001-manual-first.md) |
 | Setup and operation | [Setup guide](SETUP_GUIDE.md), [operating guide](OPERATING_GUIDE.md) |
 | Delivery gates | [SDLC](SDLC.md) |
+| Session coordination | [Coordinator contract and helper](COORDINATOR.md) |
+| Role candidate acceptance | [Authoring, cases and unrun evaluations](ROLE_EVALUATION.md) |
 | Workforce | [Agent roles](AGENT_ROLES.md), [Lyra provenance](LYRA_PROVENANCE.md) |
+| Role and ticket workflow proposal | [Research and recommendation](ROLE_WORKFLOW_RECOMMENDATION.md) |
+| Independent candidate acceptance | [Review/QA checkpoint](reviews/independent-2026-12-10/README.md) |
+| Review remediation | [Fixes and validation](reviews/2026-12-10-remediation.md) |
+| Cross-repository readiness review | [Findings and role recommendation](reviews/2026-12-10-factory-readiness.md) |
 | Task state | [Linear workflow](LINEAR_WORKFLOW.md) |
 | Source/PRs | [GitHub workflow](GITHUB_WORKFLOW.md) |
 | Connections | [Integrations](INTEGRATIONS.md), [Cloud and fallback evidence](CLOUD_VERIFICATION.md) |
 | Public content and secret prevention | [Publication audit](PUBLICATION_AUDIT.md), [history cleanup](HISTORY_CLEANUP.md), [security policy](SECURITY.md) |
 | Authority and spend | [Security](SECURITY.md), [cost policy](COST_POLICY.md) |
 | Future work | [Roadmap](ROADMAP.md) |
+| Next product pilot | [Job Search source intake and bounded proposal](pilot/SECOND_PILOT_PLAN.md) |
 | Pilot evidence | [Pilot report](PILOT_REPORT.md) |
 | Independent infrastructure review | [Review findings and recheck](INFRASTRUCTURE_REVIEW.md) |
 | Final local validation output | [Recorded check run](evidence/local-checks.txt) |

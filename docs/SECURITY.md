@@ -8,7 +8,7 @@ Use provider OAuth/keychains and never ask for tokens/passwords in chat.
 | --- | --- | --- |
 | Filesystem sandbox | Host restricts writes and escalation | Role prose cannot change host permissions |
 | GitHub token in CI | `contents: read`, no credentials persisted by checkout | Contributor can propose workflow changes; review them |
-| Hosted execution opt-in | Job `if` requires repository variable | Variable is not an account spending cap |
+| Hosted execution approval | Unconditional required job fails its first step unless `FACTORY_CI_ENABLED=true` | Starts a runner; variable is not an account spending cap |
 | Reviewer separation | Different session/worker, immutable head evidence | Shared GitHub account is not a second GitHub approver |
 | Main/merge discipline | Both repos require PR, current GitHub Actions `validate`, resolved conversations; admins included; force/deletion off | Required GitHub approvals = 0 for the shared account; independent evidence and explicit owner approval remain procedural |
 | Linear scope | Request ENG-only OAuth and read-only connections where supported | Current connection not verified; prompt roles are advisory |

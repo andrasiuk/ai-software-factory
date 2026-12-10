@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-10",
+  "final_ref_read_utc": "2026-12-10T09:25:49Z",
+  "scope": "Architecture and implementation audit; not merge approval",
+  "repositories": {
+    "factory": {
+      "repository": "andrasiuk/ai-software-factory",
+      "main": "bdd24f68fc2725e77d245de64e6b7026048b3776",
+      "local_source": "c5fb629ccdf38de2588c289227c7c998c6b45fc1",
+      "tree": "59ad4329d3928e50b4234b72e2e7a3da9ccf509a",
+      "trees_match": true,
+      "check_command": "python3 scripts/check.py",
+      "check_exit": 0,
+      "tests_passed": 48,
+      "tree_scan_exit": 0,
+      "tree_scan_files": 144,
+      "hosted_candidate": "61b97ea8c65538007ea5cd8b4e1a9ba30405602f",
+      "hosted_run": 48512940318,
+      "hosted_conclusion": "success"
+    },
+    "pilot": {
+      "repository": "andrasiuk/factory-pilot",
+      "main": "6c6defd6e21c05dcef4de776f5334ca5a3322437",
+      "local_source": "52e65dbb680f969088034d4e6cbc5c02eead1e85",
+      "tree": "87e7f080422f5673a75d25081beee42df8d35c05",
+      "trees_match": true,
+      "check_command": "python3 scripts/check.py",
+      "check_exit": 0,
+      "tests_passed": 13,
+      "external_factory_tree_scan_exit": 0,
+      "external_factory_tree_scan_files": 31,
+      "hosted_candidate": "245366378935c810cb0a01dc86ed4a08f0a3b8ea",
+      "hosted_run": 48511927925,
+      "hosted_conclusion": "success"
+    }
+  },
+  "negative_probes": {
+    "qa_missing_worker": {"merge_errors": [], "done_errors": [], "unexpected_acceptance": true},
+    "qa_worker_equals_implementer": {"merge_errors": [], "done_errors": [], "unexpected_acceptance": true},
+    "pilot_synthetic_private_path": {
+      "fixture": "review-publication-fixture.md",
+      "pilot_check_exit": 0,
+      "central_scan_exit": 1,
+      "rules": ["personal-home-path"],
+      "isolated_copy_only": true,
+      "fixture_removed": true
+    },
+    "conditionally_skipped_required_ci": {
+      "basis": "Workflow inspection and GitHub documentation",
+      "live_experiment": "not run",
+      "current_successful_runs_are_not_reclassified": true
+    }
+  },
+  "linear_observations": {
+    "ENG-2": "Done with recorded approved merge",
+    "ENG-3": "Done through allowed fallback",
+    "ENG-4": {
+      "status": "Done",
+      "in_progress_at": "2026-12-10T09:20:39.377Z",
+      "done_at": "2026-12-10T09:20:45.236Z",
+      "completion_supported": false,
+      "transition_cause": "unverified"
+    },
+    "ENG-5": "Blocked",
+    "ENG-6": "Backlog"
+  },
+  "open_findings": ["F-1", "F-2", "F-3", "F-4", "F-5"],
+  "remote_writes": false,
+  "role_benchmarks_run": false,
+  "next_roles": ["Project Manager", "DevOps Engineer", "Tech Lead"]
+}

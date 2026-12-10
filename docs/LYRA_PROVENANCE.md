@@ -85,3 +85,10 @@ handling, passed. See the pilot report for evidence and live-integration limits.
 
 Prompt updates require a new version, rationale, relevant evaluation evidence
 and registry/skill consistency in the same commit.
+
+## Subsequent authorized role improvement
+
+Seven 1.1.0 candidates were authored with the same unchanged local skill in
+DEEP mode. See [candidate evidence and limits](ROLE_EVALUATION.md). The earlier
+status-only checkpoint is historical; structural checks remain distinct from
+independent behavioral acceptance.

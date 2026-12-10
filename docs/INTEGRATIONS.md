@@ -70,3 +70,11 @@ MCP remains unverified. See [bounded verification evidence](CLOUD_VERIFICATION.m
 The post-restart request also failed before launch. ENG-5 now tracks that native
 route separately. The verified manual route is the accepted master-task fallback
 for pilot progression; it does not establish event-driven operation.
+
+## PR automation correction — 2026-12-10
+
+Live Engineering Rules showed PR open → In Progress, review activity → In Review,
+and merge → Done, contradicting the earlier configuration record. All six PR
+events are now No action, verified after reload. Parent/sub-issue/stale auto-close
+remain off. ENG-4 was restored to Backlog. This is configuration readback; a new
+controlled PR-event test is still needed for provider behavior acceptance.

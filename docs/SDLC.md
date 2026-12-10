@@ -34,7 +34,7 @@ exception allowing application developers to bypass readiness.
 
 The implementer submits a PR, test output and exact head commit. A different
 session/worker performs review, with findings tied to that head. QA independently
-maps each acceptance criterion to pass/fail/not-run evidence. Any mandatory
+uses a worker identity different from the implementer and maps each acceptance criterion to pass/fail/not-run evidence. Any mandatory
 failure, missing evidence or unresolved blocking finding prevents Ready to Merge.
 Fixes return to In Progress and pass review/QA again at the new head.
 

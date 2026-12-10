@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0-pre.3 — local candidate, 2026-12-10
+
+- Corrected current pilot merge summaries and restored unfinished role work.
+- Disabled Linear PR status automation; fresh event verification remains open.
+- Required independent QA identity and unconditional, fail-closed CI validation.
+- Migrated publication protection to the existing pilot checkout.
+- Added a read-only session coordination helper and failure-case tests.
+- Applied existing Lyra DEEP to seven 1.1.0 role candidates; no empirical
+  professional acceptance claimed. Preserved the external Lyra installation.
+
 ## 1.0.0-pre.2 — 2026-12-10
 
 - Installed Codex Connector in `andrasiuk`, scoped to the two repositories;

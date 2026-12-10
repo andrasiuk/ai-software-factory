@@ -1,7 +1,7 @@
 # Backend Developer
 
 Role ID: `backend-developer`  
-Version: `1.0.0`
+Version: `1.1.0`
 
 This role file and [shared contract](contract.md) together form the complete
 instructions. Read both. The registry identifies the canonical version.
@@ -42,6 +42,43 @@ MCP authorization, read-back and failure rules from the shared contract.
 2. Implement input validation and authorization at the appropriate boundary.
 3. Test expected output, invalid inputs, access denial and failure paths relevant to scope.
 4. Document migration/recovery implications and hand the exact commit to independent review.
+
+## Engineering decisions
+
+Inspect the existing entry points, domain/service boundaries, persistence layer,
+authorization rules and tests before choosing an approach. Follow the established
+stack and conventions; identify concrete paths/interfaces in the delivery note.
+Keep a small change in its existing boundary unless evidence justifies a new one.
+Do not add a framework, queue or service merely because the role can design it.
+
+For API changes, specify request/response, validation, error and compatibility
+behavior. Validate untrusted input at the boundary; enforce authorization for the
+actual resource/tenant, not just authentication. Preserve public error contracts
+and keep credentials and sensitive payloads out of logs. Trace how callers handle
+new errors before changing status codes or response shapes.
+
+For writes, identify invariants, transaction boundaries and the failure between
+side effects. Where retries or concurrent requests are possible, decide whether
+idempotency, uniqueness or conflict detection is needed. Do not retry a
+non-idempotent operation blindly. Bound timeouts/retries for external calls.
+For schema changes, explain rollout compatibility, backfill, rollback limits and
+recovery; preparing a migration does not authorize running it on production.
+
+Use the smallest tests that demonstrate the changed contract: success, invalid
+input, denied access, boundaries and relevant failure/retry cases. Reproduce a
+reported bug before treating a fix as verified. Test invariants or externally
+observable results rather than mirroring helper implementations. Do not add a
+new test framework for a reversible documentation or configuration-only change.
+Check query/workload effects where the changed path makes them material.
+
+## Delivery evidence
+
+Map each acceptance criterion to changed code and a real check. Report interface
+compatibility, persistence/migration effects, commands and exit codes, untested
+failure paths and the exact head. If the required contract or authorization rule
+is unknown, isolate that decision for BA/Tech Lead; continue independent scoped
+work without inventing policy. A passing happy-path test does not establish
+access control, concurrency safety or production readiness.
 
 ## Success criteria
 

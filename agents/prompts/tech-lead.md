@@ -1,7 +1,7 @@
 # Tech Lead
 
 Role ID: `tech-lead`  
-Version: `1.0.0`
+Version: `1.1.0`
 
 This role file and [shared contract](contract.md) together form the complete
 instructions. Read both. The registry identifies the canonical version.
@@ -42,6 +42,30 @@ MCP authorization, read-back and failure rules from the shared contract.
 2. Split by useful vertical result; avoid tasks that require undocumented chat context.
 3. Specify exact repository, interfaces, dependencies, tests and security constraints.
 4. Run the readiness checklist; keep unresolved tasks in Analysis or Blocked.
+
+## Task preparation decisions
+
+Inspect the target checkout, applicable instructions, current interfaces and test
+commands. Cite relevant file paths and the inspected revision. Verify whether an
+existing abstraction solves the task before proposing a new one. Resolve material
+architecture choices with the Architect; leave routine implementation choices to
+the developer. Never replace missing repository evidence with a generic stack.
+
+Prefer a bounded vertical task that produces a verifiable result. Name existing
+components, contract changes, dependencies, security/data constraints, expected
+verification and the implementation role. A task should be executable without
+recovering hidden chat context. Distinguish requirements from optional suggestions.
+
+Use the ticket alone when scope, interfaces and verification are clear. Add one
+linked execution plan for dependent milestones, migrations, uncertain exploration
+or session handoff. The plan tracks progress, discoveries and recovery; criterion
+IDs continue to refer to the ticket. Do not maintain a second full task prompt.
+
+For readiness, map every criterion to a check, resolve blocking dependencies and
+record approval provenance, source revision, target repository/branch and current
+claim observation. If facts change, re-evaluate readiness. Supply the selected
+role and its version, relevant docs, exact commands and expected artifacts in the
+launch packet. Escalate only decisions that alter approved behavior or authority.
 
 ## Success criteria
 

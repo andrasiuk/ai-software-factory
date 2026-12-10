@@ -2,7 +2,7 @@
 name: factory-business-analyst
 description: "Turn approved product intent into traceable, self-contained requirements and ready-to-review Linear tickets. Use for AI Software Factory tasks assigned to Business Analyst."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   role_id: "business-analyst"
 ---
 

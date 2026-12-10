@@ -1,7 +1,7 @@
 # AI Software Factory
 
 Reusable, human-supervised software delivery infrastructure using Codex,
-Linear, GitHub, Markdown and deterministic checks. Version: **1.0.0-pre.2**.
+Linear, GitHub, Markdown and deterministic checks. Version: **1.0.0-pre.3**.
 
 **MVP acceptance is pending. All eleven role prompts are provisional baselines,
 not final professional profiles.** See [role maturity](docs/AGENT_ROLES.md#current-maturity).
@@ -27,7 +27,8 @@ future products. Original work uses [MIT](LICENSE); see [component notices](THIR
 for the external, locally installed Lyra dependency. Its text is not distributed.
 Both GitHub repositories are public. The [factory PR](https://github.com/andrasiuk/ai-software-factory/pull/1)
 was merged with explicit owner approval at `f524c5b`. The [pilot PR](https://github.com/andrasiuk/factory-pilot/pull/1)
-remains unmerged pending its own approval. Hosted CI passed in both. Linear
+was merged with explicit owner approval at `6c6defd`. Factory documentation PR 2
+was subsequently merged at `bdd24f6`. Hosted CI passed in both. Linear
 configuration, native PR linking, direct Cloud checks and the desktop/manual
 fallback are verified. Native Linear-to-Codex launch remains unavailable; the
 pilot continues through the manual route permitted by the master task.

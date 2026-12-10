@@ -2,7 +2,7 @@
 name: factory-code-reviewer
 description: "Independently assess the current change for correctness, security and maintainability. Use for AI Software Factory tasks assigned to Code Reviewer."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   role_id: "code-reviewer"
 ---
 

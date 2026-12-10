@@ -25,7 +25,7 @@ def completed_record():
                 unresolved_findings=[], documentation_updated=True,
                 tests={"passed": True, "head_sha": head, "evidence": "fixture: test report"},
                 review={"passed": True, "head_sha": head, "evidence": "fixture: review", "worker": "reviewer"},
-                qa={"passed": True, "head_sha": head, "evidence": "fixture: QA", "criteria_checked": 1},
+                qa={"passed": True, "head_sha": head, "evidence": "fixture: QA", "worker": "qa-worker", "criteria_checked": 1},
                 merge_approval={"head_sha": head, "evidence": "fixture: owner approval"},
                 merged=True, target_branch="main", merge_evidence="fixture: merge observed",
                 linear_reconciled=True, linear_status="Done", linear_evidence="fixture: read-back")
@@ -109,3 +109,15 @@ class GateTests(unittest.TestCase):
             result = subprocess.run([sys.executable, "scripts/gates.py", "done", str(path)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
             self.assertFalse(json.loads(result.stdout)["passed"])
+
+
+class QaIndependenceTests(unittest.TestCase):
+    def test_missing_empty_and_implementer_qa_are_rejected(self):
+        for worker in (None, "", "developer", " developer "):
+            record = completed_record()
+            if worker is None:
+                record["qa"].pop("worker")
+            else:
+                record["qa"]["worker"] = worker
+            for gate in ("merge", "done"):
+                self.assertIn("qa: independent worker required", evaluate(record, gate))

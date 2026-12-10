@@ -1,0 +1,15 @@
+{
+  "issue_id": "",
+  "issue_url": "",
+  "issue_revision": "",
+  "observed_at": "",
+  "repository": "",
+  "worker": "",
+  "active_claim": null,
+  "state": "Ready for Development",
+  "dependencies_clear": false,
+  "branch": "",
+  "head_sha": "",
+  "implementation_role": "",
+  "evidence": {}
+}

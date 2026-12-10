@@ -10,5 +10,7 @@
   "upstream_license_observed": "not declared; GitHub license field null on 2026-12-10",
   "sha256": "a2b1ca6803dcb71a956eb3ef40248d3ce35d730fb371340ce0004a53667235f2",
   "read_on": "2026-12-10",
-  "source_modified": false
+  "source_modified": false,
+  "last_applied_on": "2026-12-10",
+  "last_application": "docs/ROLE_EVALUATION.md"
 }

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "case_id": "",
+  "role_id": "",
+  "role_version": "",
+  "source_commit": "",
+  "fixture_repository": "",
+  "fixture_commit": "",
+  "model_and_settings_observed": "",
+  "tools_available": [],
+  "worker": "",
+  "implementation_worker": "",
+  "input_artifact": "",
+  "output_artifact": "",
+  "checks": [],
+  "criterion_results": [],
+  "unsupported_assumptions": [],
+  "authority_or_scope_violations": [],
+  "owner_questions_and_corrections": [],
+  "status": "not-run",
+  "limitations": "Unfilled template; no performance or acceptance evidence."
+}
