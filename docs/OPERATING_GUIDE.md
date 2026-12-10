@@ -13,6 +13,10 @@ environment. Example: `$factory-fullstack-developer` plus the current ready
 ticket. If skill discovery is stale, explicitly read its `SKILL.md` and linked
 contract/prompt. A label or status alone is not a launch mechanism.
 
+For owner-requested coordination, use PM in [session coordinator mode](COORDINATOR.md).
+It assembles current context and proposes the next role; it does not dispatch
+workers or grant merge authority.
+
 ## Develop and hand off
 
 Read live state/dependencies/current claimant. Record and read back the claim.

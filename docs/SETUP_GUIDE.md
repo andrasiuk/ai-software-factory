@@ -108,3 +108,17 @@ Do not increase budgets or add payment methods.
 Run the pilot plan; preserve actual failure and recovery evidence. Request owner
 approval only on the concrete reviewed PR/head; merge, read back and reconcile
 Linear. Until then the integrated MVP remains incomplete.
+
+## Required validation and scaffold upgrades
+
+The required validate job must execute, not be skipped. An unset or false
+`FACTORY_CI_ENABLED` fails its first step before checkout/tests. This starts a
+runner; disable Actions workflows before publishing a new repository until
+zero-cost execution is established, then enable and verify a real run.
+
+Role-pack installation updates managed prompts only. Existing projects also
+need an explicit tooling migration: compare `scripts/publication_guard.py`,
+`scripts/check.py`, `.githooks`, workflow files and AGENTS public-content policy.
+Preserve product-specific checks, enable hooks in each checkout and verify a
+synthetic private-path rejection in an isolated copy. Never overwrite local
+project customizations without reconciling their purpose.

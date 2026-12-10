@@ -9,7 +9,10 @@ Tech Lead, Frontend Developer, Backend Developer, Full-stack Developer,
 Code Reviewer, QA Engineer, DevOps Engineer and Prompt Engineer.
 
 Each role has a canonical file under `agents/prompts/`. Prompt Engineer is
-version `2.0.0`; the other ten roles and shared contract remain `1.0.0`.
+version `2.0.0`. BA, PM, Tech Lead, Backend, Frontend, Reviewer and QA have
+`1.2.0` candidates. Architect, Full-stack and DevOps are `1.1.0`; the shared
+contract is `1.1.0`. These versions add technical role selection and a portable
+local application security baseline without a new employee or tool authority.
 Combine that file with `agents/prompts/contract.md`. Each `.agents/skills/`
 entry links to those two files. The prefix `factory-` avoids collisions with
 existing personal roles such as `business-analyst`; it changes no responsibility.
@@ -25,9 +28,16 @@ have not each completed a dedicated professional task evaluation.
 
 [ENG-4](https://linear.app/aliaksei-andrasiuk/issue/ENG-4/strengthen-and-evaluate-provisional-professional-role-prompts) tracks competency gaps, Lyra DEEP authoring and independent
 behavioral evaluation, starting with Backend Developer and Frontend Developer.
-It remains Backlog. This status correction changes no prompt, registry version,
-skill or owner-installed Lyra file. Future prompt changes must follow that task's
-readiness, versioning, review and evaluation requirements.
+It is In Progress after explicit owner authorization. Ten updated candidates
+now include architecture/full-stack decisions, technical routing and distributed
+security responsibilities. See the
+[authoring and evaluation record](ROLE_EVALUATION.md). Independent behavioral
+evaluation remains pending; the owner-installed Lyra is unchanged.
+
+PM coordinates the flow; Tech Lead selects the implementation role with a short
+component-based rationale. Architect handles material design gaps; ordinary work
+reuses accepted design. See [routing](COORDINATOR.md#technical-routing-before-implementation)
+and [security ownership](SECURITY.md#application-security-including-local-docker).
 
 The infrastructure merge and a small CLI pilot do not close this follow-up or
 prove the professional quality of every role. Existing roles may support bounded,

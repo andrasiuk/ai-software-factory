@@ -33,7 +33,7 @@ def workflow_errors(document):
             errors.append("job must be an object")
             continue
         timeout = job.get("timeout-minutes")
-        if job.get("if") != "${{ vars.FACTORY_CI_ENABLED == 'true' }}" or type(timeout) is not int or not 1 <= timeout <= 5:
+        if "if" in job or type(timeout) is not int or not 1 <= timeout <= 5:
             errors.append("CI cost guard missing")
         if job.get("runs-on") != "ubuntu-latest" or "strategy" in job:
             errors.append("only a single standard Ubuntu runner is approved")
@@ -41,6 +41,14 @@ def workflow_errors(document):
         if not isinstance(steps, list) or not steps:
             errors.append("nonempty steps required")
             continue
+        first = steps[0]
+        if not isinstance(first, dict) or first.get("env") != {"FACTORY_CI_ENABLED": "${{ vars.FACTORY_CI_ENABLED }}"} or first.get("run") != 'test "$FACTORY_CI_ENABLED" = "true"' or "if" in first or first.get("continue-on-error"):
+            errors.append("CI must fail when execution is not approved")
+        if job.get("continue-on-error"):
+            errors.append("required CI must not ignore failure")
+        if not any(isinstance(step, dict) and step.get("run") == "python3 scripts/check.py"
+                   and "if" not in step and not step.get("continue-on-error") for step in steps):
+            errors.append("required offline validation must execute and propagate failure")
         for step in steps:
             if not isinstance(step, dict):
                 errors.append("step must be an object")

@@ -47,7 +47,13 @@ public visibility does not make every GitHub service or runner type free.
 Local validation uses Python standard library, no network and no hosted service.
 Hosted CI has one short Ubuntu job, no matrix, schedule, artifacts or cache,
 minimum token scope, cancellation of superseded runs and a five-minute timeout.
-Jobs require `FACTORY_CI_ENABLED=true`; unset is intentionally disabled.
+Required validation is unconditional. Its first shell step requires
+`FACTORY_CI_ENABLED=true`; an unset/false value fails before checkout/tests.
+A job-level skip would satisfy GitHub required checks without validation.
+The guard starts a runner and is not a billing control. For a new repository,
+disable the workflow in Actions before publication until cost approval is
+recorded; then enable it and set the variable. Existing public repositories
+already have approved free standard-runner execution.
 
 Before enabling a new repository, verify Free plan, remaining included compute,
 repository owner charged, no paid overage and no unrelated usage consuming the

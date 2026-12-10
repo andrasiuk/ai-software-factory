@@ -6,6 +6,36 @@ import re
 from pathlib import Path
 
 
+def worker_identity(value):
+    """Normalize attested identifiers without accepting non-string identities."""
+    return value.strip() if isinstance(value, str) else ""
+
+
+def evidence_errors(record, kind):
+    """Validate one quality attestation consistently at every workflow stage."""
+    evidence = record.get(kind)
+    if not isinstance(evidence, dict):
+        return [f"{kind}: evidence object required"]
+    errors = []
+    if evidence.get("passed") is not True:
+        errors.append(f"{kind}: passing result required")
+    if evidence.get("head_sha") != record.get("head_sha"):
+        errors.append(f"{kind}: stale commit evidence")
+    reference = evidence.get("evidence")
+    if not isinstance(reference, str) or not reference.strip():
+        errors.append(f"{kind}: evidence reference required")
+    if kind in {"review", "qa"}:
+        worker = worker_identity(evidence.get("worker"))
+        implementer = worker_identity(record.get("implementation_worker"))
+        if not worker or not implementer or worker == implementer:
+            errors.append(f"{kind}: independent worker required")
+    if kind == "qa":
+        criteria = record.get("acceptance_criteria")
+        if not isinstance(criteria, list) or type(evidence.get("criteria_checked")) is not int or evidence["criteria_checked"] != len(criteria):
+            errors.append("qa: all acceptance criteria must be checked")
+    return errors
+
+
 def evaluate(record, gate):
     errors = []
     if not isinstance(record, dict):
@@ -48,22 +78,7 @@ def evaluate(record, gate):
         errors.append("unresolved_findings: explicit empty list required")
     yes("documentation_updated")
     for kind in ("tests", "review", "qa"):
-        evidence = record.get(kind)
-        if not isinstance(evidence, dict):
-            errors.append(f"{kind}: evidence object required")
-            continue
-        if evidence.get("passed") is not True:
-            errors.append(f"{kind}: passing result required")
-        if evidence.get("head_sha") != head:
-            errors.append(f"{kind}: stale commit evidence")
-        if not isinstance(evidence.get("evidence"), str) or not evidence["evidence"].strip():
-            errors.append(f"{kind}: evidence reference required")
-        if kind == "review":
-            worker = evidence.get("worker")
-            if not isinstance(worker, str) or not worker.strip() or worker == record.get("implementation_worker"):
-                errors.append("review: independent worker required")
-        if kind == "qa" and (type(evidence.get("criteria_checked")) is not int or evidence.get("criteria_checked") != len(criteria)):
-            errors.append("qa: all acceptance criteria must be checked")
+        errors.extend(evidence_errors(record, kind))
     if gate == "merge":
         return errors
     approval = record.get("merge_approval", {})

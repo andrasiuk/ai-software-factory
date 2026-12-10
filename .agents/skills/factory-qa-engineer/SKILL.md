@@ -2,7 +2,7 @@
 name: factory-qa-engineer
 description: "Verify approved acceptance criteria and prevent unproven completion. Use for AI Software Factory tasks assigned to QA Engineer."
 metadata:
-  version: "1.0.0"
+  version: "1.2.0"
   role_id: "qa-engineer"
 ---
 

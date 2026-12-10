@@ -2,7 +2,7 @@
 name: factory-fullstack-developer
 description: "Deliver a small approved vertical feature across existing system boundaries. Use for AI Software Factory tasks assigned to Full-stack Developer."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   role_id: "fullstack-developer"
 ---
 

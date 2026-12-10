@@ -8,7 +8,7 @@ Use provider OAuth/keychains and never ask for tokens/passwords in chat.
 | --- | --- | --- |
 | Filesystem sandbox | Host restricts writes and escalation | Role prose cannot change host permissions |
 | GitHub token in CI | `contents: read`, no credentials persisted by checkout | Contributor can propose workflow changes; review them |
-| Hosted execution opt-in | Job `if` requires repository variable | Variable is not an account spending cap |
+| Hosted execution approval | Unconditional required job fails its first step unless `FACTORY_CI_ENABLED=true` | Starts a runner; variable is not an account spending cap |
 | Reviewer separation | Different session/worker, immutable head evidence | Shared GitHub account is not a second GitHub approver |
 | Main/merge discipline | Both repos require PR, current GitHub Actions `validate`, resolved conversations; admins included; force/deletion off | Required GitHub approvals = 0 for the shared account; independent evidence and explicit owner approval remain procedural |
 | Linear scope | Request ENG-only OAuth and read-only connections where supported | Current connection not verified; prompt roles are advisory |
@@ -34,6 +34,63 @@ evidence; do not rewrite history or delete user data without authorization.
 On a failed integration write, determine whether it succeeded before retrying.
 On claim conflicts, stop concurrent edits and ask the coordinator to resolve.
 On absent account access, preserve prepared local artifacts and report the gap.
+
+## Application security, including local Docker
+
+The portable minimum is in the
+[shared workforce contract](../agents/prompts/contract.md#proportionate-application-security).
+The installer already includes that contract with every selected role; this
+policy does not depend on copying the central documentation into applications.
+No Security Engineer role or paid scanner is introduced.
+
+| Existing role | Responsibility and evidence |
+| --- | --- |
+| BA | Agreed users, sensitive data, access and exposure expectations; observable criteria |
+| Architect | Changed trust boundaries, credential/data placement, access model and justified exceptions |
+| Tech Lead | Applicable criteria, implementation owner and verification before Ready |
+| Backend / Frontend / Full-stack | Controls in the changed code and relevant negative tests |
+| DevOps | Least-privilege runtime, build/secret handling and actual exposure/storage checks |
+| Reviewer | Independent inspection of changed security boundaries and evidence gaps |
+| QA | Independent negative behavior and applicable runtime observations at the current head |
+| PM | Tracks owners, evidence, exceptions and blockers; cannot waive controls |
+
+Scale the work to changed boundaries. A static text change can state that access
+and runtime are unchanged. A new local write API needs explicit origin/access
+assumptions and negative checks. Do not invent accounts, enterprise compliance
+or a mandatory penetration test for a single-user local application. Wider
+exposure, additional users or a new integration reopens affected decisions.
+
+Use the ticket's Security Considerations and criterion IDs to record controls,
+owners, checks and expected outcomes. Review and QA retain pass/fail/not-run
+evidence; N/A requires a reason. An exception names its reason, compensating
+measure, accountable decision owner and revisit trigger. No blanket local-mode
+exemption is allowed. Existing mandatory gates still block missing evidence.
+
+These are procedural requirements. The Python gate helper validates attestations;
+it does not inspect application source, enforce container settings or certify
+security. A dependency scan is only one source of evidence. No application was
+changed or Docker runtime verified by this instruction update. Existing installed
+packs stay pinned until an explicit managed update; Job Search remains paused.
+
+### Reference basis
+
+Consulted 2026-12-10; use current primary documentation for the installed version:
+
+- [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/):
+  default publication can expose a port beyond the host. Explicit loopback binding
+  is the local baseline; engine versions before 28.0.0 have a documented same-L2
+  caveat. Verify the actual runtime/version rather than promising isolation.
+- [OWASP Docker security](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html):
+  least-privilege application users, capabilities, mounts and runtime protections.
+- [Docker Compose reference](https://docs.docker.com/reference/compose-file/services/):
+  match configuration to supported runtime behavior; valid syntax alone is not
+  evidence that resource/isolation settings took effect.
+- [Docker build secrets](https://docs.docker.com/build/building/secrets/):
+  pass build credentials through secret mounts rather than image-persisted values.
+- [OWASP REST security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html):
+  server-side access/input controls, restricted cross-origin behavior and safe
+  errors/logging. The local baseline adapts the relevant controls; it is not an
+  assertion of full OWASP or production compliance.
 
 ## Public repository boundary
 

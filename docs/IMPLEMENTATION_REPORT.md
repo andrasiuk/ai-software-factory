@@ -1,11 +1,12 @@
 # Implementation report
 
-Date: 2026-12-10, Europe/Warsaw. Version: **1.0.0-pre.2**.
+Date: 2026-12-10, Europe/Warsaw. Version: **1.0.0-pre.4**.
 **The integrated MVP is not fully accepted.** Local implementation is delivered;
 GitHub repositories and scoped connector access are verified; the pilot is
 published with passing hosted CI. The central PR was merged with owner approval and passing 48-test validation; both main protections
 are configured. Linear configuration/native PR linking and direct Cloud/manual
-checks are verified; native launch fails and pilot merge approval remains open.
+checks are verified. Pilot PR 1 merged with owner approval at `6c6defd`;
+ENG-2 is Done. Native launch remains blocked under ENG-5.
 
 ## Architecture and repositories
 
@@ -17,7 +18,7 @@ No permanent agent platform, paid API, hosting or business application was built
 | Repository | Local state | Remote URL |
 | --- | --- | --- |
 | ai-software-factory | Follow-up branch `codex/role-maturity-and-pilot-acceptance`; initial bootstrap merged | [PR 1](https://github.com/andrasiuk/ai-software-factory/pull/1) merged with approval; hosted CI passed |
-| factory-pilot | Separate repo at `../factory-pilot`; main scaffold and demo branch; origin configured | [Draft PR 1](https://github.com/andrasiuk/factory-pilot/pull/1), hosted CI passed |
+| factory-pilot | Separate repo at `../factory-pilot`; main scaffold and demo branch; origin configured | [Merged PR 1](https://github.com/andrasiuk/factory-pilot/pull/1), hosted CI passed |
 
 Authenticated GitHub connector identity: [aliaksei-andrasiuk](https://github.com/aliaksei-andrasiuk).
 Owner-supplied workspace: [Linear](https://linear.app/aliaksei-andrasiuk/).
@@ -35,20 +36,26 @@ remains an external local dependency because its upstream license is undeclared.
 
 Factory PR 1 merged to main at `f524c5ba2bfe1073277766228931a79367a44b9b`,
 preserving reviewed tree `691486da91e95b3c5371ed1389c04bfa190d373a`. The owner
-approved only that infrastructure head. Pilot PR 1 remains unmerged.
+approved that infrastructure head. Subsequently the owner approved pilot head
+2453663, merged at 6c6defd, and factory documentation head 61b97ea, merged at
+bdd24f6. ENG-2 is Done; ENG-4 was restored to Backlog because documentation
+acceptance did not implement or evaluate professional roles. ENG-4 is now
+In Progress under the owner-authorized instruction/coordinator scope.
 
 All eleven prompts are provisional professional baselines, including Backend and
-Frontend 1.0.0. Their versions and structural checks do not certify final quality.
-See [role maturity](AGENT_ROLES.md#current-maturity) and ENG-4. Prompt text,
-versions, skills and Lyra installation are unchanged in this checkpoint.
+Frontend 1.2.0 candidates. Their versions and structural checks do not certify final quality.
+See [role maturity](AGENT_ROLES.md#current-maturity) and ENG-4. Ten candidate
+prompts and their metadata changed; the original Lyra installation is unchanged.
 
 ## Workforce and Lyra
 
 [Registry](../agents/registry.yaml) lists Business Analyst, Project Manager,
 Solution Architect, Tech Lead, Frontend Developer, Backend Developer, Full-stack
 Developer, Code Reviewer, QA Engineer, DevOps Engineer and Prompt Engineer.
-Prompt Engineer is version 2.0.0 after its dependency-delivery change; the other
-ten role prompts and shared contract remain version 1.0.0.
+Prompt Engineer remains 2.0.0. BA, PM, Tech Lead, Backend, Frontend, Reviewer
+and QA have 1.2.0 candidates; Architect, Full-stack, DevOps and the shared contract
+are 1.1.0. Role selection and local application security responsibilities are
+explicit; no new role or tool authority was introduced.
 
 Canonical instructions: `agents/prompts/contract.md` plus the selected role file.
 Entry points: `.agents/skills/factory-*/SKILL.md`. Prompt Engineer uses the
@@ -70,13 +77,13 @@ manifest, with conflict refusal on update.
 | Environment audit | Implemented and verified | [Audit](SETUP_AUDIT.md); account-specific unknowns explicitly separated |
 | Free GitHub organization | Implemented and verified | Owner-created `andrasiuk`; browser billing displays GitHub Free, USD 0/month |
 | Central and pilot public repositories | Implemented and verified | Originally created Private; owner-authorized Public visibility read back; Issues disabled; local origins configured |
-| Remote branches and PRs | Implemented and verified | Factory PR 1 merged at f524c5b with approval; pilot remains unmerged; exact source-tree mapping retained |
+| Remote branches and PRs | Implemented and verified | Factory PR 1 merged at f524c5b with approval; pilot PR 1 merged at 6c6defd with approval; exact source-tree mapping retained |
 | Existing Linear workspace | Implemented and verified | Free plan and existing workspace/team identity verified; renamed Engineering/ENG |
 | ENG/projects/states/labels/views | Implemented and verified | Two projects, 12 target states, initial labels and seven shared views verified; UI filter checks and MCP metadata readback |
 | Linear plugin connector | Implemented and verified | Tools became callable after app restart; actual reads and writes passed. Separate local CLI MCP remains unverified |
 | Linear read/create/update/comment/sub-issue | Implemented and verified | ENG-2, child ENG-3, update, comment and blocker relation written/read back |
 | GitHub connector read | Implemented and verified | Identity, org list and repository list actually read |
-| Linear/GitHub native integration | Partially verified | Owner-installed Linear Code; native ENG-2 review card appeared after PR update; Blocked preserved; merge events untested |
+| Linear/GitHub native integration | Partially verified | Owner-installed Linear Code; native ENG-2 review card appeared after PR update; prior Blocked preservation observed; unexpected merge transitions investigated in ENG-6; all PR rules now No action, fresh event test pending |
 | Official Linear/Codex and Cloud environment | Blocked | Official Codex authorized for ENG; direct Cloud candidate verification passed; native mentions fail environment discovery |
 | Desktop/local manual role launch | Manual operation | BA and Developer sessions actually executed; not an event trigger |
 | Desktop Codex + Linear fallback | Implemented and verified | Live issue read, local 13-test run, result write/readback; separate CLI MCP remains unverified |
@@ -87,13 +94,13 @@ manifest, with conflict refusal on update.
 | Offline checks and static validation | Implemented and verified | 48 tests plus docs/config/template/prompt/syntax checks passed at publication-hardening checkpoint |
 | Hosted GitHub Actions | Implemented and verified | Approved factory checkpoint passed 48 tests in run 48506215361; current pilot head passed validate in run 48511927925; paid-overage block retained |
 | Server-enforced main protection | Implemented and verified | Both saved rules read back: PR, GitHub Actions validate, strict/update, conversation resolution, admins included; force/deletion off; no rejection-write test |
-| Main protection and merge discipline | Manual operation | Owner gates and separate review/QA; factory PR 1 merged with explicit approval; pilot remains unmerged |
+| Main protection and merge discipline | Manual operation | Owner gates and separate review/QA; factory PR 1 merged with explicit approval; pilot PR 1 merged at 6c6defd with approval |
 | Pilot local implementation | Implemented and verified | 13 tests, independent review and all 12 QA criteria passed at recorded head |
-| Live integrated pilot | Partially verified | GitHub branch/PR/CI, native Linear link, direct Cloud checks and permitted manual fallback verified; pilot merge approval remains; native launch tracked separately in ENG-5 |
+| Live integrated pilot | Partially verified | GitHub branch/PR/CI, native Linear link, direct Cloud checks and permitted manual fallback verified; owner-approved pilot merged; native launch tracked separately in ENG-5 |
 | Full autonomous Level 3 | Future enhancement | Bounded extension contract only; no resident orchestration |
 | Setup/operations/security/cost docs | Implemented and verified | Versioned runbooks and local link validation; external steps remain instructions |
 
-## Checks, review and pilot
+## Historical implementation checks, review and pilot
 
 Central source checkpoint: `e4a4943` after review fixes. `python3 scripts/check.py`
 passed structure, local Markdown links, role versions, Lyra integrity, JSON/TOML,
@@ -148,10 +155,12 @@ merge consent remain procedural requirements, not separate GitHub approvers.
 
 Engineering/ENG, Free plan, both projects, labels, the 12 target states and all
 seven shared views are verified. ENG-3 was reconciled Done using its allowed fallback
-and the approved factory merge; ENG-2 is Ready to Merge after current review/QA. The owner installed Linear Code for all organization repositories,
+and the approved factory merge; ENG-2 is Done after reviewed, approved merge. The owner installed Linear Code for all organization repositories,
 including future repositories and code/workflow write permissions. A pilot PR
 metadata update produced a native review card while preserving Blocked. All six
-PR state automations are No action; no merge/Done event was tested.
+PR state automations were subsequently found enabled for open/review/merge
+and have now been reset to No action, verified after reload. ENG-6 retains
+historical event attribution and a controlled fresh-event verification limit.
 
 The owner approved official Codex OAuth for Engineering only. The pilot Cloud
 environment selects the correct repository on main and is published/runnable.
@@ -172,10 +181,9 @@ Later documentation changes require fresh checks/review before merge.
 
 ## Remaining acceptance and next actor
 
-1. Owner: approve the concrete pilot merge at 2453663 after passing review/QA
-   and hosted CI; coordinator then observes merge and reconciles ENG-2 Done.
-   ENG-5 tracks native environment discovery separately; automatic full issue-
-   context delivery remains unverified.
+1. Independent verifier: exercise the corrected PR status rules under ENG-6.
+   Pilot PR 1 is already merged and ENG-2 Done. ENG-5 tracks native environment
+   discovery separately; automatic full issue-context delivery remains unverified.
 2. Separate CLI MCP remains unverified; desktop connector read/write is verified.
    The documented desktop fallback is operationally verified. Do not install
    paid services or buy credits.
@@ -183,7 +191,8 @@ Later documentation changes require fresh checks/review before merge.
    and representative evaluation. All eleven prompts remain provisional.
 4. Independent reviewer and QA: assess the final current documentation/code head.
 5. Owner: approve each concrete merge only after readiness; coordinator then
-   verifies the merge and reconciles Linear. Factory PR 1 was approved and merged; pilot approval is still required.
+   verifies the merge and reconciles Linear. Factory PRs 1/2 and pilot PR 1 were approved and merged; current candidate
+   changes require their own review, QA and concrete merge approval.
 
 Use the existing repositories, tickets and evidence. Do not recreate the pilot.
 The original local factory history contains Lyra and must not be published.
@@ -200,6 +209,22 @@ Role permissions and task claims are procedural where credentials are shared.
 The local gate validates evidence fields, not their remote truth. Saved branch protections do not authenticate procedural approvals. Cloud
 instruction discovery and live provider operations need their own verification.
 
-Next development: finish live integration acceptance, tag the verified release,
-then start a separately approved first application. Future automation remains
+Next development: evaluate the current role candidates and finish live integration
+acceptance. The separate Job Search application is paused by the owner; do not
+resume it through this factory update. Future automation remains
 bounded by the [roadmap](ROADMAP.md) and cost policy.
+
+## Current local remediation and role candidate
+
+F1–F5 corrections, a read-only coordinator helper and the first seven role
+candidates were independently reviewed at source 05c0aed. Their final pre.3 tree
+was published in [draft PR 3](https://github.com/andrasiuk/ai-software-factory/pull/3)
+at 6a1834234b4db16cb16d068f4298ea5118cc48f6; its hosted CI passed. No merge occurred.
+
+The owner then authorized pre.4: Architect/Full-stack improvements, PM/Tech Lead
+routing and local/Docker security shared across existing roles. The new
+instructions have their own [scope and validation record](reviews/2026-12-10-routing-security.md).
+Prior reports/CI do not approve changed instructions. See also
+[remediation evidence](reviews/2026-12-10-remediation.md) and
+[role validation limits](ROLE_EVALUATION.md). Current-head checks and concrete
+owner merge approval remain required; full professional acceptance is open.

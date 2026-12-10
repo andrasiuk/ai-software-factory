@@ -1,10 +1,15 @@
 # Pilot report
 
-Date: 2026-12-10. **Manual-route review and QA passed; ENG-2 Ready to Merge, awaiting owner approval.**
-Local identifier `PILOT-LOCAL-001` is not a Linear issue. A draft remote PR and
-passing hosted run now exist. Real Linear tracking ENG-2 and child ENG-3 were
-created after the local implementation. The pilot remains unmerged and not Done;
-ENG-3 verification was reconciled Done against the separately approved factory merge.
+Date: 2026-12-10. **Manual-route pilot accepted and merged; ENG-2 Done.**
+The owner approved public head `245366378935c810cb0a01dc86ed4a08f0a3b8ea`.
+Pilot PR 1 merged at `6c6defd6e21c05dcef4de776f5334ca5a3322437`; the reviewed
+tree is `87e7f080422f5673a75d25081beee42df8d35c05`. Hosted run
+48511927925 passed. Live GitHub and Linear readback on 2026-12-10 confirmed
+the merge and Done state. ENG-5 retains the native-launch defect.
+
+The sections below preserve earlier implementation and pre-merge checkpoints.
+Their draft/Ready to Merge language is historical, not the current task state.
+New remediation changes require fresh evidence and owner merge approval.
 
 ## Historical implementation evidence
 
@@ -35,7 +40,7 @@ Demo: Python standard-library ASCII branch-slug function and CLI.
 - [Independent code review](pilot/CODE_REVIEW.md).
 - [Independent QA](pilot/QA_REPORT.md) and [raw run record](pilot/evidence/qa-run.json).
 
-## Actual requested-step outcomes
+## Historical pre-merge requested-step outcomes
 
 | Step | Actual result | Live integration status |
 | --- | --- | --- |
@@ -78,7 +83,7 @@ The retained [QA protocol](pilot/evidence/qa_protocol.py), fixtures and raw outp
 make the observation reproducible against the recorded pilot head. The reviewer
 and QA were independent of the Developer; claims were released at handoff.
 
-## Resume the real pilot
+## Historical pre-merge resumption instructions
 
 Reuse ENG-2 and pilot PR 1. Current independent review/QA and hosted CI passed
 at the source/public tree below. Native PR linking and direct Cloud/manual
@@ -111,7 +116,7 @@ instruction verification passed 13 tests; native Linear delegation failed three 
 before launch. Desktop/manual fallback is verified; see [Cloud evidence](CLOUD_VERIFICATION.md).
 No Done or approved merge is asserted.
 
-## Current manual-route acceptance checkpoint
+## Historical manual-route pre-merge checkpoint
 
 The third actual mention after the owner's restart failed before launch;
 ENG-5 preserves the native defect. The master task permits the tested manual

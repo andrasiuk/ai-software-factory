@@ -17,10 +17,16 @@
   },
   "jobs": {
     "validate": {
-      "if": "${{ vars.FACTORY_CI_ENABLED == 'true' }}",
       "runs-on": "ubuntu-latest",
       "timeout-minutes": 5,
       "steps": [
+        {
+          "name": "Require approved CI execution",
+          "env": {
+            "FACTORY_CI_ENABLED": "${{ vars.FACTORY_CI_ENABLED }}"
+          },
+          "run": "test \"$FACTORY_CI_ENABLED\" = \"true\""
+        },
         {
           "name": "Checkout reviewed revision",
           "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
