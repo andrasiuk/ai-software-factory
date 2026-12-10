@@ -59,7 +59,8 @@ Use the bootstrap command in the setup guide; create a separate public remote
 and Linear Project. Replace project-specific draft content and record approvals.
 Keep only selected managed skills; local edits cause update refusal. Before an
 instruction update, review the source commit, run checks, then inspect the app
-diff and commit the new manifest. Restore the previous commit for rollback.
+diff and commit the new manifest. Use a reviewed rollback PR for the managed files and manifest; preserve unrelated
+work and project tooling. Follow [controlled adoption](RELEASES.md).
 
 Recheck changing provider limits before hosted use. Maintain current canonical
 docs, dated evidence and unresolved owner actions in the report. Never describe

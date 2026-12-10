@@ -1,0 +1,58 @@
+{
+  "recorded_on": "2026-12-10",
+  "linear_team": "Engineering",
+  "settings_observation": {
+    "six_pr_event_actions": "No action",
+    "branch_specific_rules": "none displayed",
+    "parent_subissue_stale_auto_close": "off",
+    "method": "Authenticated settings UI readback; no settings changed in this follow-up"
+  },
+  "events": [
+    {
+      "event": "factory PR 3 ready and merge",
+      "issue": "ENG-4",
+      "result": "In Progress before and after; no automatic transition observed",
+      "merge_commit": "a5c1627977d8d93841bf65643d44cdb91e83b762",
+      "scope": "Earlier bounded observation; not a new failing-check scenario"
+    },
+    {
+      "event": "fresh linked draft PR opened",
+      "pull_request": "https://github.com/andrasiuk/factory-pilot/pull/2",
+      "created_at": "2026-12-10T11:01:44Z",
+      "issue": "ENG-11",
+      "before": "In Progress",
+      "after": "In Progress",
+      "unchanged_state_started_at": "2026-12-10T10:58:26.692Z",
+      "native_attachment_observed": true,
+      "manual_status_write_during_observation": false
+    },
+    {
+      "event": "draft changed to ready for review",
+      "pull_request": "https://github.com/andrasiuk/factory-pilot/pull/2",
+      "observed_at": "2026-12-10T11:05:47Z",
+      "issue": "ENG-11",
+      "before": "Code Review",
+      "after": "Code Review",
+      "unchanged_state_started_at": "2026-12-10T11:05:42.349Z",
+      "manual_status_write_during_observation": false,
+      "baseline_note": "Coordinator explicitly moved In Progress to Code Review before triggering the PR event; state history captured on both sides."
+    }
+  ],
+  "native_launch": {
+    "issue": "ENG-5",
+    "status": "Blocked",
+    "current_environment": "factory-pilot remains ready and runnable with the intended repository",
+    "connection": "Existing GitHub connection and Linear management link visible",
+    "legacy_settings": "Documented environment settings link redirects to ChatGPT home; mapping not inspectable",
+    "hypothesis": "Current and legacy environment routing may differ; root cause unproven",
+    "new_mention_attempt": false,
+    "permission_or_billing_change": false,
+    "official_source": "https://learn.chatgpt.com/docs/environments/cloud-environment",
+    "next_action": "Inspect legacy mapping when accessible or obtain provider evidence; keep the verified desktop fallback"
+  },
+  "limits": [
+    "No complete ENG-6 acceptance claimed; remaining event cases require evidence and independent assessment",
+    "Pilot PR 2 merge requires concrete owner approval",
+    "No professional-role behavioral evaluation or application runtime-security verification performed"
+  ]
+}
