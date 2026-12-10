@@ -12,12 +12,12 @@ Lyra source; the existing skill remains a local authoring dependency.
 | Phase | Deliverable and exit check | Current state |
 | --- | --- | --- |
 | 0 Environment audit | Redacted local/account inventory and official sources | Audit recorded; account entitlements partly unknown |
-| 1 GitHub infrastructure | Free organization, two public repositories, verified remote access | Free `andrasiuk` and both public repos verified; local origins configured; scoped connector read/write verified; both draft PRs published and main protections read back |
-| 2 Linear workspace | ENG, projects, states, labels, views read back | Workspace and ALI team read; both projects/labels created and read back; ENG naming/custom states/views require UI |
-| 3 MCP and integrations | Read/create/update/comment test and PR event evidence | Connector read/create/update/comment/child/dependency verified; native GitHub/Cloud still pending |
+| 1 GitHub infrastructure | Free organization, two public repositories, verified remote access | Free `andrasiuk` and both public repos verified; local origins configured; scoped connector read/write verified; both PRs published (pilot draft, factory open) and main protections read back |
+| 2 Linear workspace | ENG, projects, states, labels, views read back | Free plan, Engineering/ENG, both projects, labels, all 12 target states and seven shared views verified |
+| 3 MCP and integrations | Read/create/update/comment test and PR event evidence | Connector operations and native pilot PR linking verified; direct Cloud instructions/tests and desktop fallback verified; native Codex mentions fail environment discovery |
 | 4 Lyra and workforce | 11 canonical prompts, registry, skills, checks | Implemented; 11 skill validations and Lyra hash passed |
 | 5 Standards and templates | SDLC, project installer, all ticket/report templates | Implemented; portable scaffold and conflict tests passed |
-| 6 Actions and QA | Deterministic local checks; opt-in hosted CI | 33 local tests passed; pilot hosted CI passed 13 tests; central hosted CI passed 33 tests; zero-dollar hard budget retained |
+| 6 Actions and QA | Deterministic local checks; opt-in hosted CI | 48 local tests passed at the publication-hardening checkpoint; pilot hosted CI passed 13 tests; central 48-test hosted validation passed; zero-dollar hard budget retained |
 | 7 Pilot | Real Linear → branch → PR → independent review → QA → approved merge | Live flow blocked; local rehearsal passed 13 tests, independent review and all 12 QA criteria; deliberate failure rejected |
 | 8 Handover | Exact test results, open criteria, owner actions | Local handover documented; live acceptance explicitly pending |
 
@@ -30,22 +30,19 @@ a local rehearsal with the required integrated pilot.
 
 ## Open external dependencies
 
-Linear tools became callable after the owner restarted the app. Workspace,
-team, projects, states and labels were read. Both projects were created on the
-existing ALI team; existing Feature/Bug labels were reused. Real pilot `ALI-2`,
-Cloud-verification child `ALI-3`, a blocker relation, a description update and
-a comment were written and read back. See [receipt](evidence/linear-verification.json).
+Linear configuration is verified: Engineering/ENG, two projects, the 12 target
+states, labels and seven shared views. The existing onboarding issue and extra
+provider statuses were preserved. ENG-2 and child ENG-3 use Blocked with their
+previous states recorded. See [receipt](evidence/linear-verification.json).
 
-1. Use the settings UI to finish Engineering/ENG naming, custom workflow/views,
-   Free-plan verification and native GitHub integration. These mutations are not
-   exposed by the current connector; browser login may require the owner.
-2. Verify Cloud repository association, instruction discovery and official
-   Linear delegation. Cloud inventory is reachable but its repository list is empty.
-3. Exercise native PR/status events safely; current PR/issue links are explicit
-   references only. Preserve the fact that local implementation predates ALI-2.
-4. After current-head review/QA and live readiness, obtain concrete owner merge
-   approval. Both PRs remain draft; ALI-2 is In Progress plus blocked label,
-   blocked by ALI-3. No Ready to Merge or Done is claimed.
+1. Reconcile the native Codex environment-discovery failure and remaining live
+   acceptance. Direct Cloud candidate/instruction verification and the desktop
+   read/test/result-write fallback passed; see [evidence](CLOUD_VERIFICATION.md).
+2. Native pilot PR linking is verified after the title/body update to ENG-2;
+   the issue remained Blocked. All six PR-state automation rules are No action.
+3. Obtain current-head independent review/QA and explicit approval for each
+   concrete merge after live readiness. Factory PR is open; pilot PR is draft.
+   No Ready to Merge or Done is claimed.
 
 GitHub publication, hosted CI and main protection are complete. Original local
 factory history remains local because it contains the previously bundled Lyra.
@@ -66,5 +63,5 @@ The owner subsequently authorized removal of historical personal paths and host
 metadata. The initial factory task branch was replaced with a clean snapshot,
 its file tree preserved, and all advertised branch/PR refs were checked. Full
 Git-history scanning passed. Anonymous old-object URLs still return the obsolete
-content: GitHub Support cleanup remains required. See [cleanup status](HISTORY_CLEANUP.md).
+content: Provider cleanup remains unresolved; the owner declined a Support request. See [cleanup status](HISTORY_CLEANUP.md).
 This privacy follow-up does not establish full MVP acceptance or authorize merge.

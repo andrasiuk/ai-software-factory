@@ -13,7 +13,16 @@
     "findings": 0
   },
   "pre_rewrite_tests": 48,
-  "provider_cleanup": "pending: anonymous old-object access still succeeds",
+  "provider_cleanup": "Owner declined Support submission; provider retention unresolved",
   "current_delivery_evidence": "PR body contains final head and hosted CI evidence",
-  "private_backup": "Stored outside the tracked worktree; never republish"
+  "private_backup": "Stored outside the tracked worktree; never republish",
+  "latest_verified_documentation_checkpoint": {
+    "source": "a470f0529a280161ff73d7b70a86c6fa94ee03ad",
+    "published": "adffd33cd934bedbdb6677b880426aeb8e794762",
+    "tree": "e8189cfee487baad5adf52417152568c0a53649b",
+    "hosted_run": 48501469882,
+    "conclusion": "success",
+    "independent_review": "PASS",
+    "independent_qa": "PASS"
+  }
 }

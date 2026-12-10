@@ -11,7 +11,7 @@
 | Workforce | [Agent roles](AGENT_ROLES.md), [Lyra provenance](LYRA_PROVENANCE.md) |
 | Task state | [Linear workflow](LINEAR_WORKFLOW.md) |
 | Source/PRs | [GitHub workflow](GITHUB_WORKFLOW.md) |
-| Connections | [Integrations](INTEGRATIONS.md) |
+| Connections | [Integrations](INTEGRATIONS.md), [Cloud and fallback evidence](CLOUD_VERIFICATION.md) |
 | Public content and secret prevention | [Publication audit](PUBLICATION_AUDIT.md), [history cleanup](HISTORY_CLEANUP.md), [security policy](SECURITY.md) |
 | Authority and spend | [Security](SECURITY.md), [cost policy](COST_POLICY.md) |
 | Future work | [Roadmap](ROADMAP.md) |

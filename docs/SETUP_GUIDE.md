@@ -33,11 +33,10 @@ Linear is now callable after the owner restarted the app. The Primary connection
 has read/write scopes and real issue operations passed. No reinstall or new chat
 is required at this checkpoint. Workspace URL remains the existing one above.
 
-Reuse the observed ALI team and both existing projects (receipt in
-`docs/evidence/linear-verification.json`). Finish Engineering/ENG naming in the
-settings UI, preserving issue/project identities and the existing onboarding issue. Apply `config/linear-workflow.json` through actual supported tools or
-the workspace settings UI. Inspect the active plan as Free, read back settings
-and record real IDs. Avoid unnecessary issues and duplicate GitHub tasks.
+Reuse Engineering/ENG and both existing projects (receipt in
+`docs/evidence/linear-verification.json`). The team rename, Free plan, 12 target
+states, initial labels and seven shared views are verified. Preserve identities
+and the onboarding issue. Do not recreate the setup or duplicate GitHub tasks.
 
 ## 3. Local CLI MCP (when a working CLI is available)
 

@@ -3,8 +3,9 @@
 Date: 2026-12-10, Europe/Warsaw. Version: **1.0.0-pre.2**.
 **The integrated MVP is not fully accepted.** Local implementation is delivered;
 GitHub repositories and scoped connector access are verified; the pilot is
-published with passing hosted CI. The central draft PR and its 33-test hosted run
-also passed; both main protections are configured. Linear/Cloud acceptance remains open.
+published with passing hosted CI. The central PR is open with passing 48-test validation; both main protections
+are configured. Linear configuration/native PR linking are verified; Cloud and
+final merge acceptance remain open.
 
 ## Architecture and repositories
 
@@ -15,7 +16,7 @@ No permanent agent platform, paid API, hosting or business application was built
 
 | Repository | Local state | Remote URL |
 | --- | --- | --- |
-| ai-software-factory | Work branch `setup/factory-v1`; phased commits; origin configured | [Draft PR 1](https://github.com/andrasiuk/ai-software-factory/pull/1), hosted CI passed |
+| ai-software-factory | Work branch `setup/factory-v1`; phased commits; origin configured | [PR 1](https://github.com/andrasiuk/ai-software-factory/pull/1), hosted CI passed |
 | factory-pilot | Separate repo at `../factory-pilot`; main scaffold and demo branch; origin configured | [Draft PR 1](https://github.com/andrasiuk/factory-pilot/pull/1), hosted CI passed |
 
 Authenticated GitHub connector identity: [aliaksei-andrasiuk](https://github.com/aliaksei-andrasiuk).
@@ -23,7 +24,7 @@ Owner-supplied workspace: [Linear](https://linear.app/aliaksei-andrasiuk/).
 Organization `andrasiuk` and its Free plan were verified in the authenticated
 browser. Both repositories are Public and have Issues disabled. Connector
 installation 191164251 is scoped to exactly these two repositories. Read/write
-was verified through pilot branch publication and draft PR creation. Real Linear issue ALI-2 and child ALI-3 now exist; no Codex Cloud-run URL exists.
+was verified through pilot branch publication and draft PR creation. Real Linear issue ENG-2 and child ENG-3 now exist; a direct Cloud verification is recorded separately from failed native delegation.
 
 The owner amended the original private-repository requirement to public open
 source for both repositories and future products, selecting MIT for original
@@ -58,26 +59,26 @@ manifest, with conflict refusal on update.
 | Environment audit | Implemented and verified | [Audit](SETUP_AUDIT.md); account-specific unknowns explicitly separated |
 | Free GitHub organization | Implemented and verified | Owner-created `andrasiuk`; browser billing displays GitHub Free, USD 0/month |
 | Central and pilot public repositories | Implemented and verified | Originally created Private; owner-authorized Public visibility read back; Issues disabled; local origins configured |
-| Remote branches and PRs | Implemented and verified | Both draft PRs published with exact source-tree mapping; no merge |
-| Existing Linear workspace | Implemented and verified | Actual workspace ID/name/URL and existing ALI team read back |
-| ENG/projects/states/labels/views | Implemented but not verified | Both projects/initial labels created and read back on ALI; ENG naming/custom states/views still require UI |
+| Remote branches and PRs | Implemented and verified | Both PRs published with exact source-tree mapping; pilot draft, factory open; no merge |
+| Existing Linear workspace | Implemented and verified | Free plan and existing workspace/team identity verified; renamed Engineering/ENG |
+| ENG/projects/states/labels/views | Implemented and verified | Two projects, 12 target states, initial labels and seven shared views verified; UI filter checks and MCP metadata readback |
 | Linear plugin connector | Implemented and verified | Tools became callable after app restart; actual reads and writes passed. Separate local CLI MCP remains unverified |
-| Linear read/create/update/comment/sub-issue | Implemented and verified | ALI-2, child ALI-3, update, comment and blocker relation written/read back |
+| Linear read/create/update/comment/sub-issue | Implemented and verified | ENG-2, child ENG-3, update, comment and blocker relation written/read back |
 | GitHub connector read | Implemented and verified | Identity, org list and repository list actually read |
-| Linear/GitHub native integration | Blocked | Public repos now exist; authenticated Linear setup and event test still unavailable |
-| Official Linear/Codex and Cloud environment | Blocked | Cloud inventory and allowed ordinary usage observed; repository association and actual execution unverified |
+| Linear/GitHub native integration | Partially verified | Owner-installed Linear Code; native ENG-2 review card appeared after PR update; Blocked preserved; merge events untested |
+| Official Linear/Codex and Cloud environment | Blocked | Official Codex authorized for ENG; direct Cloud candidate verification passed; native mentions fail environment discovery |
 | Desktop/local manual role launch | Manual operation | BA and Developer sessions actually executed; not an event trigger |
-| Local Codex CLI + Linear fallback | Blocked | Runbook prepared; Snap fails and MCP read/write still unavailable |
+| Desktop Codex + Linear fallback | Implemented and verified | Live issue read, local 13-test run, result write/readback; separate CLI MCP remains unverified |
 | Eleven role prompts and Skills | Implemented and verified | Registry, format, path/version and provenance checks; scope is structural plus recorded role runs |
 | Project and ticket templates | Implemented and verified | Eight issue types, project scaffold, reports and PR templates; installation tests |
 | Managed skill installation | Implemented and verified | Hashes, selected roles, conflicts, symlinks, invalid input and repeat install tested |
 | Readiness/merge/Done preflight | Implemented and verified | Offline attestation validator; not remote authorization or state enforcement |
-| Offline checks and static validation | Implemented and verified | 33 tests plus docs/config/template/prompt/syntax checks passed after external-dependency changes |
-| Hosted GitHub Actions | Implemented and verified | Factory run 48492062871 passed 33 tests; pilot runs 48490502081 and 48492613437 passed; paid-overage block retained |
+| Offline checks and static validation | Implemented and verified | 48 tests plus docs/config/template/prompt/syntax checks passed at publication-hardening checkpoint |
+| Hosted GitHub Actions | Implemented and verified | Factory 48-test validation passed; latest cleanup-docs run 48501469882 succeeded; pilot run 48492613437 passed 13 tests; paid-overage block retained |
 | Server-enforced main protection | Implemented and verified | Both saved rules read back: PR, GitHub Actions validate, strict/update, conversation resolution, admins included; force/deletion off; no rejection-write test |
 | Main protection and merge discipline | Manual operation | Owner gates and separate review/QA; no merge performed |
 | Pilot local implementation | Implemented and verified | 13 tests, independent review and all 12 QA criteria passed at recorded head |
-| Live integrated pilot | Partially verified | GitHub branch/PR/CI verified; Linear, Cloud event and approved merge remain |
+| Live integrated pilot | Partially verified | GitHub branch/PR/CI, native Linear link and direct Cloud checks verified; native Cloud delegation and approved merge remain |
 | Full autonomous Level 3 | Future enhancement | Bounded extension contract only; no resident orchestration |
 | Setup/operations/security/cost docs | Implemented and verified | Versioned runbooks and local link validation; external steps remain instructions |
 
@@ -116,7 +117,7 @@ Independent QA then passed AC-1–AC-12. Its isolated intentionally wrong test
 returned exit 1; both synthetic merge/Done gate checks rejected it. The unchanged
 normal suite passed afterward. Raw commands, streams and fixtures are retained.
 
-## Current GitHub checkpoint
+## Historical GitHub checkpoint
 
 Factory source `cf7ed3cb56525d766cbb3d5539b1d9a49b7ebc30` passed independent
 review and 33 tests in a clean archive without Lyra. Published
@@ -132,41 +133,46 @@ actors absent. GitHub review approval count is zero because all agent sessions
 share the owner's GitHub identity. Independent review/QA and explicit owner
 merge consent remain procedural requirements, not separate GitHub approvers.
 
-## Explicitly unmet MVP acceptance criteria
+## Current integration checkpoint — 2026-12-10
 
-1. Linear Free plan and planned ENG/custom statuses/views still need UI verification;
-   existing workspace/team and both projects/labels are verified.
-2. Separate local CLI MCP remains unverified; plugin read/write/comment/child
-   operations now passed.
-3. GitHub–Linear linking and safe status events have not been tested.
-4. Official Codex–Linear/Cloud access and returned task context are unverified.
-5. Local CLI + Linear fallback is documented but not operationally verified.
-6. Pilot has explicit ALI-2/PR links but lacks native event verification, approved
-   merge and Linear Done. Central
-   final documentation checkpoint needs fresh review before its eventual merge.
+Engineering/ENG, Free plan, both projects, labels, the 12 target states and all
+seven shared views are verified. ENG-2 and ENG-3 are Blocked with previous states
+recorded. The owner installed Linear Code for all organization repositories,
+including future repositories and code/workflow write permissions. A pilot PR
+metadata update produced a native review card while preserving Blocked. All six
+PR state automations are No action; no merge/Done event was tested.
 
-The local rehearsal is additional engineering evidence, not a substitute for
-those integration criteria. See [plan](PLAN.md) for phase checkpoints.
+The owner approved official Codex OAuth for Engineering only. The pilot Cloud
+environment selects the correct repository on main and is published/runnable.
+A direct Cloud follow-up verified the exact feature candidate, committed
+instructions and 13 passing tests. Two native Linear requests failed with no
+available workspace environments. Desktop ticket read/local test/result-write
+fallback is verified. See [Cloud evidence](CLOUD_VERIFICATION.md).
+See [integration inventory](INTEGRATIONS.md) and [Linear receipt](evidence/linear-verification.json).
 
-## Owner actions and exact resume point
+The factory history cleanup preserved the reviewed implementation tree. The
+clean snapshot is 7a8490154363c8713818c16aff4b2b774d0b77b7; documentation source
+a470f0529a280161ff73d7b70a86c6fa94ee03ad was independently reviewed and tested,
+published as adffd33cd934bedbdb6677b880426aeb8e794762 with identical tree
+e8189cfee487baad5adf52417152568c0a53649b. Hosted run 48501469882 succeeded.
+The owner declined provider-side Support cleanup; old-object retention remains
+unresolved. No Support request was sent. See [history cleanup](HISTORY_CLEANUP.md).
+Later documentation changes require fresh checks/review before merge.
 
-1. Linear access is resolved after app restart. Reuse projects P-ALI-1/P-ALI-2,
-   pilot ALI-2 and Cloud child ALI-3. All create/read/update/comment/child/dependency
-   operations were verified; no repeated installation is needed.
-2. Use Linear settings UI to finish Engineering/ENG naming, custom workflow/views,
-   Free-plan confirmation and native GitHub integration. Browser login may require
-   the owner. Preserve existing entities, then read configuration back through tools.
-3. Cloud environment listing now succeeds: the default saved configuration
-   is ready/runnable, but the returned repository list is empty. Ordinary
-   account usage is allowed, and no credits were bought. Verify the actual
-   repository association, instruction discovery and official Linear integration
-   within the existing allowance; otherwise exercise the documented fallback.
-4. After live readiness and current-head independent review/QA, approve the
-   concrete PR/head for merge. Both PRs remain draft; approval is not requested yet.
+## Remaining acceptance and next actor
 
-GitHub connector installation, publication, CI and main protection are resolved.
-Local code should not be reimplemented; use existing branches and evidence.
-The original local factory history contains Lyra and must not be pushed publicly.
+1. Coordinator: reconcile the native Linear environment-discovery failure and
+   remaining live pilot acceptance. Direct Cloud instructions/tests passed, but
+   automatic full issue-context delivery remains unverified.
+2. Separate CLI MCP remains unverified; desktop connector read/write is verified.
+   The documented desktop fallback is operationally verified. Do not install
+   paid services or buy credits.
+3. Independent reviewer and QA: assess the final current documentation/code head.
+4. Owner: approve each concrete merge only after readiness; coordinator then
+   verifies the merge and reconciles Linear. Neither merge is approved yet.
+
+Use the existing repositories, tickets and evidence. Do not recreate the pilot.
+The original local factory history contains Lyra and must not be published.
 
 ## Costs and limitations
 

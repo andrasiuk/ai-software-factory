@@ -11,7 +11,7 @@ changes to main protection, other repository rewrites or routine force pushes.
 - Verified that main contains only the clean README/license bootstrap and that
   no published tags exist. The affected initial branch had five commits.
 - Preserved an owner-readable private local Git bundle before rewriting.
-- Replaced those five commits with one sanitized snapshot directly on main,
+- Replaced those five commits with one sanitized snapshot directly on top of main,
   using an expected-head lease. No concurrent branch update was overwritten.
 - Verified identical file tree before/after replacement:
   `38595493e39860273d727ecf5e0334b603142efb`.
@@ -26,7 +26,7 @@ changes to main protection, other repository rewrites or routine force pushes.
 The replacement snapshot is `7a8490154363c8713818c16aff4b2b774d0b77b7`.
 Current delivery/hosted-check evidence is recorded in PR 1; the PR is not merged.
 
-## Still pending: provider-side removal
+## Deferred by owner: provider-side removal
 
 An anonymous HTTP check after rewriting returned 200 for an obsolete commit and
 its old audit file; the old file still contained a personal home path. Therefore
@@ -42,7 +42,9 @@ One PR is affected. No Support request has been submitted automatically.
 
 A prepared private request identifies the repository, affected PR and first
 replaced commit, and describes the data category without disclosing values.
-The owner can submit it through the [GitHub Support portal](https://support.github.com/).
+The owner declined sending it on 2026-12-10. No request was sent; provider-side
+cleanup is deferred by that decision. Do not contact Support or reopen this work
+without a new owner instruction.
 Do not claim complete erasure until the provider confirms remediation and public
 checks no longer return the obsolete content. Copies already downloaded by
 others cannot be recalled by rewriting this repository.

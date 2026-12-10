@@ -1,6 +1,6 @@
 # Public content audit — 2026-12-10
 
-Scope: AI Software Factory draft PR 1, its published main/task-branch history,
+Scope: AI Software Factory PR 1, its published main/task-branch history,
 current local candidate, publication tooling and language policy. The initial request authorized hardening without a merge or history rewrite.
 The later explicit history-cleanup authorization and outcome are recorded in
 [History cleanup](HISTORY_CLEANUP.md).

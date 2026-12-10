@@ -5,7 +5,7 @@ Free. The public repositories [ai-software-factory](https://github.com/andrasiuk
 and [factory-pilot](https://github.com/andrasiuk/factory-pilot) now exist; Issues
 are disabled to avoid duplicate task state. Their local origins are configured.
 Scoped connector installation 191164251 is verified. Pilot branches and draft
-PR 1 and the central clean snapshot/draft PR 1 are published. Reuse these targets.
+PR 1 and the central clean snapshot/open PR 1 are published. Reuse these targets.
 
 The owner explicitly selected public open-source products and MIT licensing.
 Before mutation verify owner, visibility, existing content, redistribution rights

@@ -24,8 +24,10 @@ The owner selected public open-source repositories for the factory, pilot and
 future products. Original work uses [MIT](LICENSE); see [component notices](THIRD_PARTY_NOTICES.md)
 for the external, locally installed Lyra dependency. Its text is not distributed.
 Both GitHub repositories are public. The [factory PR](https://github.com/andrasiuk/ai-software-factory/pull/1)
-and [pilot PR](https://github.com/andrasiuk/factory-pilot/pull/1) are published as
-drafts; hosted CI passed in both. Full integration acceptance remains pending.
+and [pilot PR](https://github.com/andrasiuk/factory-pilot/pull/1) are open and unmerged;
+the pilot remains a draft. Hosted CI passed in both. Linear configuration and
+native PR linking, direct Cloud checks and the manual fallback are verified.
+Native Linear-to-Codex launch and full acceptance remain pending.
 
 No paid API, hosting, permanent agents or new subscription is required by the
 local implementation. Hosted CI is enabled in both repository settings after

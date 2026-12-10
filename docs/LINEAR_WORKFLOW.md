@@ -2,14 +2,16 @@
 
 Target workspace supplied by owner: https://linear.app/aliaksei-andrasiuk/.
 Workspace/team/projects/statuses/labels have been read back through the connector.
-The account plan still needs UI verification. Do not create a replacement workspace.
+The Free plan was verified in the UI. Do not create a replacement workspace.
 
 `config/linear-workflow.json` is the desired configuration, not a provisioning
 receipt. Team: Engineering (`ENG`); projects: AI Software Factory and Factory
-Pilot. Use one team. The existing ALI team was reused for both projects;
-Engineering/ENG naming, custom states and views remain settings-UI work. Existing
+Pilot. Use one team. The existing team was renamed from ALI to Engineering/ENG
+without replacing its identity or issues. All 12 target states and seven shared
+views were configured in the UI and read back through MCP. Extra In Review and
+Duplicate statuses are preserved. Existing
 Feature/Bug labels satisfy feature/bug semantics; do not duplicate them only for
-letter case. Real pilot: ALI-2; child/dependency: ALI-3. Read existing entities
+letter case. Real pilot: ENG-2; child/dependency: ENG-3, both Blocked. Read existing entities
 and reuse IDs before adding. See [observed receipt](evidence/linear-verification.json).
 
 ## States and categories
@@ -28,8 +30,10 @@ are not assumed to enforce this graph. Follow [SDLC](SDLC.md) evidence gates.
 
 Create the minimal initial label set in the manifest; add type/area/role labels
 only when useful. Role labels are routing metadata, not distinct paid accounts.
-Create the seven views from manifest filters if the actual Free workspace permits
-them; otherwise use saved/manual filters and record that limitation.
+All seven manifest views exist as shared Engineering views. Filters were checked
+in the UI before saving; the connector verifies metadata, not filter definitions.
+Ready for Agents requires Ready for Development AND agent-ready. Development
+Board uses the six active development/review states. No view launches an agent.
 
 ## Setup and verification
 
@@ -59,3 +63,17 @@ Use `Related to ENG-n` linking where automatic closing would bypass those checks
 
 The provider's default PR-merge → Done rule must be inspected and changed before
 the pilot if it bypasses acceptance. See [official integration documentation](https://linear.app/docs/github).
+
+## Verified native checkpoint — 2026-12-10
+
+The owner installed Linear Code for all current and future organization
+repositories. The installation includes code/workflow write access; this is an
+owner-selected exception to the initially proposed two-repository scope.
+Public GitHub comments remain disabled; GitHub Issues sync has no repositories.
+All six PR-event transitions are set to No action, and automatic stale-issue
+closing is disabled. Parent/child automatic closing is also disabled.
+
+Updating the pilot PR title/body from ALI-2 to ENG-2 produced a native Linear
+review card and linked activity. ENG-2 remained Blocked. This verifies linking
+and status preservation for that update, not merge-event behavior or approved
+Done. The original implementation predates creation of the Linear ticket.

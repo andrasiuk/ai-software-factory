@@ -2,14 +2,14 @@
 
 | Connection | Observed state | Required evidence |
 | --- | --- | --- |
-| Desktop → GitHub connector | Organization installation 191164251 scoped to both repos; read/write verified by pilot publication and draft PR | Both draft PRs published; live Linear linkage remains |
+| Desktop → GitHub connector | Organization installation 191164251 scoped to both repos; read/write verified by pilot publication and draft PR | Both PRs published; native pilot Linear linkage verified |
 | Shell → GitHub CLI | Unavailable: gh missing | Interactive auth and actual repo access |
 | Browser → GitHub | Authenticated; Free organization, two Public repos, scoped app and enabled CI verified | Pilot PR and hosted result verified through connector; no merge |
-| Desktop → Linear | Callable after app restart; workspace/projects and real ALI-2 create/read/update/comment/child/dependency verified | Settings UI, plan, custom workflow/views and native integration |
+| Desktop → Linear | Callable after app restart; ENG-2 create/read/update/comment/child/dependency verified; Free, ENG, states and seven views read back | Cloud delegation result remains |
 | Local Codex → Linear MCP | Endpoint setup pending successful CLI/OAuth | Actual MCP tool list and read/write operations |
-| Linear ↔ GitHub | Not configured/verified | PR linking and safe status events in Factory Pilot |
-| Linear → official Codex | Not configured/verified | Account entitlement, environment, task launch and returned result |
-| Codex Cloud → repository skills | Environment inventory accessible; default config ready/runnable, repositories empty | Repository association and actual Cloud task reading AGENTS.md/skill remain unverified |
+| Linear ↔ GitHub | Owner-installed Linear Code, organization connected; pilot PR natively linked | Title/body update preserved Blocked; merge-event behavior not tested |
+| Linear → official Codex | Owner-approved OAuth completed for Engineering only | Two mention requests received; both failed before launch with no available environments |
+| Codex Cloud → repository skills | Pilot environment published/runnable; direct Cloud verification of exact candidate passed 13 tests and read committed instructions | Native Linear environment discovery still fails |
 | ChatGPT → Linear/GitHub | GitHub read observed in this session only | Test each surface's read/write tool access separately |
 
 ## Official Linear MCP
@@ -27,7 +27,10 @@ See [official MCP docs](https://linear.app/docs/mcp).
 
 ## Native GitHub and Codex
 
-Connect the official GitHub integration only to the two requested repositories.
+Default to the two requested repositories for new connections. On 2026-12-10
+the owner directly installed Linear Code for all current and future organization
+repositories; that observed exception is preserved, including code/workflow write
+permissions. It does not authorize paid Linear coding or review sessions.
 Read back configuration and use an actual issue ID in branch and PR. Confirm
 linking, PR state and permitted transitions on a real event. Default merge-Done
 automation must not bypass owner/review/QA gates.
@@ -54,3 +57,12 @@ For ChatGPT as CTO, connect the available Linear/GitHub apps and test read/write
 capabilities there. A ChatGPT app does not automatically expose local files or
 authorize Codex Cloud. If ChatGPT cannot write tickets, hand the approved
 requirements to Business Analyst in Codex with actual Linear MCP tools.
+
+## Current operational route
+
+The desktop/manual route is tested: read live ENG-3 through the connector, run
+13 pilot tests locally, write the result and read it back. A separate direct
+Cloud run verified committed instructions and the published candidate. Native
+Linear delegation returned an environment-discovery error twice, including after
+publication. Use the manual route while diagnosing that limitation; separate CLI
+MCP remains unverified. See [bounded verification evidence](CLOUD_VERIFICATION.md).
