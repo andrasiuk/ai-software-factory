@@ -1,0 +1,42 @@
+Command: python3 scripts/check.py
+Implementation checkpoint: e4a4943a19de3f7743938f14dedfbfd9ae3efcd4
+Scope: local central repository, final documentation/evidence present
+Exit code: 0
+
+Structure, configuration, prompt versions, links and Python syntax: PASS
+test_linear_schema_and_unsafe_done_transition (test_configuration.ConfigurationTests.test_linear_schema_and_unsafe_done_transition) ... ok
+test_missing_ci_templates_are_rejected (test_configuration.ConfigurationTests.test_missing_ci_templates_are_rejected) ... ok
+test_missing_or_unapproved_ci_is_rejected (test_configuration.ConfigurationTests.test_missing_or_unapproved_ci_is_rejected) ... ok
+test_validator_reaches_templates_and_linear_configuration (test_configuration.ConfigurationTests.test_validator_reaches_templates_and_linear_configuration) ... ok
+test_blocker_and_claim_conflict_prevent_start (test_gates.GateTests.test_blocker_and_claim_conflict_prevent_start) ... ok
+test_boolean_cannot_impersonate_schema_or_qa_count (test_gates.GateTests.test_boolean_cannot_impersonate_schema_or_qa_count) ... ok
+test_cli_failure_has_nonzero_exit (test_gates.GateTests.test_cli_failure_has_nonzero_exit) ... ok
+test_complete_attested_record_passes (test_gates.GateTests.test_complete_attested_record_passes) ... ok
+test_failed_or_unrun_tests_block_merge_and_done (test_gates.GateTests.test_failed_or_unrun_tests_block_merge_and_done) ... ok
+test_false_or_string_approval_is_rejected (test_gates.GateTests.test_false_or_string_approval_is_rejected) ... ok
+test_malformed_records_return_errors (test_gates.GateTests.test_malformed_records_return_errors) ... ok
+test_missing_readiness_data_fails_closed (test_gates.GateTests.test_missing_readiness_data_fails_closed) ... ok
+test_partial_qa_and_unresolved_findings_rejected (test_gates.GateTests.test_partial_qa_and_unresolved_findings_rejected) ... ok
+test_ready_record_passes (test_gates.GateTests.test_ready_record_passes) ... ok
+test_self_review_rejected (test_gates.GateTests.test_self_review_rejected) ... ok
+test_stale_evidence_invalidated_by_new_commit (test_gates.GateTests.test_stale_evidence_invalidated_by_new_commit) ... ok
+test_unmerged_or_unreconciled_cannot_be_done (test_gates.GateTests.test_unmerged_or_unreconciled_cannot_be_done) ... ok
+test_all_skipped_or_expected_failure_suites_fail (test_installation.InstallationTests.test_all_skipped_or_expected_failure_suites_fail) ... ok
+test_bootstrap_is_portable_and_empty_tests_fail (test_installation.InstallationTests.test_bootstrap_is_portable_and_empty_tests_fail) ... ok
+test_bootstrap_refuses_existing_target (test_installation.InstallationTests.test_bootstrap_refuses_existing_target) ... ok
+test_corrupt_manifest_is_refused (test_installation.InstallationTests.test_corrupt_manifest_is_refused) ... ok
+test_idempotent_update_preserves_unmanaged_files (test_installation.InstallationTests.test_idempotent_update_preserves_unmanaged_files) ... ok
+test_invalid_bootstrap_leaves_no_partial_project (test_installation.InstallationTests.test_invalid_bootstrap_leaves_no_partial_project) ... ok
+test_invalid_name_refused (test_installation.InstallationTests.test_invalid_name_refused) ... ok
+test_local_changes_block_update_before_any_write (test_installation.InstallationTests.test_local_changes_block_update_before_any_write) ... ok
+test_parent_file_conflict_makes_no_partial_writes (test_installation.InstallationTests.test_parent_file_conflict_makes_no_partial_writes) ... ok
+test_prompt_engineer_receives_unchanged_lyra (test_installation.InstallationTests.test_prompt_engineer_receives_unchanged_lyra) ... ok
+test_role_changes_require_explicit_migration (test_installation.InstallationTests.test_role_changes_require_explicit_migration) ... ok
+test_selected_pack_and_hashes (test_installation.InstallationTests.test_selected_pack_and_hashes) ... ok
+test_symlink_and_traversal_refused (test_installation.InstallationTests.test_symlink_and_traversal_refused) ... ok
+test_unmanaged_conflict_and_unknown_role (test_installation.InstallationTests.test_unmanaged_conflict_and_unknown_role) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.201s
+
+OK

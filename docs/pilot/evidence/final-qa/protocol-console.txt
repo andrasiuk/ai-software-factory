@@ -1,0 +1,29 @@
+Exit: 0
+STDOUT:
+{
+  "criteria": {
+    "AC-1": "pass",
+    "AC-2": "pass",
+    "AC-3": "pass",
+    "AC-4": "pass",
+    "AC-5": "pass",
+    "AC-6": "pass",
+    "AC-7": "pass",
+    "AC-8": "pass",
+    "AC-9": "pass",
+    "AC-10": "pass",
+    "AC-11": "pass",
+    "AC-12": "pass"
+  },
+  "negative_exit": 1,
+  "gate_exit": {
+    "merge": 1,
+    "done": 1
+  },
+  "normal_before_exit": 0,
+  "normal_after_exit": 0,
+  "unchanged": true,
+  "local_acceptance_passed": true
+}
+
+STDERR:

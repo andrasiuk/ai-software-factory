@@ -1,0 +1,10 @@
+import sys
+import unittest
+sys.dont_write_bytecode = True
+sys.path.insert(0, '$PILOT_ROOT')
+from branch_slug import slugify
+class DeliberateFailure(unittest.TestCase):
+    def test_deliberately_wrong_expectation(self):
+        self.assertEqual(slugify("Fix Login Bug"), "fix--login-bug")
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

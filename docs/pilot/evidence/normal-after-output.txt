@@ -1,0 +1,26 @@
+Command: /usr/bin/python3 scripts/check.py
+CWD: $PILOT_ROOT
+PYTHONDONTWRITEBYTECODE=1
+Exit code: 0
+
+STDOUT:
+
+STDERR:
+test_all_success_examples_through_cli (test_branch_slug.CliTests.test_all_success_examples_through_cli) ... ok
+test_empty_ascii_content_streams_and_exit (test_branch_slug.CliTests.test_empty_ascii_content_streams_and_exit) ... ok
+test_extra_argument_is_usage_error (test_branch_slug.CliTests.test_extra_argument_is_usage_error) ... ok
+test_import_has_no_cli_side_effects (test_branch_slug.CliTests.test_import_has_no_cli_side_effects) ... ok
+test_leading_hyphen_after_separator (test_branch_slug.CliTests.test_leading_hyphen_after_separator) ... ok
+test_missing_argument_is_usage_error (test_branch_slug.CliTests.test_missing_argument_is_usage_error) ... ok
+test_valid_title_streams_and_exit (test_branch_slug.CliTests.test_valid_title_streams_and_exit) ... ok
+test_ascii_digits_and_single_character (test_branch_slug.SlugTests.test_ascii_digits_and_single_character) ... ok
+test_exact_acceptance_examples (test_branch_slug.SlugTests.test_exact_acceptance_examples) ... ok
+test_exact_length_is_preserved (test_branch_slug.SlugTests.test_exact_length_is_preserved) ... ok
+test_no_ascii_content_is_rejected (test_branch_slug.SlugTests.test_no_ascii_content_is_rejected) ... ok
+test_shell_metacharacters_are_only_text (test_branch_slug.SlugTests.test_shell_metacharacters_are_only_text) ... ok
+test_successful_results_are_safe_and_bounded (test_branch_slug.SlugTests.test_successful_results_are_safe_and_bounded) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.438s
+
+OK

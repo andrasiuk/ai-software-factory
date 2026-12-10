@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.factory-runtime/
+# Local external authoring dependency; not part of this public project.
+.agents/skills/lyra/
+
+# Private runtime/configuration and diagnostic exports are never source.
+.private/
+.ssh/
+.gnupg/
+.azure/
+.kube/
+.terraform/
+*.tfstate*
+*.pfx
+*.jks
+*.har
+*.sqlite*
+*.db
+*.bak
+.netrc
+.npmrc
+.pypirc
+.git-credentials
+auth.json
+credentials.json

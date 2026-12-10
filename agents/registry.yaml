@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "factory_version": "1.0.0-pre.2",
+  "format": "JSON-compatible YAML 1.2",
+  "shared_contract": "agents/prompts/contract.md",
+  "roles": [
+    {
+      "id": "business-analyst",
+      "name": "Business Analyst",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/business-analyst.md",
+      "skill": ".agents/skills/factory-business-analyst/SKILL.md",
+      "tools": [
+        "repository-read",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "project-manager",
+      "name": "Project Manager",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/project-manager.md",
+      "skill": ".agents/skills/factory-project-manager/SKILL.md",
+      "tools": [
+        "repository-read",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "solution-architect",
+      "name": "Solution Architect",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/solution-architect.md",
+      "skill": ".agents/skills/factory-solution-architect/SKILL.md",
+      "tools": [
+        "repository-read-write-docs",
+        "web",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "tech-lead",
+      "name": "Tech Lead",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/tech-lead.md",
+      "skill": ".agents/skills/factory-tech-lead/SKILL.md",
+      "tools": [
+        "repository-read-write-docs",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "frontend-developer",
+      "name": "Frontend Developer",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/frontend-developer.md",
+      "skill": ".agents/skills/factory-frontend-developer/SKILL.md",
+      "tools": [
+        "repository-read-write",
+        "shell",
+        "github-pr",
+        "linear-read-write",
+        "browser-if-available"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "backend-developer",
+      "name": "Backend Developer",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/backend-developer.md",
+      "skill": ".agents/skills/factory-backend-developer/SKILL.md",
+      "tools": [
+        "repository-read-write",
+        "shell",
+        "github-pr",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "fullstack-developer",
+      "name": "Full-stack Developer",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/fullstack-developer.md",
+      "skill": ".agents/skills/factory-fullstack-developer/SKILL.md",
+      "tools": [
+        "repository-read-write",
+        "shell",
+        "github-pr",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "code-reviewer",
+      "name": "Code Reviewer",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/code-reviewer.md",
+      "skill": ".agents/skills/factory-code-reviewer/SKILL.md",
+      "tools": [
+        "repository-read",
+        "shell-read-and-tests",
+        "github-review",
+        "linear-read-write"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "qa-engineer",
+      "name": "QA Engineer",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/qa-engineer.md",
+      "skill": ".agents/skills/factory-qa-engineer/SKILL.md",
+      "tools": [
+        "repository-read-write-tests",
+        "shell",
+        "linear-read-write",
+        "browser-if-available"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "devops-engineer",
+      "name": "DevOps Engineer",
+      "version": "1.0.0",
+      "prompt": "agents/prompts/devops-engineer.md",
+      "skill": ".agents/skills/factory-devops-engineer/SKILL.md",
+      "tools": [
+        "repository-read-write",
+        "shell",
+        "github-config-if-authorized",
+        "linear-read-write",
+        "web"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
+    },
+    {
+      "id": "prompt-engineer",
+      "name": "Prompt Engineer",
+      "version": "2.0.0",
+      "prompt": "agents/prompts/prompt-engineer.md",
+      "skill": ".agents/skills/factory-prompt-engineer/SKILL.md",
+      "tools": [
+        "repository-read-write-prompts",
+        "lyra",
+        "shell",
+        "web-if-needed"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true,
+      "external_dependencies": [
+        "lyra"
+      ]
+    }
+  ]
+}

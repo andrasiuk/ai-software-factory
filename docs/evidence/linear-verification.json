@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-10",
+  "workspace": {
+    "id": "99e64a41-70bd-4d05-9ed4-5a025e446723",
+    "url": "https://linear.app/aliaksei-andrasiuk"
+  },
+  "team": {
+    "id": "b1c27c19-ba94-485c-828b-7e24a6873816",
+    "key": "ALI",
+    "name": "Aliaksei-andrasiuk",
+    "planned_key": "ENG",
+    "planned_name": "Engineering"
+  },
+  "projects": [
+    {
+      "id": "P-ALI-1",
+      "uuid": "7fb084b2-1020-4489-a27b-20f473a8d9a0",
+      "url": "https://linear.app/aliaksei-andrasiuk/project/ai-software-factory-e9cad3eaad1b"
+    },
+    {
+      "id": "P-ALI-2",
+      "uuid": "f226a84b-1204-414b-aefa-3cad2374e073",
+      "url": "https://linear.app/aliaksei-andrasiuk/project/factory-pilot-fd2722d243b8"
+    }
+  ],
+  "pilot_issue": {
+    "id": "ALI-2",
+    "uuid": "934df2a2-9512-4bb3-9b0e-70724025e0fe",
+    "url": "https://linear.app/aliaksei-andrasiuk/issue/ALI-2/deliver-and-accept-the-ascii-branch-slug-pilot-through-the-live",
+    "status": "In Progress",
+    "labels": [
+      "blocked",
+      "Feature"
+    ],
+    "child": "ALI-3",
+    "blocked_by": [
+      "ALI-3"
+    ],
+    "pr": "https://github.com/andrasiuk/factory-pilot/pull/1",
+    "pr_head": "635a2b4ac0911421d78cbb8ead68e0d19278b419",
+    "pr_draft": true,
+    "merged": false
+  },
+  "child_issue": {
+    "id": "ALI-3",
+    "uuid": "1ab681b3-3eca-425d-a252-c496bea50006",
+    "parent_id": "ALI-2",
+    "status": "Backlog"
+  },
+  "comment_id": "479b2cdd-ab6f-4ddf-bccf-195839212873",
+  "verified": [
+    "workspace/team/project reads",
+    "project creation/readback",
+    "label creation/readback",
+    "issue create/read/update/readback",
+    "comment create/list readback",
+    "child and blocks/blockedBy readback",
+    "explicit bidirectional PR/issue references"
+  ],
+  "unverified": [
+    "workspace Free plan UI",
+    "Engineering/ENG naming",
+    "custom workflow and views",
+    "native GitHub integration and status events",
+    "Codex Cloud execution/delegation",
+    "approved merge and Done"
+  ],
+  "label_reuse": {
+    "feature": "Feature",
+    "bug": "Bug",
+    "improvement": "Improvement"
+  },
+  "added_labels": [
+    "infrastructure",
+    "agent-ready",
+    "blocked",
+    "needs-human-approval"
+  ],
+  "chronology": "Local implementation, review/QA and GitHub publication preceded real Linear issue creation. No historical Linear-driven execution claimed."
+}

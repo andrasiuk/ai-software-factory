@@ -1,0 +1,48 @@
+{
+  "fixture_notice": "SYNTHETIC LOCAL QA CONTROL. NOT A REAL ISSUE, PR, APPROVAL, MERGE OR LINEAR STATUS.",
+  "schema_version": 1,
+  "issue_id": "SYNTHETIC-LOCAL-QA-001",
+  "objective": "Isolate failed-test gate behavior",
+  "repository": "SYNTHETIC local fixture",
+  "test_plan": "isolated intentionally incorrect unittest",
+  "requirements_approval": "SYNTHETIC fixture approval; no live approval",
+  "acceptance_criteria": [
+    "SYNTHETIC criterion"
+  ],
+  "dependencies_clear": true,
+  "architecture_ready": true,
+  "blockers": [],
+  "claim_conflict": false,
+  "head_sha": "d171ea19382174b0d71f29a86e970b12f8814aaf",
+  "pr_url": "https://example.invalid/SYNTHETIC-NOT-A-PR",
+  "implementation_worker": "SYNTHETIC developer",
+  "unresolved_findings": [],
+  "documentation_updated": true,
+  "tests": {
+    "passed": true,
+    "head_sha": "d171ea19382174b0d71f29a86e970b12f8814aaf",
+    "evidence": "SYNTHETIC control; normal_before result in qa-run.json"
+  },
+  "review": {
+    "passed": true,
+    "head_sha": "d171ea19382174b0d71f29a86e970b12f8814aaf",
+    "evidence": "SYNTHETIC review",
+    "worker": "SYNTHETIC reviewer"
+  },
+  "qa": {
+    "passed": true,
+    "head_sha": "d171ea19382174b0d71f29a86e970b12f8814aaf",
+    "evidence": "SYNTHETIC criterion result",
+    "criteria_checked": 1
+  },
+  "merge_approval": {
+    "head_sha": "d171ea19382174b0d71f29a86e970b12f8814aaf",
+    "evidence": "SYNTHETIC owner approval; not granted in reality"
+  },
+  "merged": true,
+  "target_branch": "main",
+  "merge_evidence": "SYNTHETIC merge; no real merge occurred",
+  "linear_reconciled": true,
+  "linear_status": "Done",
+  "linear_evidence": "SYNTHETIC status; no real Linear operation"
+}

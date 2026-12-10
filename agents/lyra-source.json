@@ -1,0 +1,14 @@
+{
+  "name": "lyra",
+  "methodology": "LYRA 2.0",
+  "mode": "DEEP",
+  "source_path": "~/.codex/skills/lyra/SKILL.md",
+  "distribution": "external-local-only",
+  "upstream_author": "Prestigious-Fan118",
+  "upstream_post": "https://www.reddit.com/r/ChatGPT/comments/1lnfcnt/after_147_failed_chatgpt_prompts_i_had_a/",
+  "upstream_repository": "https://github.com/Prestigious-Fan118/Lyra-Prompt-Optimizer-v1",
+  "upstream_license_observed": "not declared; GitHub license field null on 2026-12-10",
+  "sha256": "a2b1ca6803dcb71a956eb3ef40248d3ce35d730fb371340ce0004a53667235f2",
+  "read_on": "2026-12-10",
+  "source_modified": false
+}

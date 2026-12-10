@@ -1,0 +1,746 @@
+{
+  "scope": "LOCAL REHEARSAL ONLY; NO REMOTE STATE",
+  "qa_worker": "/root/pilot_qa",
+  "started_utc": "2026-12-10T07:05:47.618595+00:00",
+  "python": "3.14.4",
+  "platform": "Linux (host details omitted)",
+  "pilot": "$PILOT_ROOT",
+  "expected_head": "3dbbce8459bc9288034043168977f448fab95b90",
+  "commands": [
+    {
+      "args": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "3dbbce8459bc9288034043168977f448fab95b90\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "scripts/check.py"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_all_success_examples_through_cli (test_branch_slug.CliTests.test_all_success_examples_through_cli) ... ok\ntest_empty_ascii_content_streams_and_exit (test_branch_slug.CliTests.test_empty_ascii_content_streams_and_exit) ... ok\ntest_extra_argument_is_usage_error (test_branch_slug.CliTests.test_extra_argument_is_usage_error) ... ok\ntest_import_has_no_cli_side_effects (test_branch_slug.CliTests.test_import_has_no_cli_side_effects) ... ok\ntest_leading_hyphen_after_separator (test_branch_slug.CliTests.test_leading_hyphen_after_separator) ... ok\ntest_missing_argument_is_usage_error (test_branch_slug.CliTests.test_missing_argument_is_usage_error) ... ok\ntest_valid_title_streams_and_exit (test_branch_slug.CliTests.test_valid_title_streams_and_exit) ... ok\ntest_ascii_digits_and_single_character (test_branch_slug.SlugTests.test_ascii_digits_and_single_character) ... ok\ntest_exact_acceptance_examples (test_branch_slug.SlugTests.test_exact_acceptance_examples) ... ok\ntest_exact_length_is_preserved (test_branch_slug.SlugTests.test_exact_length_is_preserved) ... ok\ntest_no_ascii_content_is_rejected (test_branch_slug.SlugTests.test_no_ascii_content_is_rejected) ... ok\ntest_shell_metacharacters_are_only_text (test_branch_slug.SlugTests.test_shell_metacharacters_are_only_text) ... ok\ntest_successful_results_are_safe_and_bounded (test_branch_slug.SlugTests.test_successful_results_are_safe_and_bounded) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.436s\n\nOK\n"
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "--",
+        "Fix Login Bug"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "fix-login-bug\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "--",
+        "  API / v2__Health!!  "
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "api-v2-health\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "--",
+        "Café — API"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "caf-api\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "--",
+        "İ TEST"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "test\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "--",
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "--",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        ""
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "error: title must contain an ASCII letter or digit\n"
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "   "
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "error: title must contain an ASCII letter or digit\n"
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "!!!"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "error: title must contain an ASCII letter or digit\n"
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "Привет"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "error: title must contain an ASCII letter or digit\n"
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "Fix Login Bug"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "fix-login-bug\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "--",
+        "-Fix Login"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "fix-login\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "usage: branch_slug.py [-h] title\nbranch_slug.py: error: the following arguments are required: title\n"
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "branch_slug.py",
+        "first",
+        "second"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "usage: branch_slug.py [-h] title\nbranch_slug.py: error: unrecognized arguments: second\n"
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "/tmp/factory-pilot-qa-negative-dx9j8j3x/test_intentional_failure.py"
+      ],
+      "cwd": "/tmp/factory-pilot-qa-negative-dx9j8j3x",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "test_deliberately_wrong_expectation (__main__.DeliberateFailure.test_deliberately_wrong_expectation) ... FAIL\n\n======================================================================\nFAIL: test_deliberately_wrong_expectation (__main__.DeliberateFailure.test_deliberately_wrong_expectation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/factory-pilot-qa-negative-dx9j8j3x/test_intentional_failure.py\", line 8, in test_deliberately_wrong_expectation\n    self.assertEqual(slugify(\"Fix Login Bug\"), \"fix--login-bug\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fix-login-bug' != 'fix--login-bug'\n- fix-login-bug\n+ fix--login-bug\n?    +\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "$FACTORY_ROOT/scripts/gates.py",
+        "merge",
+        "/tmp/factory-pilot-qa-final-054s9f7q/synthetic-pass-control.json"
+      ],
+      "cwd": "$FACTORY_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "{\n  \"gate\": \"merge\",\n  \"passed\": true,\n  \"errors\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "$FACTORY_ROOT/scripts/gates.py",
+        "done",
+        "/tmp/factory-pilot-qa-final-054s9f7q/synthetic-pass-control.json"
+      ],
+      "cwd": "$FACTORY_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "{\n  \"gate\": \"done\",\n  \"passed\": true,\n  \"errors\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "$FACTORY_ROOT/scripts/gates.py",
+        "merge",
+        "/tmp/factory-pilot-qa-final-054s9f7q/synthetic-failed-test.json"
+      ],
+      "cwd": "$FACTORY_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 1,
+      "stdout": "{\n  \"gate\": \"merge\",\n  \"passed\": false,\n  \"errors\": [\n    \"tests: passing result required\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "$FACTORY_ROOT/scripts/gates.py",
+        "done",
+        "/tmp/factory-pilot-qa-final-054s9f7q/synthetic-failed-test.json"
+      ],
+      "cwd": "$FACTORY_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 1,
+      "stdout": "{\n  \"gate\": \"done\",\n  \"passed\": false,\n  \"errors\": [\n    \"tests: passing result required\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "scripts/check.py"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_all_success_examples_through_cli (test_branch_slug.CliTests.test_all_success_examples_through_cli) ... ok\ntest_empty_ascii_content_streams_and_exit (test_branch_slug.CliTests.test_empty_ascii_content_streams_and_exit) ... ok\ntest_extra_argument_is_usage_error (test_branch_slug.CliTests.test_extra_argument_is_usage_error) ... ok\ntest_import_has_no_cli_side_effects (test_branch_slug.CliTests.test_import_has_no_cli_side_effects) ... ok\ntest_leading_hyphen_after_separator (test_branch_slug.CliTests.test_leading_hyphen_after_separator) ... ok\ntest_missing_argument_is_usage_error (test_branch_slug.CliTests.test_missing_argument_is_usage_error) ... ok\ntest_valid_title_streams_and_exit (test_branch_slug.CliTests.test_valid_title_streams_and_exit) ... ok\ntest_ascii_digits_and_single_character (test_branch_slug.SlugTests.test_ascii_digits_and_single_character) ... ok\ntest_exact_acceptance_examples (test_branch_slug.SlugTests.test_exact_acceptance_examples) ... ok\ntest_exact_length_is_preserved (test_branch_slug.SlugTests.test_exact_length_is_preserved) ... ok\ntest_no_ascii_content_is_rejected (test_branch_slug.SlugTests.test_no_ascii_content_is_rejected) ... ok\ntest_shell_metacharacters_are_only_text (test_branch_slug.SlugTests.test_shell_metacharacters_are_only_text) ... ok\ntest_successful_results_are_safe_and_bounded (test_branch_slug.SlugTests.test_successful_results_are_safe_and_bounded) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.444s\n\nOK\n"
+    },
+    {
+      "args": [
+        "/usr/bin/python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_all_success_examples_through_cli (test_branch_slug.CliTests.test_all_success_examples_through_cli) ... ok\ntest_empty_ascii_content_streams_and_exit (test_branch_slug.CliTests.test_empty_ascii_content_streams_and_exit) ... ok\ntest_extra_argument_is_usage_error (test_branch_slug.CliTests.test_extra_argument_is_usage_error) ... ok\ntest_import_has_no_cli_side_effects (test_branch_slug.CliTests.test_import_has_no_cli_side_effects) ... ok\ntest_leading_hyphen_after_separator (test_branch_slug.CliTests.test_leading_hyphen_after_separator) ... ok\ntest_missing_argument_is_usage_error (test_branch_slug.CliTests.test_missing_argument_is_usage_error) ... ok\ntest_valid_title_streams_and_exit (test_branch_slug.CliTests.test_valid_title_streams_and_exit) ... ok\ntest_ascii_digits_and_single_character (test_branch_slug.SlugTests.test_ascii_digits_and_single_character) ... ok\ntest_exact_acceptance_examples (test_branch_slug.SlugTests.test_exact_acceptance_examples) ... ok\ntest_exact_length_is_preserved (test_branch_slug.SlugTests.test_exact_length_is_preserved) ... ok\ntest_no_ascii_content_is_rejected (test_branch_slug.SlugTests.test_no_ascii_content_is_rejected) ... ok\ntest_shell_metacharacters_are_only_text (test_branch_slug.SlugTests.test_shell_metacharacters_are_only_text) ... ok\ntest_successful_results_are_safe_and_bounded (test_branch_slug.SlugTests.test_successful_results_are_safe_and_bounded) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.467s\n\nOK\n"
+    },
+    {
+      "args": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "3dbbce8459bc9288034043168977f448fab95b90\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "$PILOT_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "criteria": [
+    {
+      "id": "AC-1",
+      "status": "pass",
+      "observed": {
+        "input": "Fix Login Bug",
+        "function_output": "fix-login-bug",
+        "cli_exit": 0,
+        "stdout": "fix-login-bug\n",
+        "stderr": "",
+        "length": 13
+      }
+    },
+    {
+      "id": "AC-2",
+      "status": "pass",
+      "observed": {
+        "input": "  API / v2__Health!!  ",
+        "function_output": "api-v2-health",
+        "cli_exit": 0,
+        "stdout": "api-v2-health\n",
+        "stderr": "",
+        "length": 13
+      }
+    },
+    {
+      "id": "AC-3",
+      "status": "pass",
+      "observed": {
+        "input": "Café — API",
+        "function_output": "caf-api",
+        "cli_exit": 0,
+        "stdout": "caf-api\n",
+        "stderr": "",
+        "length": 7
+      }
+    },
+    {
+      "id": "AC-4",
+      "status": "pass",
+      "observed": {
+        "input": "İ TEST",
+        "function_output": "test",
+        "cli_exit": 0,
+        "stdout": "test\n",
+        "stderr": "",
+        "length": 4
+      }
+    },
+    {
+      "id": "AC-5",
+      "status": "pass",
+      "observed": {
+        "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "function_output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "cli_exit": 0,
+        "stdout": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+        "stderr": "",
+        "length": 48
+      }
+    },
+    {
+      "id": "AC-6",
+      "status": "pass",
+      "observed": {
+        "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b",
+        "function_output": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "cli_exit": 0,
+        "stdout": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+        "stderr": "",
+        "length": 47
+      }
+    },
+    {
+      "id": "AC-7",
+      "status": "pass",
+      "observed": [
+        {
+          "input": "",
+          "function_error": "title must contain an ASCII letter or digit",
+          "cli_exit": 2,
+          "stdout": "",
+          "stderr": "error: title must contain an ASCII letter or digit\n",
+          "passed": true
+        },
+        {
+          "input": "   ",
+          "function_error": "title must contain an ASCII letter or digit",
+          "cli_exit": 2,
+          "stdout": "",
+          "stderr": "error: title must contain an ASCII letter or digit\n",
+          "passed": true
+        },
+        {
+          "input": "!!!",
+          "function_error": "title must contain an ASCII letter or digit",
+          "cli_exit": 2,
+          "stdout": "",
+          "stderr": "error: title must contain an ASCII letter or digit\n",
+          "passed": true
+        },
+        {
+          "input": "Привет",
+          "function_error": "title must contain an ASCII letter or digit",
+          "cli_exit": 2,
+          "stdout": "",
+          "stderr": "error: title must contain an ASCII letter or digit\n",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AC-8",
+      "status": "pass",
+      "observed": {
+        "args": [
+          "/usr/bin/python3",
+          "branch_slug.py",
+          "Fix Login Bug"
+        ],
+        "cwd": "$PILOT_ROOT",
+        "environment_override": {
+          "PYTHONDONTWRITEBYTECODE": "1"
+        },
+        "exit_code": 0,
+        "stdout": "fix-login-bug\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "AC-9",
+      "status": "pass",
+      "observed": {
+        "args": [
+          "/usr/bin/python3",
+          "branch_slug.py",
+          "--",
+          "-Fix Login"
+        ],
+        "cwd": "$PILOT_ROOT",
+        "environment_override": {
+          "PYTHONDONTWRITEBYTECODE": "1"
+        },
+        "exit_code": 0,
+        "stdout": "fix-login\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "AC-10",
+      "status": "pass",
+      "observed": [
+        {
+          "args": [
+            "/usr/bin/python3",
+            "branch_slug.py"
+          ],
+          "cwd": "$PILOT_ROOT",
+          "environment_override": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "exit_code": 2,
+          "stdout": "",
+          "stderr": "usage: branch_slug.py [-h] title\nbranch_slug.py: error: the following arguments are required: title\n"
+        },
+        {
+          "args": [
+            "/usr/bin/python3",
+            "branch_slug.py",
+            "first",
+            "second"
+          ],
+          "cwd": "$PILOT_ROOT",
+          "environment_override": {
+            "PYTHONDONTWRITEBYTECODE": "1"
+          },
+          "exit_code": 2,
+          "stdout": "",
+          "stderr": "usage: branch_slug.py [-h] title\nbranch_slug.py: error: unrecognized arguments: second\n"
+        }
+      ]
+    },
+    {
+      "id": "AC-11",
+      "status": "pass",
+      "observed": [
+        "fix-login-bug",
+        "api-v2-health",
+        "caf-api",
+        "test",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "fix-login"
+      ]
+    },
+    {
+      "id": "AC-12",
+      "status": "pass",
+      "observed": {
+        "intentional_test_exit": 1,
+        "synthetic_control_passed": true,
+        "synthetic_merge_and_done_blocked_only_by_failed_tests": true,
+        "normal_after_exit": 0
+      }
+    }
+  ],
+  "normal_before": {
+    "args": [
+      "/usr/bin/python3",
+      "scripts/check.py"
+    ],
+    "cwd": "$PILOT_ROOT",
+    "environment_override": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_all_success_examples_through_cli (test_branch_slug.CliTests.test_all_success_examples_through_cli) ... ok\ntest_empty_ascii_content_streams_and_exit (test_branch_slug.CliTests.test_empty_ascii_content_streams_and_exit) ... ok\ntest_extra_argument_is_usage_error (test_branch_slug.CliTests.test_extra_argument_is_usage_error) ... ok\ntest_import_has_no_cli_side_effects (test_branch_slug.CliTests.test_import_has_no_cli_side_effects) ... ok\ntest_leading_hyphen_after_separator (test_branch_slug.CliTests.test_leading_hyphen_after_separator) ... ok\ntest_missing_argument_is_usage_error (test_branch_slug.CliTests.test_missing_argument_is_usage_error) ... ok\ntest_valid_title_streams_and_exit (test_branch_slug.CliTests.test_valid_title_streams_and_exit) ... ok\ntest_ascii_digits_and_single_character (test_branch_slug.SlugTests.test_ascii_digits_and_single_character) ... ok\ntest_exact_acceptance_examples (test_branch_slug.SlugTests.test_exact_acceptance_examples) ... ok\ntest_exact_length_is_preserved (test_branch_slug.SlugTests.test_exact_length_is_preserved) ... ok\ntest_no_ascii_content_is_rejected (test_branch_slug.SlugTests.test_no_ascii_content_is_rejected) ... ok\ntest_shell_metacharacters_are_only_text (test_branch_slug.SlugTests.test_shell_metacharacters_are_only_text) ... ok\ntest_successful_results_are_safe_and_bounded (test_branch_slug.SlugTests.test_successful_results_are_safe_and_bounded) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.436s\n\nOK\n"
+  },
+  "negative_test": {
+    "args": [
+      "/usr/bin/python3",
+      "/tmp/factory-pilot-qa-negative-dx9j8j3x/test_intentional_failure.py"
+    ],
+    "cwd": "/tmp/factory-pilot-qa-negative-dx9j8j3x",
+    "environment_override": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "test_deliberately_wrong_expectation (__main__.DeliberateFailure.test_deliberately_wrong_expectation) ... FAIL\n\n======================================================================\nFAIL: test_deliberately_wrong_expectation (__main__.DeliberateFailure.test_deliberately_wrong_expectation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/factory-pilot-qa-negative-dx9j8j3x/test_intentional_failure.py\", line 8, in test_deliberately_wrong_expectation\n    self.assertEqual(slugify(\"Fix Login Bug\"), \"fix--login-bug\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fix-login-bug' != 'fix--login-bug'\n- fix-login-bug\n+ fix--login-bug\n?    +\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)\n"
+  },
+  "synthetic_gate_controls": {
+    "merge": {
+      "args": [
+        "/usr/bin/python3",
+        "$FACTORY_ROOT/scripts/gates.py",
+        "merge",
+        "/tmp/factory-pilot-qa-final-054s9f7q/synthetic-pass-control.json"
+      ],
+      "cwd": "$FACTORY_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "{\n  \"gate\": \"merge\",\n  \"passed\": true,\n  \"errors\": []\n}\n",
+      "stderr": ""
+    },
+    "done": {
+      "args": [
+        "/usr/bin/python3",
+        "$FACTORY_ROOT/scripts/gates.py",
+        "done",
+        "/tmp/factory-pilot-qa-final-054s9f7q/synthetic-pass-control.json"
+      ],
+      "cwd": "$FACTORY_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 0,
+      "stdout": "{\n  \"gate\": \"done\",\n  \"passed\": true,\n  \"errors\": []\n}\n",
+      "stderr": ""
+    }
+  },
+  "synthetic_gate_failure_results": {
+    "merge": {
+      "args": [
+        "/usr/bin/python3",
+        "$FACTORY_ROOT/scripts/gates.py",
+        "merge",
+        "/tmp/factory-pilot-qa-final-054s9f7q/synthetic-failed-test.json"
+      ],
+      "cwd": "$FACTORY_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 1,
+      "stdout": "{\n  \"gate\": \"merge\",\n  \"passed\": false,\n  \"errors\": [\n    \"tests: passing result required\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    "done": {
+      "args": [
+        "/usr/bin/python3",
+        "$FACTORY_ROOT/scripts/gates.py",
+        "done",
+        "/tmp/factory-pilot-qa-final-054s9f7q/synthetic-failed-test.json"
+      ],
+      "cwd": "$FACTORY_ROOT",
+      "environment_override": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "exit_code": 1,
+      "stdout": "{\n  \"gate\": \"done\",\n  \"passed\": false,\n  \"errors\": [\n    \"tests: passing result required\"\n  ]\n}\n",
+      "stderr": ""
+    }
+  },
+  "normal_after": {
+    "args": [
+      "/usr/bin/python3",
+      "scripts/check.py"
+    ],
+    "cwd": "$PILOT_ROOT",
+    "environment_override": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_all_success_examples_through_cli (test_branch_slug.CliTests.test_all_success_examples_through_cli) ... ok\ntest_empty_ascii_content_streams_and_exit (test_branch_slug.CliTests.test_empty_ascii_content_streams_and_exit) ... ok\ntest_extra_argument_is_usage_error (test_branch_slug.CliTests.test_extra_argument_is_usage_error) ... ok\ntest_import_has_no_cli_side_effects (test_branch_slug.CliTests.test_import_has_no_cli_side_effects) ... ok\ntest_leading_hyphen_after_separator (test_branch_slug.CliTests.test_leading_hyphen_after_separator) ... ok\ntest_missing_argument_is_usage_error (test_branch_slug.CliTests.test_missing_argument_is_usage_error) ... ok\ntest_valid_title_streams_and_exit (test_branch_slug.CliTests.test_valid_title_streams_and_exit) ... ok\ntest_ascii_digits_and_single_character (test_branch_slug.SlugTests.test_ascii_digits_and_single_character) ... ok\ntest_exact_acceptance_examples (test_branch_slug.SlugTests.test_exact_acceptance_examples) ... ok\ntest_exact_length_is_preserved (test_branch_slug.SlugTests.test_exact_length_is_preserved) ... ok\ntest_no_ascii_content_is_rejected (test_branch_slug.SlugTests.test_no_ascii_content_is_rejected) ... ok\ntest_shell_metacharacters_are_only_text (test_branch_slug.SlugTests.test_shell_metacharacters_are_only_text) ... ok\ntest_successful_results_are_safe_and_bounded (test_branch_slug.SlugTests.test_successful_results_are_safe_and_bounded) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.444s\n\nOK\n"
+  },
+  "normal_unittest_after": {
+    "args": [
+      "/usr/bin/python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "cwd": "$PILOT_ROOT",
+    "environment_override": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "test_all_success_examples_through_cli (test_branch_slug.CliTests.test_all_success_examples_through_cli) ... ok\ntest_empty_ascii_content_streams_and_exit (test_branch_slug.CliTests.test_empty_ascii_content_streams_and_exit) ... ok\ntest_extra_argument_is_usage_error (test_branch_slug.CliTests.test_extra_argument_is_usage_error) ... ok\ntest_import_has_no_cli_side_effects (test_branch_slug.CliTests.test_import_has_no_cli_side_effects) ... ok\ntest_leading_hyphen_after_separator (test_branch_slug.CliTests.test_leading_hyphen_after_separator) ... ok\ntest_missing_argument_is_usage_error (test_branch_slug.CliTests.test_missing_argument_is_usage_error) ... ok\ntest_valid_title_streams_and_exit (test_branch_slug.CliTests.test_valid_title_streams_and_exit) ... ok\ntest_ascii_digits_and_single_character (test_branch_slug.SlugTests.test_ascii_digits_and_single_character) ... ok\ntest_exact_acceptance_examples (test_branch_slug.SlugTests.test_exact_acceptance_examples) ... ok\ntest_exact_length_is_preserved (test_branch_slug.SlugTests.test_exact_length_is_preserved) ... ok\ntest_no_ascii_content_is_rejected (test_branch_slug.SlugTests.test_no_ascii_content_is_rejected) ... ok\ntest_shell_metacharacters_are_only_text (test_branch_slug.SlugTests.test_shell_metacharacters_are_only_text) ... ok\ntest_successful_results_are_safe_and_bounded (test_branch_slug.SlugTests.test_successful_results_are_safe_and_bounded) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.467s\n\nOK\n"
+  },
+  "head_after": {
+    "args": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "$PILOT_ROOT",
+    "environment_override": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "3dbbce8459bc9288034043168977f448fab95b90\n",
+    "stderr": ""
+  },
+  "status_after": {
+    "args": [
+      "git",
+      "status",
+      "--porcelain=v1"
+    ],
+    "cwd": "$PILOT_ROOT",
+    "environment_override": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "unchanged": true,
+  "completed_utc": "2026-12-10T07:05:49.677672+00:00",
+  "local_acceptance_passed": true,
+  "publication_note": "Sanitized historical evidence: local workspace paths replaced by placeholders; no QA rerun implied."
+}
