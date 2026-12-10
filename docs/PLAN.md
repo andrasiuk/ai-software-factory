@@ -181,3 +181,12 @@ unchanged. No release or remote state transition is made. Local readiness and
 claim are in the implementation record; Linear remains Analysis as last observed.
 Fresh-session/compaction behavior and independent Code Review/QA remain separate
 acceptance gates. The original source and translation stay privately outside Git.
+
+Subsequent owner-requested runtime validation found a working application-bundled
+CLI behind the PATH-selected Snap launcher. Fresh desktop role selection,
+multi-turn retention, explicit switches, independent-chat isolation and actual
+local app-server compaction now have observed evidence. Temporary pinned-pack
+model probes also refuse absent PM, changed pins and disabled QA. See
+[behavioral validation](implementation/ENG-12-behavioral-validation.md) and its
+independent QA report. This supersedes the earlier not-run checkpoint; merge
+still requires the owner's concrete approval.

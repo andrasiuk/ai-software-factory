@@ -1,5 +1,10 @@
 # ENG-12 — independent review follow-up
 
+The subsequent [actual conversational validation](ENG-12-behavioral-validation.md)
+supersedes the launcher/behavior not-run checkpoint below. Historical results and
+limits are retained; the later evidence distinguishes desktop runs and actual
+local app-server compaction.
+
 On 2026-12-10 the owner requested independent Code Review and QA in separate
 sessions, correction of findings and repeat checks. The owner also authorized
 publication of the derived owner-only role with the candidate. This supersedes

@@ -14,6 +14,7 @@
 | Workforce | [Agent roles](AGENT_ROLES.md), [Lyra provenance](LYRA_PROVENANCE.md) |
 | Conversation roles | [Selection and persistence contract](ROLE_SELECTION.md), [ENG-12 implementation](implementation/ENG-12.md) |
 | ENG-12 independent acceptance | [Code Review and QA handoff](implementation/ENG-12-handoff.md) |
+| ENG-12 conversation behavior | [Launcher diagnosis, fresh sessions and compaction](implementation/ENG-12-behavioral-validation.md) |
 | Role and ticket workflow proposal | [Research and recommendation](ROLE_WORKFLOW_RECOMMENDATION.md) |
 | Independent candidate acceptance | [Review/QA checkpoint](reviews/independent-2026-12-10/README.md) |
 | Review remediation | [Fixes and validation](reviews/2026-12-10-remediation.md) |
