@@ -43,6 +43,38 @@ attestation, not an authenticated capability. Do not persist task text or privat
 source documents in a checkpoint. Do not inspect unrelated chat history to recover
 state. The resolver never writes checkpoints itself.
 
+## Context reuse and freshness
+
+Use the [three context layers](../AGENTS.md#required-project-context) and
+[role-to-context map](README.md) with the existing ENG-12 checkpoint. This changes
+reference loading, not selection, instruction precedence or the checkpoint schema.
+Already-loaded instructions and task references can be reused while they remain
+available and unchanged in this conversation. Do not rerun default selection on
+each follow-up or activate the role whose instructions are being edited.
+
+At a new task, recovery or observed repository/instruction change, verify the
+target and selected pins against the retained checkpoint; `--current` validates
+retention without a new default. Refresh changed or missing applicable instructions
+and affected task sources. A changed pin still requires the recovery/reselection
+rules below; rereading it is not acceptance of an upgrade. Another target needs
+its own conversation context. Application pins, unavailable/disabled roles,
+missing PM and owner-role exclusion retain the same refusals and no fallback.
+
+Keep the latest explicit selection, pending task, source references and unresolved
+decisions alongside the checkpoint in a compaction handoff. The checkpoint proves
+neither that source text survived nor that live evidence is fresh. If selection
+is recoverable but task context is missing, reload the current ticket, current
+plan checkpoint and affected sources. If role/target is uncertain, resolve that
+gap before role-dependent work. Never substitute another chat or a historical plan.
+
+Before a claim, reread live status, dependencies, assignee/claims and target head;
+read back claims and state writes. At readiness, review, QA, merge and Done gates,
+refresh the live state and exact-head evidence required by [SDLC](SDLC.md).
+New commits invalidate old approvals. Neither cached context nor a plan checkpoint
+replaces these checks. Missing mandatory evidence blocks the affected action;
+unrelated authorized work can continue. Consult older evidence only when needed
+to resolve a task question, and retain its original head, date and coverage limits.
+
 ## Offline resolver
 
 From the exact target root, using the factory script when available:

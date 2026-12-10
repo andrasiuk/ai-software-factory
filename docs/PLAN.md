@@ -1,5 +1,71 @@
 # Implementation plan
 
+## Current checkpoint
+
+2026-12-10: ENG-14 is the current factory task on
+`codex/eng-14-progressive-context`, based on integration branch
+`codex/token-context-efficiency-dev` at `841a9ef41f3522e543bdee1c81debebc7c1f7cc0`.
+ENG-12 is merged to main at `c59fe84dc327971b22138014cb7877b9823bffd4` (PR 5).
+ENG-13 is Done after PR 6 merged to the integration branch at `841a9ef`, with
+independent Review/QA recorded in Linear. Integration into dev is not a main
+release or an application-pack upgrade. Job Search remains paused.
+
+The live ENG-14 ticket contains the accepted scope and independent readiness
+decision by Tech Lead 1.2.0, worker `efficiency_readiness`. The implementation
+worker verified Ready for Development, ENG-13 Done, the merged base and no
+assignee/conflicting claim. AI Systems Architect 1.0.0, implementation chat 2,
+recorded an advisory claim at 15:10 UTC; claim and In Progress were read back.
+The coordinator owns publication, independent Code Review/QA and the authorized
+merge to dev. No main merge is authorized by this task.
+
+### ENG-14 implementation and authoring
+
+The change is limited to root instructions, this checkpoint, the documentation
+index and role-selection guidance. It reuses ENG-12's checkpoint and ADR 0001:
+always-required authority/role/task identity; task-selected criteria, head,
+decisions and checks; on-demand history and unrelated references. Cached reads
+do not replace changed/missing-context refresh or live gate evidence. Canonical
+role bodies, resolver, registry, templates and installed packs are unchanged;
+application-template adoption belongs to ENG-17.
+
+The author read the existing Lyra installation and support metadata and applied
+DEEP's full 6-D workflow and DEBUG checks to the prompt-like edits. The source
+SHA-256 matches `agents/lyra-source.json`; the installation remains unchanged
+and unbundled. Editorial checks covered intent, clarity, completeness, feasibility,
+consistency, context relevance, reliability, model compatibility, usability and
+unnecessary complexity. The approved ticket/readiness supplied the scope; no new
+owner decision or separate context framework was needed.
+
+Author semantic inspection, not model-output testing or independent acceptance:
+
+| Scenario | Required route and inspected outcome |
+| --- | --- |
+| Small documentation correction | Shared authority/role base, current ticket/criteria, head, affected section and required checks; archive reads only if a conflict or missing decision makes them relevant (AC-1, SEC-1) |
+| Standard ready implementation | Same base plus accepted design, affected interfaces/tests and live dependency/claim checks; adjacent sources load when the change crosses their boundary (AC-1, SEC-1) |
+| Complex context/security change | Same base plus relevant ADRs, trust boundaries, dependency evidence and negative checks; security/cost/merge gates remain mandatory regardless of size (AC-1, SEC-1) |
+| Follow-up or incomplete recovery | Reuse unchanged available context; refresh missing sources and pins; uncertain selection blocks dependent work, changed pins retain refusal, incidental mentions never switch roles (AC-2, AC-3) |
+
+The [ENG-12 behavioral record](implementation/ENG-12-behavioral-validation.md)
+remains evidence for its recorded source/tree, models and tested desktop/app-server
+cases only, including real compaction and temporary pinned-pack refusals. It is
+not a runtime evaluation of ENG-14. No new model run, token-savings measurement
+or broad behavioral guarantee is claimed. Historical evidence below is preserved
+and superseded only by explicit later observations (AC-4).
+
+`python3 scripts/check.py` passed 96 offline tests, exit 0, including the existing
+role-selection and installation regressions (AC-5). Historical plan content was
+also compared with the base: only heading levels changed. No executable behavior
+changed, so no artificial wording tests were added. Publication scan results and
+the exact commit/tree are reported at handoff. Independent Review/QA must evaluate
+that head before merge. The advisory claim is released to the coordinator at
+implementation handoff; this chat remains available for fixes.
+
+## Historical checkpoints
+
+Everything below preserves dated evidence and earlier plans, including former
+"current" branches and pending gates. Use the checkpoint above for current work;
+historical status is not live Linear state or authority for a new action.
+
 Owner request: [MASTER TASK](requirements/MASTER_TASK.md). Audit date: 2026-12-10
 (Europe/Warsaw). Initial branch: `setup/factory-v1`; current follow-up branch:
 `codex/factory-handover-checkpoint` after the approved PR 3 merge. Status is evidence-based.
@@ -11,7 +77,7 @@ defines supported input, accounting limits and evaluation fixtures. Existing
 ENG-12 behavior and pinned role packs remain unchanged. The older branch
 checkpoints below are historical. No application work resumes.
 
-## ENG-13 implementation checkpoint
+### ENG-13 implementation checkpoint
 
 Tech Lead 1.2.0, worker `efficiency_readiness`, accepted the bounded design and
 privacy addendum on 2026-12-10. The owner selected AI Systems Architect 1.0.0 for
@@ -62,14 +128,14 @@ Lyra source; the existing skill remains a local authoring dependency.
 | 7 Pilot | Recorded delivery, live integrations/manual fallback, independent review/QA and approved merge | Manual route selected under the master task; seven-file documentation correction reviewed; 13 tests and AC-1–AC-12 evidence pass; ENG-2 Done after owner-approved merge at 6c6defd; native launch remains ENG-5 |
 | 8 Handover | Exact test results, open criteria, owner actions | Manual pilot accepted; professional role acceptance and native launch remain open |
 
-## Checkpoint discipline
+### Checkpoint discipline
 
 Persist each phase in a separate commit where Git permits it. Run the relevant
 checks before advancing. Record independent work while external access is
 blocked; resume the blocked phase after access becomes available. Do not equate
 a local rehearsal with the required integrated pilot.
 
-## Open external dependencies
+### Open external dependencies
 
 Linear configuration, native PR linking and direct Cloud instruction/test access
 are verified. Three native Codex mentions failed before launch, including after
@@ -88,7 +154,7 @@ launch failure does not prohibit accepting the bounded pilot through that route.
 GitHub publication, hosted CI and main protection are complete. Original local
 factory history remains local because it contains the previously bundled Lyra.
 
-## Owner-requested publication hardening — 2026-12-10
+### Owner-requested publication hardening — 2026-12-10
 
 Before continuing integration setup, the owner requested an audit of public
 content and an English-only rule for new code and engineering prose. See
@@ -98,7 +164,7 @@ the candidate. Secret Protection and Push protection are enabled in both repos.
 These controls reduce risk; no claim of complete confidentiality or merge
 approval is made. Historical metadata is not removed by a new commit.
 
-## Authorized history cleanup — 2026-12-10
+### Authorized history cleanup — 2026-12-10
 
 The owner subsequently authorized removal of historical personal paths and host
 metadata. The initial factory task branch was replaced with a clean snapshot,
@@ -107,7 +173,7 @@ Git-history scanning passed. Anonymous old-object URLs still return the obsolete
 content: Provider cleanup remains unresolved; the owner declined a Support request. See [cleanup status](HISTORY_CLEANUP.md).
 This privacy follow-up does not establish full MVP acceptance or authorize merge.
 
-## Approved infrastructure merge
+### Approved infrastructure merge
 
 The owner approved factory PR 1 at `a5079ce5a45b82b0227ff69e2f96f93cc5f24abe`.
 Observed merge to main: `f524c5ba2bfe1073277766228931a79367a44b9b`, with the same
@@ -115,7 +181,7 @@ reviewed tree `691486da91e95b3c5371ed1389c04bfa190d373a`. Hosted validation pass
 48 tests. This was the initial infrastructure approval checkpoint; the later
 pilot approval and merge are recorded above.
 
-## Review remediation and coordinator candidate
+### Review remediation and coordinator candidate
 
 The owner authorized F1–F5 corrections followed by the session coordinator and
 Lyra role work. See [remediation](reviews/2026-12-10-remediation.md),
@@ -125,7 +191,7 @@ review/QA passed at corrected source05c0aed; fresh hosted runs, full behavioral
 role evaluation and a new concrete merge approval remain pending. ENG-6 retains the
 controlled PR-event verification; ENG-4 retains behavioral role acceptance.
 
-## Owner pause after pilot initialization
+### Owner pause after pilot initialization
 
 The owner subsequently paused Job Search to discuss the coordinator workflow.
 The foundation worker was interrupted; partial local scaffolding was preserved.
@@ -133,7 +199,7 @@ No feature worker started. Do not resume application implementation without a
 new owner instruction. This pause does not stop publication of the separately
 reviewed factory changes, which the owner explicitly requested afterward.
 
-## Routing and local security follow-up
+### Routing and local security follow-up
 
 The owner authorized Architect/Full-stack improvement, PM/Tech Lead routing and
 baseline local/Docker security assigned to existing roles. Candidate pre.4 uses
@@ -144,7 +210,7 @@ PR 3 contains the earlier pre.3 candidate; this follow-up targets the same draft
 PR. Older independent approvals do not approve the new instructions. ENG-4 remains
 open; Job Search and installed project role packs remain unchanged.
 
-## Approved PR 3 merge and remaining work
+### Approved PR 3 merge and remaining work
 
 The owner explicitly approved merging the existing PR 3. Exact approved head
 80b7a262d0d36b5c09fc342f659a6f7fffb55587 merged to main at
@@ -171,7 +237,7 @@ decision; see HISTORY_CLEANUP.md. Job Search stays paused. No new application or
 full evaluation run was started as part of this merge/status checkpoint.
 
 
-## Release and maintenance follow-up
+### Release and maintenance follow-up
 
 The owner authorized the three remaining maintenance items. Pre-release
 [v1.0.0-pre.4](https://github.com/andrasiuk/ai-software-factory/releases/tag/v1.0.0-pre.4)
@@ -190,7 +256,7 @@ unproven current/legacy routing hypothesis. See the [integration receipt](eviden
 ENG-4 role evaluation remains open; Job Search remains paused and untouched.
 
 
-## Owner-approved maintenance merges
+### Owner-approved maintenance merges
 
 On 2026-12-10 the owner approved the concrete unchanged pilot PR 2 and factory
 PR 4. They merged to main at `40fc4aedf3c8bdf023ae7fb9683fa5d9493b3cc2` and
@@ -207,7 +273,7 @@ Merge-event observation completed at 12:17:11Z with unchanged Linear states and
 histories. Only afterward, at 12:17:47.111Z, the coordinator explicitly moved
 ENG-11 to Done. ENG-6 remains In Progress for final independent acceptance.
 
-## ENG-12 local role selection
+### ENG-12 local role selection
 
 Pre.5 adds conversation-local role selection, registry aliases/default/scope,
 selected-file validation and an owner-only source-derived AI Systems Architect.
