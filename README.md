@@ -10,6 +10,20 @@ have separate evidence. Start with [implementation status](docs/IMPLEMENTATION_R
 and the [phase plan](docs/PLAN.md); neither a prompt nor a passing local test
 establishes a working integration.
 
+## Project management in action
+
+AI Software Factory uses Linear as the operational source of truth for task
+state. This curated snapshot comes from the real Engineering issues view and
+focuses on AI Software Factory work across the visible workflow groups.
+
+![Curated Linear Engineering issues view showing AI Software Factory work in Blocked, Backlog and Done](docs/assets/linear-engineering-issues.webp)
+
+*The shared Engineering view makes blocked work, backlog, completed tasks,
+issue relationships and project ownership visible at a glance. This is a
+curated crop, not a separate project-only board; it demonstrates task
+management and visibility, not automatic Codex dispatch or autonomous
+execution.*
+
 ## Start here
 
 - Owner: [setup](docs/SETUP_GUIDE.md), [operation](docs/OPERATING_GUIDE.md).
