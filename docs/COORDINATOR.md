@@ -102,19 +102,83 @@ an application runtime.
 
 ## Launch packet and recovery
 
-Use [the handoff template](../templates/reports/handoff.md), adding source
-revision/time, role version, relevant accepted decisions, scoped tool authority,
-verification commands and expected deliverable. Preserve canonical criterion IDs.
-Include the implementation-role rationale and applicable security criteria,
-control owners, checks and justified exceptions; reuse approved policy for
-unchanged boundaries. The shared contract carries the portable baseline.
-Do not put credentials, dumps or unnecessary account metadata into a packet.
+Use [the handoff template](../templates/reports/handoff.md). It retains every
+[shared report field](../agents/prompts/contract.md#handoff-and-final-report)
+while referring to canonical requirements and criterion IDs. Compact means a
+bounded result and resolvable sources, not omitted authority, failures or checks.
+The packet includes issue revision/read time, exact repository/branch/head,
+role/version/checkpoint reference, scope, results, claim and one next action.
 
-On resume, compare live ticket, claims and head with the last checkpoint. A changed
-requirement or commit invalidates affected readiness/approval evidence. Uncertain
-writes require readback before retries. Never steal an active claim, poll forever,
-or convert a timeout to successful completion. The PM reports the blocked action,
-its owner and the smallest next step while continuing independent authorized work.
+For each mandatory source, supply a repository-relative path or URL, section and
+immutable revision; for live tickets/claims supply the observed revision/time.
+Verify access before handoff. Include the target's applicable instructions and
+documentation entry point, current plan, selected role sources, approved scope,
+readiness/design/security decisions and required checks. Follow the
+[context map](README.md) to load actual required content. A link to an unavailable
+document or a private chat is not self-contained context. Keep diagnostics and
+private checkpoint locations outside public packets; a safe artifact handle must
+have an authorized retrieval route or reproducible command.
+
+The conversation checkpoint remains session-local. A resumed worker verifies its
+retained role and pins under [role recovery](ROLE_SELECTION.md#context-reuse-and-freshness).
+A fresh authorized worker selects its own role and checkpoint; it does not inherit
+the implementer's identity or approvals. Application packets resolve through that
+target's `.factory/registry.json` and `.factory/manifest.json`. For example, when
+Full-stack is installed, use `.factory/prompts/contract.md`,
+`.factory/prompts/fullstack-developer.md` and
+`.agents/skills/factory-fullstack-developer/SKILL.md`, at the application's recorded
+commit and verified manifest hashes, plus its own `AGENTS.md` and project docs.
+Missing/disabled roles or changed pins retain the refusal rules; central factory
+paths and owner-only roles are not an application fallback.
+
+Before acting, refresh ticket/dependencies/assignee/claims and head even within
+the helper's five-minute window. Changed requirements invalidate affected
+readiness/acceptance; changed commits invalidate Review/QA; a new/conflicting
+claim invalidates the permission-to-proceed snapshot and stops concurrent edits.
+Re-read changed sources and resolve conflicts before dependent work. Missing
+mandatory sources block the affected action; preserve old evidence with its
+original head, date and limits. Uncertain writes require readback before retries.
+Use the [existing retry/blocker policy](../agents/prompts/contract.md#mcp-and-external-writes),
+not a new loop. PM reports the blocked action, owner and smallest next step while
+continuing independent authorized work. No packet dispatches a worker or waives a gate.
+
+### Bounded recovery examples
+
+The following is a frozen ENG-15 start record for semantic inspection, not a
+current claim, completed implementation or instruction to launch a worker.
+All repository paths in the table resolve from the
+[recorded source tree](https://github.com/andrasiuk/ai-software-factory/tree/97c2b8d3f2d81baa244a6647f6b388a104e326ce).
+The live issue must be refreshed before reuse; its revision can change after this record.
+
+| Field | Recorded input/result |
+| --- | --- |
+| Issue and observation | [ENG-15](https://linear.app/aliaksei-andrasiuk/issue/ENG-15/make-handoffs-and-tool-result-guidance-compact-and-reproducible), `updatedAt=2026-12-10T15:21:07.452Z`; claim/state reads on 2026-12-10 at 15:21 UTC |
+| Identity/state | AI Systems Architect `ai-systems-architect` 1.0.0, implementation chat 3; Ready for Development → In Progress; no implementation result yet |
+| Target | `andrasiuk/ai-software-factory`, `codex/eng-15-compact-handoffs`; base/head `97c2b8d3f2d81baa244a6647f6b388a104e326ce`; clean at branch creation |
+| Role/checkpoint sources | Conversation-local ENG-15 selection; reproducible source reference: `agents/registry.yaml`, `agents/prompts/contract.md`, `agents/prompts/ai-systems-architect.md`, `.agents/skills/factory-ai-systems-architect/SKILL.md` at the recorded tree. Verify pins through `scripts/select_role.py`; do not import another session's checkpoint |
+| Required context | `AGENTS.md` Required project context; `README.md`; `docs/README.md` role row; `docs/PLAN.md` Current checkpoint; `docs/ROLE_SELECTION.md`; `docs/SDLC.md`; `docs/SECURITY.md`; `docs/COST_POLICY.md`; `docs/adr/0001-manual-first.md` |
+| Scope/readiness | ENG-15 Scope and implementation, AC-1–AC-5 and SEC-1, Authorization and delivery, Readiness decision. That ticket is the canonical requirement/approval source; Tech Lead 1.2.0 accepted the design and owner-selected implementation role. ENG-14 Done and merged in the recorded base |
+| Affected artifacts/checks | The five paths named by ENG-15; required `python3 scripts/check.py` and publication scans in `docs/SECURITY.md` Before every publication. Resolve these paths in the recorded tree before editing |
+| Verified result | `python3 scripts/select_role.py --select "AI Systems Architect"`, local Python 3.14.4, recorded base, exit 0 (pass): selected paths/version resolved. Claim and In Progress writes read back; see the issue's advisory-claim comment and state history. This start record is the sanitized selection evidence; rerun the command to reproduce it. These checks do not establish AC completion |
+| Failures/unknowns/risks | No conflict observed; implementation, offline suite and publication scans not run at this start record (exit N/A); all criteria still pending. No runtime change or runtime verification. Independent Review/QA pending; no savings or behavioral result |
+| Authority/security | ENG-15 SEC-1: implementer keeps sources/output sanitized; independent Reviewer/QA verify. No exception. Parent owns publication and authorized dev merge after review; no main merge, paid service, settings change or worker launch |
+| Claim and next action | Implementation chat 3 retains advisory claim for implementation, read back 15:21 UTC; assignee null. Next accountable role: PM — refresh this issue/claim/head and collect the completed template/check evidence before preparing the independent Code Review packet; do not start a competing implementer |
+
+**Normal recovery:** with the recorded sources available and fresh live reads
+matching, the recipient can locate authority, criteria, selected instructions,
+affected files and required checks without the implementation chat. The active
+claim permits the PM's read-only preparation, not concurrent editing. The pending
+checks remain pending; this is a complete context packet, not merge readiness.
+
+**Stale or missing source:** reuse that packet after the issue's criteria, head
+or claim changes, or with a required source inaccessible. Mark the differing
+revision/head/claim or missing path explicitly; do not label omitted content
+unchanged. Refresh the relevant ticket section and sources, invalidate affected
+readiness/quality evidence, and resolve the claim with PM/owner. If the required
+source remains unavailable, report the blocked action and its owner; no dependent
+edit, review approval or merge proceeds. An unavailable private checkpoint cannot
+justify guessing a resumed role. Old check results keep their original head and
+cannot pass the new one. These examples are procedural expectations, not model runs.
 
 ## Limits and acceptance
 

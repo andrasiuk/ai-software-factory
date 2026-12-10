@@ -2,6 +2,70 @@
 
 ## Current checkpoint
 
+2026-12-10: ENG-15 is the current factory task on
+`codex/eng-15-compact-handoffs`, based on integration branch
+`codex/token-context-efficiency-dev` at `97c2b8d3f2d81baa244a6647f6b388a104e326ce`.
+ENG-14 is Done after PR 7 merged to that integration branch. ENG-12 remains
+merged to main at `c59fe84dc327971b22138014cb7877b9823bffd4`; integration into dev
+is not a main release or an application-pack upgrade. Job Search remains paused.
+
+The live [ENG-15 ticket](https://linear.app/aliaksei-andrasiuk/issue/ENG-15/make-handoffs-and-tool-result-guidance-compact-and-reproducible)
+is the canonical scope and acceptance source. Independent readiness by Tech Lead
+1.2.0, worker `efficiency_readiness`, accepts the bounded design using ADR 0001 and
+ENG-12, conditional on ENG-14 integration. Before claiming, AI Systems Architect
+1.0.0, implementation chat 3, verified Ready for Development, ENG-14 Done, the
+merged base and no assignee/conflicting claim. The advisory claim and In Progress
+were written sequentially and read back at 15:21 UTC. The parent coordinator owns
+publication, independent Review/QA and the authorized dev merge. No main merge or
+further worker launch is authorized for this implementation chat.
+
+### ENG-15 implementation and validation
+
+Only the coordinator/operating guidance, handoff/technical-task templates and this
+plan change. The packet preserves shared-contract report fields and references
+canonical criteria and versioned sources. Recovery refreshes changed requirements,
+head or claims; missing mandatory sources stop dependent work. Tool guidance uses
+targeted reads, explicit fields/pages, visible failures and private diagnostics;
+only independent read-only calls may be batched. The helper, retry limits,
+manual-first gates, role pins and installed application packs remain unchanged.
+
+The author applied the existing Lyra DEEP 6-D workflow and DEBUG checks to the
+instruction/template edits. The locally read source hash matches
+`agents/lyra-source.json`; the installation remains unchanged and unbundled.
+Editorial validation checks intent, clarity, completeness, feasibility,
+consistency, relevance, reliability, model compatibility, usability and complexity.
+No new framework, role-body change, model benchmark or measured savings is claimed.
+
+Author semantic validation, separate from independent acceptance and model runs:
+
+| Scenario | Inspected outcome and limits |
+| --- | --- |
+| Normal handoff recovery | The frozen ENG-15 start example in `docs/COORDINATOR.md` resolves authority, criteria, role sources and affected files from the exact base plus the live ticket. Every mandatory shared report field is present; pending checks stay pending and an active implementation claim prevents competing edits (AC-1, AC-3) |
+| Stale/missing context | Changed requirements/head/claim require fresh reads and invalidate affected readiness/quality/permission evidence. Missing required sources or uncertain retained role stop dependent work; historical checks cannot pass a new head (AC-2) |
+| Bounded tool output | Targeted path/range and field/page examples distinguish excerpts from complete evidence. The synthetic failed-check summary retains failure and not-run coverage. Unknown writes require readback before retries; no public private paths or raw diagnostics (AC-3, SEC-1) |
+| Manual and pinned context | Coordinator remains non-dispatching; claim, readiness, independent Review/QA and merge gates persist. Application example uses only target-local registry/manifest, contract, prompt and skill paths (AC-4) |
+
+`python3 scripts/check.py` passed all 96 offline tests, exit 0, on local Python
+3.14.4, including existing coordinator/gate/role/installation refusals and local
+Markdown file-link checks (AC-5). The normal example's 20 repository sources were
+resolved at the recorded base; the relevant live ticket/dependency/claim reads
+were complete. Prior plan records were compared with the base and preserved;
+only the former ENG-14 heading nesting changed. No artificial wording tests were
+added. These are author checks on the ENG-15 working tree, not independent review.
+
+Exact publication scans and final commit/tree are reported at implementation
+handoff. Independent Review/QA must assess that submitted head before the parent
+merges it. Claim release requires a Linear readback at handoff; this chat remains
+available for fixes. No remote publication or merge is performed by this worker.
+
+## Historical checkpoints
+
+Everything below preserves dated evidence and earlier plans, including former
+"current" branches and pending gates. Use the checkpoint above for current work;
+historical status is not live Linear state or authority for a new action.
+
+### ENG-14 checkpoint (historical)
+
 2026-12-10: ENG-14 is the current factory task on
 `codex/eng-14-progressive-context`, based on integration branch
 `codex/token-context-efficiency-dev` at `841a9ef41f3522e543bdee1c81debebc7c1f7cc0`.
@@ -18,7 +82,7 @@ recorded an advisory claim at 15:10 UTC; claim and In Progress were read back.
 The coordinator owns publication, independent Code Review/QA and the authorized
 merge to dev. No main merge is authorized by this task.
 
-### ENG-14 implementation and authoring
+#### ENG-14 implementation and authoring
 
 The change is limited to root instructions, this checkpoint, the documentation
 index and role-selection guidance. It reuses ENG-12's checkpoint and ADR 0001:
@@ -59,12 +123,6 @@ changed, so no artificial wording tests were added. Publication scan results and
 the exact commit/tree are reported at handoff. Independent Review/QA must evaluate
 that head before merge. The advisory claim is released to the coordinator at
 implementation handoff; this chat remains available for fixes.
-
-## Historical checkpoints
-
-Everything below preserves dated evidence and earlier plans, including former
-"current" branches and pending gates. Use the checkpoint above for current work;
-historical status is not live Linear state or authority for a new action.
 
 Owner request: [MASTER TASK](requirements/MASTER_TASK.md). Audit date: 2026-12-10
 (Europe/Warsaw). Initial branch: `setup/factory-v1`; current follow-up branch:
