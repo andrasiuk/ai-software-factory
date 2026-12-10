@@ -66,6 +66,48 @@ does not infer complexity, choose Architect/Tech Lead from ticket prose or judge
 security. Its Analysis route remains a BA handoff; PM must coordinate unresolved
 design/readiness work before supplying a ready implementation snapshot.
 
+## Advisory execution profiles (ENG-16)
+
+After scope and readiness are known, propose a profile with a short, observable
+rationale. This describes the work; it neither selects a role nor changes model
+settings. Profiles are not permission profiles, paid speed tiers, CLI configuration
+profiles or gate exemptions. STANDARD is the starting proposal for ordinary ready
+engineering; choose FAST or DEEP only when the evidence below fits.
+
+| Profile | Selection evidence | Reassessment trigger |
+| --- | --- | --- |
+| FAST | Bounded mechanical change, known pattern, complete inputs and deterministic expected result; no unresolved design or changed security boundary | Pattern does not fit, unexpected interactions or a relevant check fails: diagnose before proposing STANDARD/DEEP |
+| STANDARD | Ordinary scoped engineering with accepted design and understood interfaces; routine implementation and relevant negative tests | Material uncertainty, a changed trust boundary or a hard failure after a justified correction: propose DEEP and reopen affected design/readiness |
+| DEEP | Substantial technical uncertainty, security boundaries, cross-component invariants or difficult reproducible failures needing sustained analysis | Missing product decisions/access still block dependent work; after resolution, reassess the remaining bounded task rather than retaining DEEP by habit |
+
+Every profile keeps Definition of Ready, current claims and pins, required tests,
+independent current-head Code Review and QA, security/cost controls and owner scope
+and merge gates. FAST cannot omit a mandatory check. DEEP grants no extra access,
+worker launch, automatic Ultra/delegation, paid service or broader implementation
+scope. The helper is unchanged and does not route profiles or configure a model.
+
+On failure, first classify the cause from a reproducible check or tool response:
+resolve missing requirements with BA/owner, denied access with the authorized
+owner, and broken integrations with the responsible maintainer. A higher effort
+or another model cannot repair those prerequisites. For a demonstrated complexity
+or capability failure with complete inputs and working tools, propose a supported
+effort change on the same model first. Consider another model separately only
+after that diagnosis. Follow [manual selection](OPERATING_GUIDE.md#manual-model-and-effort-selection)
+and [comparison rules](ROLE_EVALUATION.md#execution-profile-comparison-eng-16).
+
+Retain the shared contract's maximum two transient-read retries, readback before
+retrying unknown writes and no retry of denied writes without resolving the cause.
+For an authorized evaluation, predeclare attempt/time bounds; exhaustion stops
+the comparison for reassessment, not automatic escalation. Record all failed,
+interrupted and corrective attempts and their available usage. Never restart a
+counter to make a profile appear cheaper.
+
+Use the existing handoff/evaluation records for the proposed profile/rationale,
+requested settings and separately observed model, effort, client/surface/version,
+tools, fixture and role pins. Unknown remains unknown; a request, advertised tool
+option or profile label is not evidence that a setting took effect. No benchmark
+model runs are authorized by ENG-16. Complex ENG-4 Job Search work remains paused.
+
 ## Read-only helper
 
 ```bash

@@ -2,6 +2,79 @@
 
 ## Current checkpoint
 
+2026-12-10: ENG-16 is the current factory task on
+`codex/eng-16-execution-profiles`, based on integration branch
+`codex/token-context-efficiency-dev` at `9e867e0057d15f920c0af8ac6e3b22216cce5fd7`.
+ENG-15 is Done after PR 8 merged into that branch at the same commit. ENG-12
+remains merged to main at `c59fe84dc327971b22138014cb7877b9823bffd4`; integration
+into dev is not a main release or an application-pack upgrade. Job Search and
+the complex ENG-4 UI/API/persistence evaluation remain paused.
+
+The live [ENG-16 ticket](https://linear.app/aliaksei-andrasiuk/issue/ENG-16/add-advisory-fast-standard-deep-execution-profiles-and-evaluation)
+is the canonical scope and acceptance source. Independent readiness by Tech Lead
+1.2.0, worker `efficiency_readiness`, accepts ADR 0001 and ENG-12 reuse conditional
+on ENG-15 integration. AI Systems Architect 1.0.0, implementation chat 4, verified
+Ready for Development, ENG-15 Done, PR 8 merged, the live dev head and no assignee,
+delegate or conflicting claim. The advisory claim and In Progress were written
+sequentially and read back at 15:34 UTC. Parent coordinator owns publication,
+independent current-head Review/QA and the authorized dev merge; no main merge,
+application/settings change, model run or further worker launch is authorized.
+
+### ENG-16 implementation and author validation
+
+Only the six ticket-listed files change: coordinator, operating, role-evaluation
+and plan documentation, plus handoff and role-evaluation report templates.
+Profiles are advisory task-effort proposals with diagnosed escalation. Required
+quality/authority gates, role pins and helper behavior remain intact. The optional
+report object separates requested and observed settings, permits unknowns and
+reuses ENG-13 accounting. Old report fields/types remain unchanged. No model
+router, new parser, account/config edit or savings claim is introduced.
+
+The existing Lyra DEEP 6-D workflow and DEBUG checks were applied to the guidance
+and template edits. The locally read source hash matches `agents/lyra-source.json`;
+the installation remains unchanged and unbundled. Checks cover intent, clarity,
+completeness, feasibility, consistency, relevance, reliability, model compatibility,
+usability and complexity. Current official product-specific references were read
+using the openai-docs workflow on 2026-12-10 and are linked in
+[manual selection](OPERATING_GUIDE.md#manual-model-and-effort-selection).
+Documented controls do not establish this session's effective model/effort/version,
+which remain unknown; no current settings were changed or inferred from tool options.
+
+The following are author semantic walkthroughs, not model-output tests or
+independent acceptance:
+
+| Scenario | Inspected route and evidence |
+| --- | --- |
+| Mechanical | A ready link correction following an existing pattern proposes FAST; deterministic link checks and all required Review/QA/security/owner gates still apply. Unexpected cross-file behavior triggers diagnosis (AC-1, AC-2) |
+| Normal engineering | An accepted coordinator/pack change proposes STANDARD; current role pins, refusal cases and relevant tests remain required. Profile alone chooses no model or role (AC-1, AC-2) |
+| Technical uncertainty | A reproducible persistence invariant failure with working tools proposes DEEP after diagnosis. A changed access boundary reopens design/readiness; no implementation proceeds through missing approval. Effort comparison precedes a separate model comparison (AC-1, AC-2) |
+| Failed infrastructure | Denied connector access stops the dependent action for authorized resolution; transient reads retain the existing retry bound. No model escalation, paid tier or worker dispatch repairs access; failed attempts remain in usage coverage (AC-1, SEC-1) |
+| Unknown/mismatched settings | Requested effort/model may be populated while observed values remain null. A conflicting legacy summary prevents comparison; actual settings are never inferred from FAST/STANDARD/DEEP (AC-3, AC-4) |
+
+`python3 scripts/check.py` passed all 96 offline tests, exit 0, on local Python
+3.14.4. This covers existing gate/coordinator/role/pack/usage regressions and
+relative Markdown file links (AC-2, AC-4, AC-5, SEC-1); it is not a new behavioral
+evaluation. Inline Python JSON assertions, exit 0, parsed the report template,
+removed only `execution_profile` and compared it with the base JSON: all legacy
+fields/values/types match. Null observations and a synthetic requested/observed
+effort mismatch survive independently; defaults remain not-run/null (AC-3, AC-4).
+The same check verified the exact six-file scope and preservation of historical
+plan content, apart from the former ENG-15 heading level. `git diff --check`
+passed, exit 0. No wording tests or model benchmark were added.
+
+Exact staged/tree/history publication scans and final commit/tree are reported at
+handoff. Independent Review/QA must assess the submitted head before the parent
+merges it. Claim release requires a Linear readback at handoff; this chat remains
+available for fixes. No remote publication or merge is performed by this worker.
+
+## Historical checkpoints
+
+Everything below preserves dated evidence and earlier plans, including former
+"current" branches and pending gates. Use the checkpoint above for current work;
+historical status is not live Linear state or authority for a new action.
+
+### ENG-15 checkpoint (historical)
+
 2026-12-10: ENG-15 is the current factory task on
 `codex/eng-15-compact-handoffs`, based on integration branch
 `codex/token-context-efficiency-dev` at `97c2b8d3f2d81baa244a6647f6b388a104e326ce`.
@@ -19,7 +92,7 @@ were written sequentially and read back at 15:21 UTC. The parent coordinator own
 publication, independent Review/QA and the authorized dev merge. No main merge or
 further worker launch is authorized for this implementation chat.
 
-### ENG-15 implementation and validation
+#### ENG-15 implementation and validation
 
 Only the coordinator/operating guidance, handoff/technical-task templates and this
 plan change. The packet preserves shared-contract report fields and references
@@ -57,12 +130,6 @@ Exact publication scans and final commit/tree are reported at implementation
 handoff. Independent Review/QA must assess that submitted head before the parent
 merges it. Claim release requires a Linear readback at handoff; this chat remains
 available for fixes. No remote publication or merge is performed by this worker.
-
-## Historical checkpoints
-
-Everything below preserves dated evidence and earlier plans, including former
-"current" branches and pending gates. Use the checkpoint above for current work;
-historical status is not live Linear state or authority for a new action.
 
 ### ENG-14 checkpoint (historical)
 

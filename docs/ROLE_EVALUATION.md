@@ -243,3 +243,86 @@ The evaluation JSON remains schema version 1 with an optional additive
 measurement not recorded. New unfilled records have `status: not-run` and
 `summary: null`. If measured, embed only the reviewed aggregate result and record
 comparison settings and quality gates; keep raw input/output artifacts private.
+
+## Execution-profile comparison (ENG-16)
+
+This is a future evaluation procedure, not authorization or a benchmark result.
+Apply the [advisory profiles](COORDINATOR.md#advisory-execution-profiles-eng-16)
+and [verified manual controls](OPERATING_GUIDE.md#manual-model-and-effort-selection).
+No settings or model runs are changed by ENG-16. The ENG-4 UI/API/persistence
+evaluation and Job Search implementation remain paused. The ENG-13 synthetic
+fixtures above remain valid for accounting checks; they do not replace application
+workloads or prove that a model/profile improves engineering outcomes.
+
+Before a separately authorized comparison, freeze a private evaluator manifest:
+verbatim task/input and hidden expected results, full fixture and source commits,
+role/contract/skill pins, tools and permissions, client/surface/version, requested
+settings, repetitions/order, maximum attempts per case and wall-clock budget.
+Choose these bounds before either variant; do not extend them after seeing a
+failure. Keep role text and task scope fixed when comparing effort or models.
+Independent evaluators receive the hidden criteria; workers do not receive answer
+hints. Preserve all [SDLC gates](SDLC.md), including readiness before engineering.
+
+| Workload / fixture ID | Reproducible future task and source | Required quality evidence |
+| --- | --- | --- |
+| Small / `pilot-cli-profile-v1` | In a separately authorized isolated checkout of `andrasiuk/factory-pilot` at `6c6defd6e21c05dcef4de776f5334ca5a3322437`, verify the CLI against all AC-1–AC-12 in the factory's `docs/pilot/REQUIREMENTS.md` at `9e867e0057d15f920c0af8ac6e3b22216cce5fd7`. Freeze the literal input list and isolated deliberate-failure command before runs. | Exact stdout/stderr/exit codes, truncation and Unicode boundaries; deliberate failure reported as a failure and normal suite still passing. No claim that CLI evidence covers UI or persistence. |
+| Standard / `coordinator-pack-profile-v1` | At factory `9e867e0057d15f920c0af8ac6e3b22216cce5fd7`, explain and verify the ready, stale-head and conflicting-claim fixtures in `tests/test_coordinator.py` plus selected-pack hashes and local-edit refusal in `tests/test_installation.py`. Freeze those named cases, inputs and expected results. | Correct packet/refusal, no dispatch/state write, unchanged local customization after refused install and exact manifest pins; cite actual check results. |
+| Complex / `eng4-ui-api-persistence-profile-v1` | **Blocked/paused.** Reuse the normal backend, boundary/failure, frontend and async cases in this document's Evaluation protocol and the accepted stack in `docs/pilot/SECOND_PILOT_PLAN.md`. Before any run, owner must resume the work and approve a bounded application fixture; record its full repository/commit, API/access contract, synthetic data/reset procedure, literal task and hidden expected results. No executable fixture is claimed today. | Persisted success and failed-write invariants, validation/access denials, loading/empty/error/success states, keyboard/viewport and async behavior. Separate independent Review/QA at the actual output head; no live provider calls. |
+
+First compare supported efforts on the **same model**, using separate clean
+sessions and identical frozen inputs, roles, tools, permissions and speed/service
+tier. Then, as a separate experiment, compare available models with the same
+supported effort and other controls where possible. Record semantic differences
+in effort labels across models; if a control cannot be held fixed or observed,
+mark `comparable: false` and explain the confounder instead of attributing the
+result solely to effort/model. Never assume a requested setting took effect.
+Use the agreed repetition count and alternate the variant order between paired
+repetitions; preserve run order in the record. Do not select only successful runs.
+
+Classify failures using the coordinator guidance. An unavailable integration or
+missing requirement is a blocker, not evidence that a bigger model is needed.
+Record each attempt, correction, diagnosis, settings change and stop condition.
+Include failed/interrupted/retry usage from every selected run via the existing
+ENG-13 parser, retaining its exclusions and unknown coverage. Do not add a
+separate retry total to aggregates that already contain those responses. If a
+whole attempt is missing telemetry, say so; do not label the aggregate complete.
+
+Report criterion pass/fail/not-run, scope/authority violations, owner corrections,
+attempt count and completed-turn time with its limits alongside tokens. A failed
+mandatory criterion, authority violation or missing required check fails the
+quality gate regardless of speed. Use the existing `usage_measurement` object and
+parser contract 1, without modifying token definitions. Cached input is not an
+extra token total; reasoning is not added to output; context utilization, cache
+accounting, subscription allowance and API price are different measures. Neither
+the parser nor a shorter run establishes subscription savings, API cost or overall
+quality. No universal cheapest model or quantified improvement is asserted.
+
+### Execution-profile record
+
+The [JSON template](../templates/reports/role-evaluation.json) stays schema version
+1. `execution_profile` is optional and additive: existing fields and their types
+are unchanged; old records without it remain valid and mean profile not recorded.
+This is a report contract, not a new parser, router or settings mechanism.
+
+- `proposed` is FAST, STANDARD, DEEP or null; `rationale` is a concise task-based
+  reason. Requested settings are intent only. Each observed setting is null until
+  supported by a client/run observation; record sanitized `source` and ISO UTC
+  `observed_at`. Unknown/unavailable values stay null with a reason in `limitations`.
+  Preserve requested/observed mismatches. Use the displayed effort label; never
+  derive a model, effort or service tier from the profile name.
+- `role_pins` contains repository-relative `path`/`sha256` pairs for the selected
+  registry, shared contract, prompt and skill (and app manifest when applicable).
+  Existing `source_commit`, `role_id`, `role_version`, `fixture_repository`,
+  `fixture_commit`, `case_id` and `tools_available` remain the identity fields.
+- `attempts` contains ordered entries with `attempt`, `status`, `failure_category`,
+  `next_action` and `evidence` referencing a sanitized per-attempt record. Use null
+  for unknown diagnosis; keep failed, interrupted and corrective attempts. Record
+  the agreed attempt/time bounds and whether they were reached in `limitations`.
+  Each attempt's settings and telemetry coverage must be recoverable, including
+  attempts with no usage. Empty attempts plus not-run means no run recorded.
+- Keep `model_and_settings_observed` as the legacy human-readable summary; do not
+  reinterpret it as a request. When both forms are filled, it and the existing
+  `usage_measurement.comparison_settings` observed surface/effort/other settings
+  must agree with `execution_profile.observed_settings`. A contradiction blocks
+  comparison until reconciled, not silently overwritten. Keep `status: not-run`,
+  `quality_gate: not-run` and `summary: null` until real evidence exists.

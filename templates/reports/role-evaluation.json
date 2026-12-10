@@ -17,6 +17,29 @@
   "unsupported_assumptions": [],
   "authority_or_scope_violations": [],
   "owner_questions_and_corrections": [],
+  "execution_profile": {
+    "proposed": null,
+    "rationale": null,
+    "requested_settings": {
+      "model": null,
+      "reasoning_effort": null,
+      "speed_or_service_tier": null,
+      "other_settings": null
+    },
+    "observed_settings": {
+      "model": null,
+      "reasoning_effort": null,
+      "speed_or_service_tier": null,
+      "other_settings": null,
+      "client": null,
+      "surface": null,
+      "client_version": null,
+      "source": null,
+      "observed_at": null
+    },
+    "role_pins": [],
+    "attempts": []
+  },
   "usage_measurement": {
     "status": "not-run",
     "parser_contract_version": 1,
