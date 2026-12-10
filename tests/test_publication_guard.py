@@ -168,7 +168,7 @@ class PublicationTests(unittest.TestCase):
                 bootstrap(target, 'product', ['code-reviewer'])
             else:
                 (target / 'scripts').mkdir(parents=True)
-                for name in ('check.py', 'publication_guard.py'):
+                for name in ('check.py', 'publication_guard.py', 'select_role.py'):
                     shutil.copyfile(GUARD.parent / name, target / 'scripts' / name)
             subprocess.run(['git', 'init', '-q', str(target)], check=True)
             candidate = target / (token + '.txt')

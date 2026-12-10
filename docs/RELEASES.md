@@ -1,5 +1,20 @@
 # Releases and controlled project adoption
 
+## Unpublished local follow-up
+
+`1.0.0-pre.5` is the ENG-12 local role-selection candidate. Registry schema 2
+adds aliases, scope, PM default and a separate owner-only AI Systems Architect.
+All eleven operational prompt/skill versions and bytes remain unchanged; the
+shared contract remains 1.1.0. Selected application packs keep the same managed
+file set, with updated registry metadata only when explicitly installed from this
+candidate. Existing packs and the published pre.4 tag remain untouched.
+
+No release/tag/publication is performed. The source-derived owner prompt needs
+owner publication approval, exact staged/history scans and separate review of
+external text before any future publication. Independent current-head review,
+QA and fresh-session behavior remain release blockers. See
+[ENG-12](implementation/ENG-12.md) and [role selection](ROLE_SELECTION.md).
+
 ## Current candidate
 
 [v1.0.0-pre.4](https://github.com/andrasiuk/ai-software-factory/releases/tag/v1.0.0-pre.4)

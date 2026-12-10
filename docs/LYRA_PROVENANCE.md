@@ -1,5 +1,12 @@
 # Lyra provenance and evaluation
 
+ENG-12 follow-up: the same unchanged installation and support metadata were read
+for the owner-source AI Systems Architect and conversation selection contract.
+See [source correspondence and validation limits](implementation/ENG-12-authoring.md).
+The original and English draft remain private; the derived candidate is local
+and still needs publication approval. Existing operational prompt versions are
+unchanged.
+
 On 2026-12-10 the author read the existing `lyra` skill at
 `~/.codex/skills/lyra/SKILL.md` and its `agents/openai.yaml`. This is the actual
 installed **LYRA 2.0 — Adaptive Prompt Optimization System**, invoked by

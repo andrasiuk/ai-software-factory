@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
+from select_role import registry_errors, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ".factory/manifest.json"
@@ -29,17 +30,27 @@ def safe_path(root, relative):
 
 def build_pack(roles, source=ROOT):
     registry = json.loads((source / "agents/registry.yaml").read_text())
+    errors = registry_errors(registry)
+    if errors:
+        raise ValueError('invalid source role registry')
     available = {r["id"]: r for r in registry["roles"]}
     unknown = set(roles) - set(available)
     if unknown or not roles or len(roles) != len(set(roles)):
         raise ValueError(f"invalid role selection: {sorted(unknown)}")
     selected = [available[r] for r in roles]
+    if any(not role['enabled'] for role in selected):
+        raise ValueError('disabled role cannot be installed')
     files = {".factory/prompts/contract.md": (source / registry["shared_contract"]).read_bytes()}
     for role in selected:
+        resolve(source, role['id'])
         files[f'.factory/prompts/{role["id"]}.md'] = (source / role["prompt"]).read_bytes()
         wrapper = (source / role["skill"]).read_text().replace("../../../agents/prompts/", "../../../.factory/prompts/")
         files[role["skill"]] = wrapper.encode()
     files[".factory/registry.json"] = json.dumps({
+        "schema_version": 2,
+        "selection_version": 1,
+        "registry_scope": "application",
+        "default_role": registry["default_role"],
         "factory_version": registry["factory_version"],
         "shared_contract": ".factory/prompts/contract.md",
         "roles": [{**r, "prompt": f'.factory/prompts/{r["id"]}.md'} for r in selected],

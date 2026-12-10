@@ -4,6 +4,11 @@ Owner request: [MASTER TASK](requirements/MASTER_TASK.md). Audit date: 2026-12-1
 (Europe/Warsaw). Initial branch: `setup/factory-v1`; current follow-up branch:
 `codex/factory-handover-checkpoint` after the approved PR 3 merge. Status is evidence-based.
 
+Current local work is ENG-12 on `codex/eng-12-persistent-role-selection`, based on
+`5f7663f`. The older branch checkpoints below remain historical. See the
+[readiness, design and verification record](implementation/ENG-12.md) for the
+owner-authorized local-only scope. No application work resumes.
+
 Owner amendment on 2026-12-10: both existing repositories and future products
 are public, with MIT for original work. This supersedes the original private
 repository requirement; the original master task is retained unchanged.
@@ -117,10 +122,10 @@ This accepts the candidate implementation, not unfinished behavioral acceptance.
 | Remaining work | State and next accountable role |
 | --- | --- |
 | Role and end-to-end evaluation | ENG-4 open; evaluator runs bounded representative cases and feeds observed failures to Prompt Engineer |
-| Effective Linear event behavior | ENG-6 open; six No action settings reconfirmed; fresh pilot PR 2 draft/ready events preserved state, and factory PR 3 merge preserved ENG-4; independent evidence assessment and approved pilot merge observation remain pending |
+| Effective Linear event behavior | ENG-6 open for final independent acceptance; both approved maintenance merges preserved ENG-11/ENG-6 status and full history through the delayed readback; see maintenance merge receipt |
 | Native Linear-to-Codex launch | ENG-5 Blocked; coordinator resumes diagnosis only after a relevant provider/configuration change; verified manual desktop route remains usable |
-| Existing pilot protection follow-up | Published as pilot PR 2 under ENG-11 at 64fbfe06f59c530385e47c1e8042e02e1859206b with the managed pre.4 upgrade; independent review, QA and hosted validation pass; concrete owner merge approval remains |
-| Release and project-pack adoption | Pre-release v1.0.0-pre.4 published at approved a5c1627; selected pilot pack update awaits PR 2 merge; controlled adoption and rollback documented in RELEASES.md; Job Search unchanged |
+| Existing pilot protection follow-up | Owner-approved pilot PR 2 merged at 40fc4ae with the managed pre.4 upgrade; reviewed tree equality and 13 post-merge tests pass; see maintenance merge receipt |
+| Release and project-pack adoption | Pre-release v1.0.0-pre.4 published at approved a5c1627; selected pilot pack update merged through owner-approved PR 2; controlled adoption and rollback documented in RELEASES.md; Job Search unchanged |
 
 For supervised manual delivery, the core repository, roles, templates, local
 checks, GitHub/Linear access and PR workflow exist. Fully autonomous dispatch,
@@ -148,3 +153,31 @@ approves that concrete merge. Legacy environment
 settings remain inaccessible via the official link; ENG-5 stays Blocked with an
 unproven current/legacy routing hypothesis. See the [integration receipt](evidence/integration-followup.json).
 ENG-4 role evaluation remains open; Job Search remains paused and untouched.
+
+
+## Owner-approved maintenance merges
+
+On 2026-12-10 the owner approved the concrete unchanged pilot PR 2 and factory
+PR 4. They merged to main at `40fc4aedf3c8bdf023ae7fb9683fa5d9493b3cc2` and
+`7c0a4557b6e7e9b952c56bedb180079e7771b038`, respectively. Remote main trees equal
+the independently reviewed heads. Post-merge checks passed: 13 pilot tests and
+61 factory tests, each exit 0. See the [merge and Linear observation receipt](evidence/maintenance-merges.json)
+for the separate provider-event observation and explicit reconciliation.
+The older pending-merge checkpoints above are superseded by this receipt.
+ENG-4 behavioral evaluation and ENG-5 native launch remain separate open work;
+Job Search remains paused. This receipt is local repository evidence until
+included in a later reviewed documentation publication.
+
+Merge-event observation completed at 12:17:11Z with unchanged Linear states and
+histories. Only afterward, at 12:17:47.111Z, the coordinator explicitly moved
+ENG-11 to Done. ENG-6 remains In Progress for final independent acceptance.
+
+## ENG-12 local role selection
+
+Pre.5 adds conversation-local role selection, registry aliases/default/scope,
+selected-file validation and an owner-only source-derived AI Systems Architect.
+Existing operational prompts/skills, shared contract and application packs remain
+unchanged. No release or remote state transition is made. Local readiness and
+claim are in the implementation record; Linear remains Analysis as last observed.
+Fresh-session/compaction behavior and independent Code Review/QA remain separate
+acceptance gates. The original source and translation stay privately outside Git.

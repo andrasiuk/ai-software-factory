@@ -9,6 +9,7 @@ import sys
 import tomllib
 from urllib.parse import unquote
 from publication_guard import scan
+from select_role import registry_errors, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = {"business-analyst", "project-manager", "solution-architect", "tech-lead",
@@ -118,18 +119,23 @@ def validate(root=ROOT):
             errors.append(f"missing/empty required file: {name}")
     try:
         registry = json.loads((root / "agents/registry.yaml").read_text())
+        metadata_errors = registry_errors(registry)
+        if metadata_errors:
+            raise ValueError('; '.join(metadata_errors))
         ids = [r["id"] for r in registry["roles"]]
         if set(ids) != ROLES or len(ids) != len(ROLES):
             errors.append("role registry must contain exactly the eleven unique employees")
         if not (root / registry["shared_contract"]).is_file():
             errors.append("shared contract missing")
-        for role in registry["roles"]:
+        for role in registry["roles"] + registry.get("owner_roles", []):
             prompt = (root / role["prompt"]).read_text()
             skill = (root / role["skill"]).read_text()
             if f'Version: `{role["version"]}`' not in prompt or f'version: "{role["version"]}"' not in skill:
                 errors.append(f'version mismatch: {role["id"]}')
             if not skill.startswith("---\nname: factory-" + role["id"] + "\n"):
                 errors.append(f'invalid skill frontmatter: {role["id"]}')
+            if role.get('enabled'):
+                resolve(root, role['id'])
         source = json.loads((root / "agents/lyra-source.json").read_text())
         if source.get("distribution") != "external-local-only" or "bundled_path" in source:
             errors.append("Lyra must remain an external local dependency")

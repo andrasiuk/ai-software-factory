@@ -1,7 +1,7 @@
 # AI Software Factory
 
 Reusable, human-supervised software delivery infrastructure using Codex,
-Linear, GitHub, Markdown and deterministic checks. Version: **1.0.0-pre.4**.
+Linear, GitHub, Markdown and deterministic checks. Local candidate: **1.0.0-pre.5**.
 
 **MVP acceptance is pending. All eleven role prompts are provisional baselines,
 not final professional profiles.** See [role maturity](docs/AGENT_ROLES.md#current-maturity).
@@ -15,6 +15,8 @@ establishes a working integration.
 - Owner: [setup](docs/SETUP_GUIDE.md), [operation](docs/OPERATING_GUIDE.md).
 - Engineer: [AGENTS.md](AGENTS.md), [documentation map](docs/README.md).
 - Workforce: [role registry](agents/registry.yaml), [role guide](docs/AGENT_ROLES.md).
+- Conversations: [persistent role selection](docs/ROLE_SELECTION.md), default PM;
+  [ENG-12 local implementation](docs/implementation/ENG-12.md).
 - Verification: `python3 scripts/check.py` (Python 3.11+, no third-party dependencies).
 
 Linear owns task state. GitHub owns source, versioned instructions and test

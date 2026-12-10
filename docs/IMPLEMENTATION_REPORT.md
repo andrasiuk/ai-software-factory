@@ -258,3 +258,15 @@ repository-map inspection. No repeated mention or permission/billing change was
 made. This is bounded maintenance, not full role-performance acceptance; ENG-4
 remains open and Job Search stays paused. Concrete follow-up merges need owner
 approval. Current evidence: [integration receipt](evidence/integration-followup.json).
+
+
+## Maintenance merges accepted
+
+The owner-approved pilot PR 2 and factory PR 4 merged to main at `40fc4ae` and
+`7c0a455`, respectively. Both merged trees match the independently reviewed
+candidates. `python3 scripts/check.py` passed on both merged revisions: 13 pilot
+and 61 factory tests, exit 0. The [maintenance merge receipt](evidence/maintenance-merges.json)
+retains baseline and post-event Linear histories and distinguishes observation
+from manual reconciliation. This supersedes earlier pending-merge statements;
+ENG-4 and ENG-5 are unaffected, and Job Search remains paused. New receipt/status
+updates are local repository evidence pending later documentation publication.

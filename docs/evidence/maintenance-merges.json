@@ -1,0 +1,293 @@
+{
+  "recorded_on": "2026-12-10",
+  "scope": "Owner-approved merges of pilot PR 2 and factory PR 4; bounded Linear event verification",
+  "owner_approval": "Owner explicitly approved both exact PR heads in this conversation before execution.",
+  "merges": [
+    {
+      "repository": "andrasiuk/factory-pilot",
+      "pr": 2,
+      "head": "64fbfe06f59c530385e47c1e8042e02e1859206b",
+      "commit": "40fc4aedf3c8bdf023ae7fb9683fa5d9493b3cc2",
+      "merged_at": "2026-12-10T12:14:32Z",
+      "tree": "721830bd3bed1b675a611b10c899af3edc60ab96"
+    },
+    {
+      "repository": "andrasiuk/ai-software-factory",
+      "pr": 4,
+      "head": "431b435ffc448e2fba8fdbb3d09cd9bb61135172",
+      "commit": "7c0a4557b6e7e9b952c56bedb180079e7771b038",
+      "merged_at": "2026-12-10T12:14:49Z",
+      "tree": "845335b6564db23dd62a42733c0d634bb0f8ea4f"
+    }
+  ],
+  "baseline": [
+    {
+      "id": "ENG-11",
+      "status": "Ready to Merge",
+      "stateHistory": [
+        {
+          "state": {
+            "id": "55f1075a-eb52-479e-a373-4b0daa50b647",
+            "name": "Ready for Development",
+            "type": "unstarted"
+          },
+          "startedAt": "2026-12-10T10:57:41.472Z",
+          "endedAt": "2026-12-10T10:58:26.692Z"
+        },
+        {
+          "state": {
+            "id": "6e3a701f-a987-40ea-a7c3-9e46e38eb4e5",
+            "name": "In Progress",
+            "type": "started"
+          },
+          "startedAt": "2026-12-10T10:58:26.692Z",
+          "endedAt": "2026-12-10T11:05:42.349Z"
+        },
+        {
+          "state": {
+            "id": "057665d0-3623-4933-8f27-e7533033c3dd",
+            "name": "Code Review",
+            "type": "started"
+          },
+          "startedAt": "2026-12-10T11:05:42.349Z",
+          "endedAt": "2026-12-10T11:08:17.946Z"
+        },
+        {
+          "state": {
+            "id": "14f951e7-253d-44e3-a902-0978529ff07f",
+            "name": "QA Testing",
+            "type": "started"
+          },
+          "startedAt": "2026-12-10T11:08:17.946Z",
+          "endedAt": "2026-12-10T11:11:25.768Z"
+        },
+        {
+          "state": {
+            "id": "66f1cc68-b650-46ac-92ec-09ec29a3c3e0",
+            "name": "Ready to Merge",
+            "type": "started"
+          },
+          "startedAt": "2026-12-10T11:11:25.768Z",
+          "endedAt": null
+        }
+      ],
+      "completedAt": null
+    },
+    {
+      "id": "ENG-6",
+      "status": "In Progress",
+      "stateHistory": [
+        {
+          "state": {
+            "id": "4af405bd-9dc0-40f9-9a58-101cd6a88166",
+            "name": "Backlog",
+            "type": "backlog"
+          },
+          "startedAt": "2026-12-10T09:22:17.477Z",
+          "endedAt": "2026-12-10T09:37:31.044Z"
+        },
+        {
+          "state": {
+            "id": "6e3a701f-a987-40ea-a7c3-9e46e38eb4e5",
+            "name": "In Progress",
+            "type": "started"
+          },
+          "startedAt": "2026-12-10T09:37:31.044Z",
+          "endedAt": null
+        }
+      ],
+      "completedAt": null
+    }
+  ],
+  "observations": [
+    {
+      "time": "2026-12-10T12:15:18Z",
+      "issues": [
+        {
+          "id": "ENG-11",
+          "status": "Ready to Merge",
+          "stateHistory": [
+            {
+              "state": {
+                "id": "55f1075a-eb52-479e-a373-4b0daa50b647",
+                "name": "Ready for Development",
+                "type": "unstarted"
+              },
+              "startedAt": "2026-12-10T10:57:41.472Z",
+              "endedAt": "2026-12-10T10:58:26.692Z"
+            },
+            {
+              "state": {
+                "id": "6e3a701f-a987-40ea-a7c3-9e46e38eb4e5",
+                "name": "In Progress",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T10:58:26.692Z",
+              "endedAt": "2026-12-10T11:05:42.349Z"
+            },
+            {
+              "state": {
+                "id": "057665d0-3623-4933-8f27-e7533033c3dd",
+                "name": "Code Review",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T11:05:42.349Z",
+              "endedAt": "2026-12-10T11:08:17.946Z"
+            },
+            {
+              "state": {
+                "id": "14f951e7-253d-44e3-a902-0978529ff07f",
+                "name": "QA Testing",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T11:08:17.946Z",
+              "endedAt": "2026-12-10T11:11:25.768Z"
+            },
+            {
+              "state": {
+                "id": "66f1cc68-b650-46ac-92ec-09ec29a3c3e0",
+                "name": "Ready to Merge",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T11:11:25.768Z",
+              "endedAt": null
+            }
+          ],
+          "completedAt": null
+        },
+        {
+          "id": "ENG-6",
+          "status": "In Progress",
+          "stateHistory": [
+            {
+              "state": {
+                "id": "4af405bd-9dc0-40f9-9a58-101cd6a88166",
+                "name": "Backlog",
+                "type": "backlog"
+              },
+              "startedAt": "2026-12-10T09:22:17.477Z",
+              "endedAt": "2026-12-10T09:37:31.044Z"
+            },
+            {
+              "state": {
+                "id": "6e3a701f-a987-40ea-a7c3-9e46e38eb4e5",
+                "name": "In Progress",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T09:37:31.044Z",
+              "endedAt": null
+            }
+          ],
+          "completedAt": null
+        }
+      ]
+    },
+    {
+      "time": "2026-12-10 12:17:11 UTC",
+      "issues": [
+        {
+          "id": "ENG-11",
+          "status": "Ready to Merge",
+          "stateHistory": [
+            {
+              "state": {
+                "id": "55f1075a-eb52-479e-a373-4b0daa50b647",
+                "name": "Ready for Development",
+                "type": "unstarted"
+              },
+              "startedAt": "2026-12-10T10:57:41.472Z",
+              "endedAt": "2026-12-10T10:58:26.692Z"
+            },
+            {
+              "state": {
+                "id": "6e3a701f-a987-40ea-a7c3-9e46e38eb4e5",
+                "name": "In Progress",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T10:58:26.692Z",
+              "endedAt": "2026-12-10T11:05:42.349Z"
+            },
+            {
+              "state": {
+                "id": "057665d0-3623-4933-8f27-e7533033c3dd",
+                "name": "Code Review",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T11:05:42.349Z",
+              "endedAt": "2026-12-10T11:08:17.946Z"
+            },
+            {
+              "state": {
+                "id": "14f951e7-253d-44e3-a902-0978529ff07f",
+                "name": "QA Testing",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T11:08:17.946Z",
+              "endedAt": "2026-12-10T11:11:25.768Z"
+            },
+            {
+              "state": {
+                "id": "66f1cc68-b650-46ac-92ec-09ec29a3c3e0",
+                "name": "Ready to Merge",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T11:11:25.768Z",
+              "endedAt": null
+            }
+          ],
+          "completedAt": null,
+          "unchanged_history": true,
+          "unchanged_status": true
+        },
+        {
+          "id": "ENG-6",
+          "status": "In Progress",
+          "stateHistory": [
+            {
+              "state": {
+                "id": "4af405bd-9dc0-40f9-9a58-101cd6a88166",
+                "name": "Backlog",
+                "type": "backlog"
+              },
+              "startedAt": "2026-12-10T09:22:17.477Z",
+              "endedAt": "2026-12-10T09:37:31.044Z"
+            },
+            {
+              "state": {
+                "id": "6e3a701f-a987-40ea-a7c3-9e46e38eb4e5",
+                "name": "In Progress",
+                "type": "started"
+              },
+              "startedAt": "2026-12-10T09:37:31.044Z",
+              "endedAt": null
+            }
+          ],
+          "completedAt": null,
+          "unchanged_history": true,
+          "unchanged_status": true
+        }
+      ]
+    }
+  ],
+  "manual_status_writes_during_observation": false,
+  "checks": {
+    "premerge_ci": "Both exact approved heads passed required hosted validate and independent review/QA",
+    "merged_tree_equality": "Both remote main trees equal the approved reviewed trees",
+    "postmerge_local": "python3 scripts/check.py: factory 61 tests, pilot 13 tests; exit 0 each"
+  },
+  "job_search": "Paused; unchanged",
+  "limits": "Bounded observations of these events, not a guarantee about all future provider behavior.",
+  "observation_result": "PASS: no automatic transition observed in either issue after both merges",
+  "observation_complete": true,
+  "manual_reconciliation_after_observation": {
+    "ENG-11": {
+      "status": "Done",
+      "state_started_at": "2026-12-10T12:17:47.111Z",
+      "actor": "coordinator; explicit API write after final observation"
+    },
+    "ENG-6": {
+      "status": "In Progress",
+      "reason": "Final coordinator merge-event evidence recorded; independent acceptance remains separate"
+    }
+  }
+}
