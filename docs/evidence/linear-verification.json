@@ -26,27 +26,23 @@
     "id": "ENG-2",
     "uuid": "934df2a2-9512-4bb3-9b0e-70724025e0fe",
     "url": "https://linear.app/aliaksei-andrasiuk/issue/ENG-2/deliver-and-accept-the-ascii-branch-slug-pilot-through-the-live",
-    "status": "Blocked",
+    "status": "Ready to Merge",
     "labels": [
-      "blocked",
       "Feature"
     ],
     "child": "ENG-3",
-    "blocked_by": [
-      "ENG-3"
-    ],
+    "blocked_by": [],
     "pr": "https://github.com/andrasiuk/factory-pilot/pull/1",
-    "pr_head": "635a2b4ac0911421d78cbb8ead68e0d19278b419",
+    "pr_head": "245366378935c810cb0a01dc86ed4a08f0a3b8ea",
     "pr_draft": true,
-    "merged": false,
-    "blocked_from": "In Progress"
+    "merged": false
   },
   "child_issue": {
     "id": "ENG-3",
     "uuid": "1ab681b3-3eca-425d-a252-c496bea50006",
     "parent_id": "ENG-2",
-    "status": "Blocked",
-    "blocked_from": "Backlog"
+    "status": "Done",
+    "completion_basis": "Allowed manual fallback and owner-approved factory PR 1 merge f524c5ba2bfe1073277766228931a79367a44b9b"
   },
   "comment_id": "479b2cdd-ab6f-4ddf-bccf-195839212873",
   "verified": [
@@ -68,9 +64,9 @@
     "desktop fallback live issue read, local test, result comment write/readback"
   ],
   "unverified": [
-    "native Codex delegation: two no-available-environments failures",
+    "native Codex delegation: three no-available-environments failures",
     "automatic delivery of full issue context to Cloud",
-    "PR merge event and approved merge/Done",
+    "Pilot PR merge event and approved pilot merge/Done",
     "separate CLI MCP"
   ],
   "label_reuse": {
@@ -229,6 +225,10 @@
     "tests": 13,
     "exit_code": 0,
     "runnable": true,
-    "native_delegation": "failed twice before task launch"
+    "native_delegation": "failed three times before task launch"
+  },
+  "followups": {
+    "ENG-4": "Backlog: all eleven professional prompts provisional",
+    "ENG-5": "Blocked: native environment discovery; nonblocking for permitted manual route"
   }
 }

@@ -14,6 +14,27 @@ Combine that file with `agents/prompts/contract.md`. Each `.agents/skills/`
 entry links to those two files. The prefix `factory-` avoids collisions with
 existing personal roles such as `business-analyst`; it changes no responsibility.
 
+## Current maturity
+
+Owner clarification on 2026-12-10: **all eleven role prompts are provisional
+baseline instructions, not final professional profiles**. The versions identify
+reproducible snapshots; they do not certify professional completeness. Workflow,
+authority and handoff rules exist, but role-specific engineering judgment and
+representative behavioral evaluation need further work. Backend and frontend
+have not each completed a dedicated professional task evaluation.
+
+[ENG-4](https://linear.app/aliaksei-andrasiuk/issue/ENG-4/strengthen-and-evaluate-provisional-professional-role-prompts) tracks competency gaps, Lyra DEEP authoring and independent
+behavioral evaluation, starting with Backend Developer and Frontend Developer.
+It remains Backlog. This status correction changes no prompt, registry version,
+skill or owner-installed Lyra file. Future prompt changes must follow that task's
+readiness, versioning, review and evaluation requirements.
+
+The infrastructure merge and a small CLI pilot do not close this follow-up or
+prove the professional quality of every role. Existing roles may support bounded,
+supervised work; report their limits rather than calling them final.
+
+## Use and distribution
+
 Example invocation: `$factory-business-analyst` with an issue URL and target
 repository. If the host has not refreshed skill discovery, explicitly instruct
 it to read the skill and both referenced files. Discovery is not verification

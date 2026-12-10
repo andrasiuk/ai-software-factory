@@ -2,7 +2,7 @@
   "date": "2026-12-10",
   "repository": "andrasiuk/ai-software-factory",
   "pr": "https://github.com/andrasiuk/ai-software-factory/pull/1",
-  "merged": false,
+  "merged": true,
   "publication": "Owner-authorized sanitized initial-history replacement; earlier snapshot receipt superseded",
   "replacement_snapshot": "7a8490154363c8713818c16aff4b2b774d0b77b7",
   "preserved_tree": "38595493e39860273d727ecf5e0334b603142efb",
@@ -24,5 +24,14 @@
     "conclusion": "success",
     "independent_review": "PASS",
     "independent_qa": "PASS"
+  },
+  "approved_head": "a5079ce5a45b82b0227ff69e2f96f93cc5f24abe",
+  "merge_commit": "f524c5ba2bfe1073277766228931a79367a44b9b",
+  "merge_tree": "691486da91e95b3c5371ed1389c04bfa190d373a",
+  "approved_scope": "Factory PR 1 infrastructure checkpoint only",
+  "hosted_validation": {
+    "run": 48506215361,
+    "tests": 48,
+    "conclusion": "success"
   }
 }

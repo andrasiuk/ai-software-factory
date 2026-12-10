@@ -39,6 +39,16 @@ change. Validation covers dependency reporting, non-distribution, preservation
 of local files and refusal to silently migrate old packs. No empirical model
 quality improvement is claimed. See [component notices](../THIRD_PARTY_NOTICES.md).
 
+## Owner maturity correction — 2026-12-10
+
+The owner explicitly identified the professional role content as too shallow.
+The existing eleven prompts are provisional baselines. Structural checks and the
+recorded small pilot do not establish professional acceptance of all roles.
+The historical Lyra authoring record above remains a provenance claim, not proof
+of sufficient depth or measured quality. [ENG-4](https://linear.app/aliaksei-andrasiuk/issue/ENG-4/strengthen-and-evaluate-provisional-professional-role-prompts) tracks the required
+improvements and representative evaluations. No prompt text or version changes
+are part of this status-only checkpoint.
+
 ## Validation scope
 
 Editorial checks cover intent, clarity, completeness, feasibility, consistency,

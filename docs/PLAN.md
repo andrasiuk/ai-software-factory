@@ -1,7 +1,8 @@
 # Implementation plan
 
 Owner request: [MASTER TASK](requirements/MASTER_TASK.md). Audit date: 2026-12-10
-(Europe/Warsaw). Work branch: `setup/factory-v1`. Status is evidence-based.
+(Europe/Warsaw). Initial branch: `setup/factory-v1`; current follow-up branch:
+`codex/role-maturity-and-pilot-acceptance`. Status is evidence-based.
 
 Owner amendment on 2026-12-10: both existing repositories and future products
 are public, with MIT for original work. This supersedes the original private
@@ -12,13 +13,13 @@ Lyra source; the existing skill remains a local authoring dependency.
 | Phase | Deliverable and exit check | Current state |
 | --- | --- | --- |
 | 0 Environment audit | Redacted local/account inventory and official sources | Audit recorded; account entitlements partly unknown |
-| 1 GitHub infrastructure | Free organization, two public repositories, verified remote access | Free `andrasiuk` and both public repos verified; local origins configured; scoped connector read/write verified; both PRs published (pilot draft, factory open) and main protections read back |
+| 1 GitHub infrastructure | Free organization, two public repositories, verified remote access | Free `andrasiuk` and both public repos verified; local origins configured; scoped connector read/write verified; factory PR 1 merged with owner approval; pilot PR unmerged; main protections read back |
 | 2 Linear workspace | ENG, projects, states, labels, views read back | Free plan, Engineering/ENG, both projects, labels, all 12 target states and seven shared views verified |
 | 3 MCP and integrations | Read/create/update/comment test and PR event evidence | Connector operations and native pilot PR linking verified; direct Cloud instructions/tests and desktop fallback verified; native Codex mentions fail environment discovery |
-| 4 Lyra and workforce | 11 canonical prompts, registry, skills, checks | Implemented; 11 skill validations and Lyra hash passed |
+| 4 Lyra and workforce | 11 canonical prompts, registry, skills, checks | Provisional baselines; structural checks passed, professional depth/evaluation incomplete; ENG-4 remains Backlog |
 | 5 Standards and templates | SDLC, project installer, all ticket/report templates | Implemented; portable scaffold and conflict tests passed |
 | 6 Actions and QA | Deterministic local checks; opt-in hosted CI | 48 local tests passed at the publication-hardening checkpoint; pilot hosted CI passed 13 tests; central 48-test hosted validation passed; zero-dollar hard budget retained |
-| 7 Pilot | Real Linear → branch → PR → independent review → QA → approved merge | Live flow blocked; local rehearsal passed 13 tests, independent review and all 12 QA criteria; deliberate failure rejected |
+| 7 Pilot | Recorded delivery, live integrations/manual fallback, independent review/QA and approved merge | Manual route selected under the master task; seven-file documentation correction reviewed; 13 tests and AC-1–AC-12 evidence pass; ENG-2 Ready to Merge, owner merge gate remains |
 | 8 Handover | Exact test results, open criteria, owner actions | Local handover documented; live acceptance explicitly pending |
 
 ## Checkpoint discipline
@@ -30,19 +31,20 @@ a local rehearsal with the required integrated pilot.
 
 ## Open external dependencies
 
-Linear configuration is verified: Engineering/ENG, two projects, the 12 target
-states, labels and seven shared views. The existing onboarding issue and extra
-provider statuses were preserved. ENG-2 and child ENG-3 use Blocked with their
-previous states recorded. See [receipt](evidence/linear-verification.json).
+Linear configuration, native PR linking and direct Cloud instruction/test access
+are verified. Three native Codex mentions failed before launch, including after
+the owner's ChatGPT restart. [ENG-5](https://linear.app/aliaksei-andrasiuk/issue/ENG-5/investigate-native-codex-environment-discovery-from-linear) preserves that defect separately.
+The master task explicitly permits the tested desktop/local fallback; native
+launch failure does not prohibit accepting the bounded pilot through that route.
 
-1. Reconcile the native Codex environment-discovery failure and remaining live
-   acceptance. Direct Cloud candidate/instruction verification and the desktop
-   read/test/result-write fallback passed; see [evidence](CLOUD_VERIFICATION.md).
-2. Native pilot PR linking is verified after the title/body update to ENG-2;
-   the issue remained Blocked. All six PR-state automation rules are No action.
-3. Obtain current-head independent review/QA and explicit approval for each
-   concrete merge after live readiness. Factory PR is open; pilot PR is draft.
-   No Ready to Merge or Done is claimed.
+1. ENG-3 is Done after evidence-based reconciliation against the approved factory
+   merge and allowed fallback. ENG-5 retains the native-launch defect.
+2. ENG-2 is Ready to Merge at public head 2453663; current independent review/QA
+   and hosted CI passed. Request approval for that concrete PR/head. The factory merge
+   approval applies only to factory PR 1, not the pilot or a follow-up PR.
+3. Keep all eleven professional prompts provisional; [ENG-4](https://linear.app/aliaksei-andrasiuk/issue/ENG-4/strengthen-and-evaluate-provisional-professional-role-prompts) remains
+   open for Lyra DEEP improvements and behavioral evaluation. No final workforce
+   or complete MVP acceptance follows from merging the infrastructure or pilot.
 
 GitHub publication, hosted CI and main protection are complete. Original local
 factory history remains local because it contains the previously bundled Lyra.
@@ -65,3 +67,10 @@ its file tree preserved, and all advertised branch/PR refs were checked. Full
 Git-history scanning passed. Anonymous old-object URLs still return the obsolete
 content: Provider cleanup remains unresolved; the owner declined a Support request. See [cleanup status](HISTORY_CLEANUP.md).
 This privacy follow-up does not establish full MVP acceptance or authorize merge.
+
+## Approved infrastructure merge
+
+The owner approved factory PR 1 at `a5079ce5a45b82b0227ff69e2f96f93cc5f24abe`.
+Observed merge to main: `f524c5ba2bfe1073277766228931a79367a44b9b`, with the same
+reviewed tree `691486da91e95b3c5371ed1389c04bfa190d373a`. Hosted validation passed
+48 tests. Pilot PR 1 remains unmerged; no approval is inferred for it.
