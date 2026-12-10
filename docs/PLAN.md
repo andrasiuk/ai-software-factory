@@ -117,10 +117,10 @@ This accepts the candidate implementation, not unfinished behavioral acceptance.
 | Remaining work | State and next accountable role |
 | --- | --- |
 | Role and end-to-end evaluation | ENG-4 open; evaluator runs bounded representative cases and feeds observed failures to Prompt Engineer |
-| Effective Linear event behavior | ENG-6 open; settings remediation recorded, controlled event verification and independent acceptance pending; PR 3 merge readback left ENG-4 In Progress, but this single observation does not close the issue |
+| Effective Linear event behavior | ENG-6 open; six No action settings reconfirmed; fresh pilot PR 2 draft/ready events preserved state, and factory PR 3 merge preserved ENG-4; independent evidence assessment and approved pilot merge observation remain pending |
 | Native Linear-to-Codex launch | ENG-5 Blocked; coordinator resumes diagnosis only after a relevant provider/configuration change; verified manual desktop route remains usable |
-| Existing pilot protection follow-up | Local factory-pilot commit 99ff09040006c0487100f268c8bb3e0b74513f41 is clean on codex/review-followup; remote main remains 6c6defd and no open pilot PR was found; DevOps/coordinator must publish a separately reviewed PR and obtain concrete merge approval |
-| Release and project-pack adoption | Maintainer records an accepted release and intentionally updates selected project packs; existing pinned packs are not silently upgraded |
+| Existing pilot protection follow-up | Published as pilot PR 2 under ENG-11 at 64fbfe06f59c530385e47c1e8042e02e1859206b with the managed pre.4 upgrade; independent review, QA and hosted validation pass; concrete owner merge approval remains |
+| Release and project-pack adoption | Pre-release v1.0.0-pre.4 published at approved a5c1627; selected pilot pack update awaits PR 2 merge; controlled adoption and rollback documented in RELEASES.md; Job Search unchanged |
 
 For supervised manual delivery, the core repository, roles, templates, local
 checks, GitHub/Linear access and PR workflow exist. Fully autonomous dispatch,
@@ -143,7 +143,8 @@ validation passed at 64fbfe06f59c530385e47c1e8042e02e1859206b; merge awaits the 
 
 Fresh draft-open and ready-for-review observations preserved ENG-11's explicit
 state, with native linkage and unchanged history. ENG-6 retains bounded event
-acceptance and the later approved pilot merge observation. Legacy environment
+acceptance; the pilot PR 2 merge observation remains pending until the owner
+approves that concrete merge. Legacy environment
 settings remain inaccessible via the official link; ENG-5 stays Blocked with an
 unproven current/legacy routing hypothesis. See the [integration receipt](evidence/integration-followup.json).
 ENG-4 role evaluation remains open; Job Search remains paused and untouched.

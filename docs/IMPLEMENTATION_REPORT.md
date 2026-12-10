@@ -240,8 +240,9 @@ supersedes earlier pending-publication/merge checkpoints for this candidate.
 
 ENG-4 remains In Progress for behavioral acceptance. See the
 [remaining-work checkpoint](PLAN.md#approved-pr-3-merge-and-remaining-work) for
-integration follow-ups, the separate unpublished pilot protection patch and
-controlled release/pack adoption. Manual delivery is available; full autonomous
+integration follow-ups and the separate pilot protection/managed-pack update in
+PR 2, pending owner-approved merge. The pre.4 release and controlled adoption
+guide are published. Manual delivery is available; full autonomous
 dispatch is future scope. Job Search remains paused.
 
 
