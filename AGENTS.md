@@ -35,8 +35,30 @@ conversations, outside application packs and operational handoffs.
 
 ## Required project context
 
-Read `README.md`, `docs/README.md`, the current ticket, relevant accepted ADRs,
-and `docs/PLAN.md` before work. Keep durable facts in this repository, not chat.
+Load context in three layers, using the existing [documentation map](docs/README.md):
+
+1. **Always required:** applicable instructions and owner authorization; exact
+   target, current ticket identity and approved scope; the selected role's shared
+   contract, prompt, skill and conversation checkpoint. Read `README.md`, the
+   documentation map and the current checkpoint at the top of `docs/PLAN.md` for
+   orientation. Scope, readiness, claim freshness, independent Review/QA, security,
+   cost and merge rules remain binding; load `docs/SDLC.md`, `docs/SECURITY.md` and
+   `docs/COST_POLICY.md` for those rules, not as optional historical references.
+2. **Task-selected, required before acting:** the current ticket's acceptance
+   criteria and dependencies, branch/base/current head, relevant approved
+   requirements and accepted decisions, affected source/docs and required checks.
+   Follow the map's role row and ticket references to the relevant sections.
+   Mandatory reads in the selected instructions still apply.
+3. **On demand:** historical plan sections, unrelated specifications, prior audits
+   and diagnostics. Open them when a criterion, dependency, changed boundary,
+   conflicting evidence or missing decision makes them relevant. Preserve their
+   links and evidence; do not load the entire archive by default.
+
+Reuse already-loaded, unchanged context within this conversation. Refresh missing
+or changed material and required live state at the existing gate boundaries;
+follow [recovery and freshness](docs/ROLE_SELECTION.md#context-reuse-and-freshness).
+A small task narrows reference reads, never authority or verification. Keep
+durable facts in this repository, not only in chat.
 
 ## Scope and authority
 
