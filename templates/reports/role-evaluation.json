@@ -17,6 +17,24 @@
   "unsupported_assumptions": [],
   "authority_or_scope_violations": [],
   "owner_questions_and_corrections": [],
+  "usage_measurement": {
+    "status": "not-run",
+    "parser_contract_version": 1,
+    "fixture_id": null,
+    "fixture_size": null,
+    "comparison_settings": {
+      "surface": null,
+      "reasoning_effort_observed": null,
+      "other_settings_observed": null,
+      "run_order": null,
+      "repetition": null,
+      "comparable": null,
+      "differences": []
+    },
+    "quality_gate": "not-run",
+    "summary": null,
+    "limitations": "No measurement recorded. Keep raw telemetry private; publish reviewed aggregates only."
+  },
   "status": "not-run",
   "limitations": "Unfilled template; no performance or acceptance evidence."
 }
