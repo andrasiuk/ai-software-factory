@@ -3,11 +3,11 @@
 | Connection | Observed state | Required evidence |
 | --- | --- | --- |
 | Desktop → GitHub connector | Organization installation 191164251 scoped to both repos; read/write verified by pilot publication and draft PR | Both PRs published; native pilot Linear linkage verified |
-| Shell → GitHub CLI | Unavailable: gh missing | Interactive auth and actual repo access |
-| Browser → GitHub | Authenticated; Free organization, two Public repos, scoped app and enabled CI verified | Pilot PR and hosted result verified through connector; no merge |
+| Shell → GitHub CLI | Unavailable: gh missing | Use the verified scoped connector; separate CLI auth is not required for this route |
+| Browser → GitHub | Authenticated; two Public repos and scoped app verified | Owner-approved factory PR 3 merge and pre.4 release verified; pilot PR 2 pending approval |
 | Desktop → Linear | Callable after app restart; ENG-2 create/read/update/comment/child/dependency verified; Free, ENG, states and seven views read back | Cloud delegation result remains |
 | Local Codex → Linear MCP | Endpoint setup pending successful CLI/OAuth | Actual MCP tool list and read/write operations |
-| Linear ↔ GitHub | Owner-installed Linear Code, organization connected; pilot PR natively linked | Title/body update preserved Blocked; merge-event behavior not tested |
+| Linear ↔ GitHub | Native PR links verified; six PR status actions read back as No action | Fresh pilot PR 2 draft/ready observations preserve state; factory PR 3 merge preserved ENG-4; bounded evidence below |
 | Linear → official Codex | Owner-approved OAuth completed for Engineering only | Three mention requests received; all failed before launch with no available environments |
 | Codex Cloud → repository skills | Pilot environment published/runnable; direct Cloud verification of exact candidate passed 13 tests and read committed instructions | Native Linear environment discovery still fails |
 | ChatGPT → Linear/GitHub | GitHub read observed in this session only | Test each surface's read/write tool access separately |
@@ -78,3 +78,25 @@ and merge → Done, contradicting the earlier configuration record. All six PR
 events are now No action, verified after reload. Parent/sub-issue/stale auto-close
 remain off. ENG-4 was restored to Backlog. This is configuration readback; a new
 controlled PR-event test is still needed for provider behavior acceptance.
+
+
+## Follow-up verification and legacy diagnosis
+
+On 2026-12-10, a fresh Engineering Rules readback confirmed all six PR actions
+remain No action and parent/sub-issue/stale auto-close remain off. Opening linked
+pilot PR 2 left ENG-11 In Progress with unchanged state history; its native PR
+attachment appeared. After an explicit coordinator move to Code Review, marking
+PR 2 ready for review preserved Code Review and its state-history start. Factory
+PR 3 readiness/merge also left ENG-4 In Progress.
+See [bounded observations](evidence/integration-followup.json). ENG-6 remains open
+until the required event cases and independent assessment are complete.
+
+Current Cloud inventory still reports factory-pilot ready/runnable, and the
+existing GitHub connection is visible. Official documentation distinguishes
+[Codex Cloud (Legacy)](https://learn.chatgpt.com/docs/environments/cloud-environment),
+used for Linear/GitHub integrations, from current Cloud environments. The
+legacy environment-settings link redirects to ChatGPT home in this session;
+its repository mapping could not be inspected. Routing mismatch is a hypothesis,
+not a proven cause. No new mention, access grant or billing change was attempted.
+ENG-5 stays Blocked; use the verified desktop route until legacy settings become
+accessible or provider evidence resolves the mismatch.

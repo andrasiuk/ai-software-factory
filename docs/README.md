@@ -17,6 +17,7 @@
 | Review remediation | [Fixes and validation](reviews/2026-12-10-remediation.md) |
 | Cross-repository readiness review | [Findings and role recommendation](reviews/2026-12-10-factory-readiness.md) |
 | Task state | [Linear workflow](LINEAR_WORKFLOW.md) |
+| Releases and project updates | [Pinned releases and controlled adoption](RELEASES.md) |
 | Source/PRs | [GitHub workflow](GITHUB_WORKFLOW.md) |
 | Connections | [Integrations](INTEGRATIONS.md), [Cloud and fallback evidence](CLOUD_VERIFICATION.md) |
 | Public content and secret prevention | [Publication audit](PUBLICATION_AUDIT.md), [history cleanup](HISTORY_CLEANUP.md), [security policy](SECURITY.md) |

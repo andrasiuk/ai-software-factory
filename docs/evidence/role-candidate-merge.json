@@ -1,0 +1,30 @@
+{
+  "recorded_on": "2026-12-10",
+  "repository": "andrasiuk/ai-software-factory",
+  "pull_request": "https://github.com/andrasiuk/ai-software-factory/pull/3",
+  "approved_head": "80b7a262d0d36b5c09fc342f659a6f7fffb55587",
+  "owner_approval": "Owner explicitly requested merging the unchanged, previously linked PR 3 in the active conversation.",
+  "merge_commit": "a5c1627977d8d93841bf65643d44cdb91e83b762",
+  "merged_at": "2026-12-10T10:47:27Z",
+  "target_branch": "main",
+  "main_readback": "a5c1627977d8d93841bf65643d44cdb91e83b762",
+  "reviewed_source": "56939cb29709de0a75a5a7a261a8d1bcb77be042",
+  "reviewed_published_and_merged_tree": "1e5e8e9405f35dc9f56d62dfa896c8049a41c8bf",
+  "independent_evidence": "Retained routing/security review and QA reports plus bounded final-source rechecks recorded in PR 3; no blocking finding remained.",
+  "ci_run": "https://github.com/andrasiuk/ai-software-factory/actions/runs/48527635050",
+  "ci_head": "80b7a262d0d36b5c09fc342f659a6f7fffb55587",
+  "ci_result": "success",
+  "required_job": "validate",
+  "required_job_steps": "All completed successfully, including Require approved CI execution and Validate offline; no skipped validation.",
+  "linear_issue": "ENG-4",
+  "linear_status_observed_after_merge": "In Progress",
+  "scope": "Infrastructure and provisional pre.4 role instructions only; not full professional-role or factory acceptance.",
+  "remaining": [
+    "ENG-4 representative role and end-to-end behavior evaluation",
+    "ENG-6 controlled provider-event verification and independent acceptance",
+    "ENG-5 optional native Linear-to-Codex environment discovery",
+    "Publish and accept the separate factory-pilot protection follow-up",
+    "Release and intentionally update selected project packs after acceptance"
+  ],
+  "job_search": "Paused; no application implementation or installed pack update authorized by this merge."
+}

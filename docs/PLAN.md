@@ -2,7 +2,7 @@
 
 Owner request: [MASTER TASK](requirements/MASTER_TASK.md). Audit date: 2026-12-10
 (Europe/Warsaw). Initial branch: `setup/factory-v1`; current follow-up branch:
-`codex/role-maturity-and-pilot-acceptance`. Status is evidence-based.
+`codex/factory-handover-checkpoint` after the approved PR 3 merge. Status is evidence-based.
 
 Owner amendment on 2026-12-10: both existing repositories and future products
 are public, with MIT for original work. This supersedes the original private
@@ -103,3 +103,48 @@ is introduced. See [scope and validation](reviews/2026-12-10-routing-security.md
 PR 3 contains the earlier pre.3 candidate; this follow-up targets the same draft
 PR. Older independent approvals do not approve the new instructions. ENG-4 remains
 open; Job Search and installed project role packs remain unchanged.
+
+## Approved PR 3 merge and remaining work
+
+The owner explicitly approved merging the existing PR 3. Exact approved head
+80b7a262d0d36b5c09fc342f659a6f7fffb55587 merged to main at
+a5c1627977d8d93841bf65643d44cdb91e83b762 on 2026-12-10. The merged tree equals
+the independently reviewed/published pre.4 tree. Required hosted validation
+completed successfully, including its execution guard and offline checks.
+See [merge receipt](evidence/role-candidate-merge.json). ENG-4 remains In Progress.
+This accepts the candidate implementation, not unfinished behavioral acceptance.
+
+| Remaining work | State and next accountable role |
+| --- | --- |
+| Role and end-to-end evaluation | ENG-4 open; evaluator runs bounded representative cases and feeds observed failures to Prompt Engineer |
+| Effective Linear event behavior | ENG-6 open; six No action settings reconfirmed; fresh pilot PR 2 draft/ready events preserved state, and factory PR 3 merge preserved ENG-4; independent evidence assessment and approved pilot merge observation remain pending |
+| Native Linear-to-Codex launch | ENG-5 Blocked; coordinator resumes diagnosis only after a relevant provider/configuration change; verified manual desktop route remains usable |
+| Existing pilot protection follow-up | Published as pilot PR 2 under ENG-11 at 64fbfe06f59c530385e47c1e8042e02e1859206b with the managed pre.4 upgrade; independent review, QA and hosted validation pass; concrete owner merge approval remains |
+| Release and project-pack adoption | Pre-release v1.0.0-pre.4 published at approved a5c1627; selected pilot pack update awaits PR 2 merge; controlled adoption and rollback documented in RELEASES.md; Job Search unchanged |
+
+For supervised manual delivery, the core repository, roles, templates, local
+checks, GitHub/Linear access and PR workflow exist. Fully autonomous dispatch,
+queues, locks and recovery remain future Level 3 scope, not an implemented feature
+or a required expansion of the current manual-first MVP. Provider cleanup of old
+anonymous objects remains a known deferred limitation under the owner's earlier
+decision; see HISTORY_CLEANUP.md. Job Search stays paused. No new application or
+full evaluation run was started as part of this merge/status checkpoint.
+
+
+## Release and maintenance follow-up
+
+The owner authorized the three remaining maintenance items. Pre-release
+[v1.0.0-pre.4](https://github.com/andrasiuk/ai-software-factory/releases/tag/v1.0.0-pre.4)
+is published at the approved factory merge a5c1627. [Controlled adoption](RELEASES.md)
+records immutable source selection, conflict handling and rollback by a new PR.
+Pilot [PR 2](https://github.com/andrasiuk/factory-pilot/pull/2), ENG-11, carries the
+protection follow-up and upgrades only its five existing roles. Its hosted
+validation passed at 64fbfe06f59c530385e47c1e8042e02e1859206b; merge awaits the owner.
+
+Fresh draft-open and ready-for-review observations preserved ENG-11's explicit
+state, with native linkage and unchanged history. ENG-6 retains bounded event
+acceptance; the pilot PR 2 merge observation remains pending until the owner
+approves that concrete merge. Legacy environment
+settings remain inaccessible via the official link; ENG-5 stays Blocked with an
+unproven current/legacy routing hypothesis. See the [integration receipt](evidence/integration-followup.json).
+ENG-4 role evaluation remains open; Job Search remains paused and untouched.

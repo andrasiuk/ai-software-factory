@@ -1,0 +1,21 @@
+{
+  "recorded_on": "2026-12-10",
+  "ticket": "ENG-11",
+  "repository": "andrasiuk/factory-pilot",
+  "pull_request": "https://github.com/andrasiuk/factory-pilot/pull/2",
+  "head": "64fbfe06f59c530385e47c1e8042e02e1859206b",
+  "tree": "721830bd3bed1b675a611b10c899af3edc60ab96",
+  "base": "6c6defd6e21c05dcef4de776f5334ca5a3322437",
+  "source_head": "74f772a72127e12ad89d8282bd98f701119508eb",
+  "tree_and_parent_equivalence": "verified independently by reviewer and QA",
+  "review": "../reviews/pilot-maintenance-2026-12-10/review.md",
+  "qa": "../reviews/pilot-maintenance-2026-12-10/qa.md",
+  "review_result": "bounded PASS; no blocking findings",
+  "qa_result": "bounded PASS; 13 offline tests at published head; managed-pack and protection negative checks passed",
+  "hosted_run": "https://github.com/andrasiuk/factory-pilot/actions/runs/48531143778",
+  "hosted_head": "64fbfe06f59c530385e47c1e8042e02e1859206b",
+  "hosted_result": "success; all validate steps executed",
+  "publication": "staged, tree and exact outgoing history scans passed; PR text separately inspected",
+  "merge": "not performed; requires owner approval",
+  "professional_role_evaluation": "not run; ENG-4 remains open"
+}

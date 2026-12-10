@@ -228,3 +228,33 @@ Prior reports/CI do not approve changed instructions. See also
 [remediation evidence](reviews/2026-12-10-remediation.md) and
 [role validation limits](ROLE_EVALUATION.md). Current-head checks and concrete
 owner merge approval remain required; full professional acceptance is open.
+
+## Approved role-candidate merge
+
+The owner subsequently approved PR 3 at 80b7a262d0d36b5c09fc342f659a6f7fffb55587.
+Observed main merge: a5c1627977d8d93841bf65643d44cdb91e83b762. Reviewed source,
+published head and merged result have identical tree
+1e5e8e9405f35dc9f56d62dfa896c8049a41c8bf. Required validate and all execution steps
+passed at the approved head. [Merge receipt](evidence/role-candidate-merge.json)
+supersedes earlier pending-publication/merge checkpoints for this candidate.
+
+ENG-4 remains In Progress for behavioral acceptance. See the
+[remaining-work checkpoint](PLAN.md#approved-pr-3-merge-and-remaining-work) for
+integration follow-ups and the separate pilot protection/managed-pack update in
+PR 2, pending owner-approved merge. The pre.4 release and controlled adoption
+guide are published. Manual delivery is available; full autonomous
+dispatch is future scope. Job Search remains paused.
+
+
+## Release and pilot maintenance follow-up
+
+Pre-release v1.0.0-pre.4 is published on approved factory commit a5c1627;
+[release/adoption instructions](RELEASES.md) pin the source and require reviewed
+project upgrades and rollback PRs. ENG-11/pilot PR 2 updates its existing five
+roles and protection tooling; hosted validation passed on published head 64fbfe0.
+Fresh draft/ready PR events preserve the explicitly set Linear state. ENG-5 stays
+blocked: the documented legacy environment link redirects to home, preventing
+repository-map inspection. No repeated mention or permission/billing change was
+made. This is bounded maintenance, not full role-performance acceptance; ENG-4
+remains open and Job Search stays paused. Concrete follow-up merges need owner
+approval. Current evidence: [integration receipt](evidence/integration-followup.json).
