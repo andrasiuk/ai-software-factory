@@ -1,0 +1,43 @@
+# Changelog
+
+## 1.0.0-pre.2 — 2026-12-10
+
+- Installed Codex Connector in `andrasiuk`, scoped to the two repositories;
+  verified actual read/write by publishing the pilot and opening draft PR 1.
+- First pilot GitHub Actions run succeeded with 13 tests; source-tree equality
+  and imported commit mapping are recorded. No merge or Linear Done is claimed.
+- Removed Lyra from the public distribution and generated packs after upstream
+  provenance was identified without an explicit license. Local source preserved.
+- Prompt Engineer 2.0.0 requires the existing user-installed Lyra. Registry
+  declares the dependency; legacy bundled packs require explicit migration.
+
+## 1.0.0-pre.1 — 2026-12-10
+
+- Owner changed the factory, pilot and future-product policy to public open
+  source with MIT for original work. Both remote repositories are now Public;
+  code publication and Lyra redistribution clearance remain pending.
+
+- Started environment audit and staged infrastructure implementation.
+- External provisioning and integrated MVP acceptance remain pending.
+- Added eleven Lyra-authored roles, managed project templates and offline gates.
+- Independent review reproduced and drove fixes for partial installation on
+  parent-file conflicts, missing config/template validation and all-skipped tests.
+- Verified owner-created Free organization `andrasiuk`; created both private
+  repositories, disabled Issues and configured local origins. Publication awaits
+  scoped connector authorization.
+- Verified unused USD 12 compute allowance, organization-wide USD 0 Actions hard
+  budget and no payment method; enabled CI variables in both repositories at the
+  owner's request. First hosted execution awaits workflow publication.
+
+Prompt versions follow semantic versioning: permission/interface changes are
+major, compatible behavior additions minor, wording fixes patch. Registry and
+canonical prompt must change together. Record migration and evaluation evidence
+for future changes; do not overwrite old release evidence.
+
+## Publication hardening — 2026-12-10
+
+- Added offline staged/tree/history publication checks and local Git hooks.
+- Applied checks to factory CI and new project scaffolds.
+- Removed personal workspace paths and unnecessary host inventory from public evidence.
+- Required English for new source and engineering prose; preserved quoted source and test data.
+- Enabled free GitHub Secret Protection and Push protection in both repositories.

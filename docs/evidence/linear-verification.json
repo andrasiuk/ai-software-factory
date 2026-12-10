@@ -1,0 +1,234 @@
+{
+  "date": "2026-12-10",
+  "workspace": {
+    "id": "99e64a41-70bd-4d05-9ed4-5a025e446723",
+    "url": "https://linear.app/aliaksei-andrasiuk"
+  },
+  "team": {
+    "id": "b1c27c19-ba94-485c-828b-7e24a6873816",
+    "key": "ENG",
+    "name": "Engineering",
+    "previous_key": "ALI"
+  },
+  "projects": [
+    {
+      "id": "P-ENG-1",
+      "uuid": "7fb084b2-1020-4489-a27b-20f473a8d9a0",
+      "url": "https://linear.app/aliaksei-andrasiuk/project/ai-software-factory-e9cad3eaad1b"
+    },
+    {
+      "id": "P-ENG-2",
+      "uuid": "f226a84b-1204-414b-aefa-3cad2374e073",
+      "url": "https://linear.app/aliaksei-andrasiuk/project/factory-pilot-fd2722d243b8"
+    }
+  ],
+  "pilot_issue": {
+    "id": "ENG-2",
+    "uuid": "934df2a2-9512-4bb3-9b0e-70724025e0fe",
+    "url": "https://linear.app/aliaksei-andrasiuk/issue/ENG-2/deliver-and-accept-the-ascii-branch-slug-pilot-through-the-live",
+    "status": "Blocked",
+    "labels": [
+      "blocked",
+      "Feature"
+    ],
+    "child": "ENG-3",
+    "blocked_by": [
+      "ENG-3"
+    ],
+    "pr": "https://github.com/andrasiuk/factory-pilot/pull/1",
+    "pr_head": "635a2b4ac0911421d78cbb8ead68e0d19278b419",
+    "pr_draft": true,
+    "merged": false,
+    "blocked_from": "In Progress"
+  },
+  "child_issue": {
+    "id": "ENG-3",
+    "uuid": "1ab681b3-3eca-425d-a252-c496bea50006",
+    "parent_id": "ENG-2",
+    "status": "Blocked",
+    "blocked_from": "Backlog"
+  },
+  "comment_id": "479b2cdd-ab6f-4ddf-bccf-195839212873",
+  "verified": [
+    "workspace/team/project reads",
+    "project creation/readback",
+    "label creation/readback",
+    "issue create/read/update/readback",
+    "comment create/list readback",
+    "child and blocks/blockedBy readback",
+    "explicit bidirectional PR/issue references",
+    "Free plan UI",
+    "Engineering/ENG identity-preserving rename",
+    "12 target states and preserved provider extras",
+    "seven shared views: UI filter checks and MCP metadata readback",
+    "native pilot PR review card after ENG-2 title/body update; Blocked preserved",
+    "official Codex OAuth authorized for Engineering only",
+    "published/runnable pilot Cloud configuration",
+    "direct Cloud exact-candidate instruction read and 13-test pass",
+    "desktop fallback live issue read, local test, result comment write/readback"
+  ],
+  "unverified": [
+    "native Codex delegation: two no-available-environments failures",
+    "automatic delivery of full issue context to Cloud",
+    "PR merge event and approved merge/Done",
+    "separate CLI MCP"
+  ],
+  "label_reuse": {
+    "feature": "Feature",
+    "bug": "Bug",
+    "improvement": "Improvement"
+  },
+  "added_labels": [
+    "infrastructure",
+    "agent-ready",
+    "blocked",
+    "needs-human-approval"
+  ],
+  "chronology": "Local implementation, review/QA and GitHub publication preceded real Linear issue creation. No historical Linear-driven execution claimed.",
+  "plan": "Free (UI verified)",
+  "states": [
+    {
+      "id": "47b3fd7d-2613-4cf4-b2c5-6226ed05d058",
+      "type": "started",
+      "name": "In Review"
+    },
+    {
+      "id": "6163f2ea-a9cb-458f-a1c0-b06d72d1a26e",
+      "type": "started",
+      "name": "Blocked"
+    },
+    {
+      "id": "66f1cc68-b650-46ac-92ec-09ec29a3c3e0",
+      "type": "started",
+      "name": "Ready to Merge"
+    },
+    {
+      "id": "29a185b4-9396-44cc-8f5f-9120820a43eb",
+      "type": "started",
+      "name": "Changes Requested"
+    },
+    {
+      "id": "14f951e7-253d-44e3-a902-0978529ff07f",
+      "type": "started",
+      "name": "QA Testing"
+    },
+    {
+      "id": "55f1075a-eb52-479e-a373-4b0daa50b647",
+      "type": "unstarted",
+      "name": "Ready for Development"
+    },
+    {
+      "id": "1d1b9633-e8ba-4639-a16b-2253bc0ba0d5",
+      "type": "unstarted",
+      "name": "Requirements Review"
+    },
+    {
+      "id": "057665d0-3623-4933-8f27-e7533033c3dd",
+      "type": "started",
+      "name": "Code Review"
+    },
+    {
+      "id": "e6e4a2df-0f2b-4127-8b3d-d6e865361354",
+      "type": "canceled",
+      "name": "Cancelled"
+    },
+    {
+      "id": "964dceb8-ea53-4c67-9834-2910d313880b",
+      "type": "completed",
+      "name": "Done"
+    },
+    {
+      "id": "80dcefad-e014-4639-83e1-f95a949afd1d",
+      "type": "unstarted",
+      "name": "Analysis"
+    },
+    {
+      "id": "73d277c3-80fa-4d80-94a0-a96eab6d33f8",
+      "type": "duplicate",
+      "name": "Duplicate"
+    },
+    {
+      "id": "6e3a701f-a987-40ea-a7c3-9e46e38eb4e5",
+      "type": "started",
+      "name": "In Progress"
+    },
+    {
+      "id": "4af405bd-9dc0-40f9-9a58-101cd6a88166",
+      "type": "backlog",
+      "name": "Backlog"
+    }
+  ],
+  "views": [
+    {
+      "id": "d9b3e587-c1a1-4fff-89e2-e0a15e189c63",
+      "name": "Ready for Agents",
+      "url": "https://linear.app/aliaksei-andrasiuk/view/d9b3e587-c1a1-4fff-89e2-e0a15e189c63"
+    },
+    {
+      "id": "059383b7-98d0-4421-b014-c6eb966835f3",
+      "name": "Development Board",
+      "url": "https://linear.app/aliaksei-andrasiuk/view/059383b7-98d0-4421-b014-c6eb966835f3"
+    },
+    {
+      "id": "97dc3168-ffb6-41f2-ad86-65f814d07441",
+      "name": "Bugs",
+      "url": "https://linear.app/aliaksei-andrasiuk/view/97dc3168-ffb6-41f2-ad86-65f814d07441"
+    },
+    {
+      "id": "4c01855a-e01f-43bf-84f0-066de69760ca",
+      "name": "Blocked Issues",
+      "url": "https://linear.app/aliaksei-andrasiuk/view/4c01855a-e01f-43bf-84f0-066de69760ca"
+    },
+    {
+      "id": "034af964-c18d-444b-b238-887124652010",
+      "name": "Code Review Queue",
+      "url": "https://linear.app/aliaksei-andrasiuk/view/034af964-c18d-444b-b238-887124652010"
+    },
+    {
+      "id": "4989f52a-0199-49b5-82ac-b83f3b5a3c29",
+      "name": "QA Queue",
+      "url": "https://linear.app/aliaksei-andrasiuk/view/4989f52a-0199-49b5-82ac-b83f3b5a3c29"
+    },
+    {
+      "id": "13f7a057-2038-46ca-b817-1b6c4ff20828",
+      "name": "Product Backlog",
+      "url": "https://linear.app/aliaksei-andrasiuk/view/13f7a057-2038-46ca-b817-1b6c4ff20828"
+    }
+  ],
+  "view_filter_evidence": "UI checked before saving; connector returns metadata only",
+  "automations": {
+    "pr_events": "all six No action",
+    "auto_close_parent": false,
+    "auto_close_children": false,
+    "auto_close_stale": false
+  },
+  "native_github": {
+    "app": "Linear Code",
+    "installation": 191189113,
+    "organization": "andrasiuk",
+    "repository_access": "all current and future repositories, selected directly by owner",
+    "code_access": true,
+    "public_comments": false,
+    "issue_sync_repositories": [],
+    "event": "pilot PR title/body updated to ENG-2",
+    "result": "native review card and linked activity; issue remained Blocked",
+    "review_url": "https://linear.app/aliaksei-andrasiuk/review/eng-2-add-and-accept-deterministic-ascii-branch-slug-cli-e951b0a1c6be",
+    "attachment_id": "51582be1-c28a-4548-be92-3a37e0324515"
+  },
+  "codex_agent": {
+    "authorization": "completed with explicit owner consent",
+    "team_access": [
+      "ENG"
+    ],
+    "execution": "Native requests failed before launch; separate direct Cloud verification passed"
+  },
+  "cloud_verification": {
+    "report": "docs/CLOUD_VERIFICATION.md",
+    "commit": "635a2b4ac0911421d78cbb8ead68e0d19278b419",
+    "tree": "26add3cf939afc767918b2b4cacfd175a1f88b9a",
+    "tests": 13,
+    "exit_code": 0,
+    "runnable": true,
+    "native_delegation": "failed twice before task launch"
+  }
+}

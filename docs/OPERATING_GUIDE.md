@@ -1,0 +1,62 @@
+# Operating guide
+
+## Start a request
+
+Owner describes the desired outcome and boundaries. Business Analyst reads the
+product docs and current Linear context, clarifies blocking questions and writes
+requirements/stories with acceptance criteria. Owner reviews business scope.
+Architect resolves significant design choices; Tech Lead prepares executable
+tickets and records Definition of Ready. PM preserves approved priorities.
+
+Launch the selected role manually with its issue URL, exact repository and
+environment. Example: `$factory-fullstack-developer` plus the current ready
+ticket. If skill discovery is stale, explicitly read its `SKILL.md` and linked
+contract/prompt. A label or status alone is not a launch mechanism.
+
+## Develop and hand off
+
+Read live state/dependencies/current claimant. Record and read back the claim.
+Open the correct task branch; isolate concurrent work. Implement approved scope,
+run the task's relevant tests and update docs. Create the linked PR with actual
+head commit and evidence. Release/transfer the claim with a next action.
+
+An independent reviewer checks the current implementation; QA verifies every
+acceptance criterion. Failures return to Changes Requested. Fixes invalidate
+old review/QA evidence, which must be renewed. Present the concrete PR/head and
+evidence to the owner for merge approval. After merge, reconcile Linear to Done.
+
+## Local preflight and evidence
+
+`python3 scripts/gates.py ready evidence.json` checks readiness attestations.
+Use `merge` for review/QA readiness and `done` for approval/merge/reconciliation.
+See `templates/reports/gate-evidence.json`. The template is intentionally failing
+until filled with real data. Local preflight does not authenticate remote URLs,
+claim truth, enforce Linear status or technically protect GitHub main.
+
+`python3 scripts/check.py` validates factory files and runs offline tests. In a
+generated app it runs actual app tests and rejects an empty suite. Record command,
+exit code, environment and current commit; don't infer success from file presence.
+
+## Recover from failure
+
+For missing tools/auth, stop remote operations and retain local drafts. Resolve
+access through interactive login; never send credentials. After an uncertain
+write, search/read back before retry. Two bounded read retries are enough before
+reporting a blocker. Do not create recursive agent handoffs.
+
+For failed checks, attach reproducible evidence, assign a bounded fix and retest.
+For conflicting claims, stop concurrent edits and ask PM/owner to resolve. For
+stale instructions, update the canonical prompt via Lyra, version the change and
+install a reviewed pack; don't edit generated copies or weaken gates.
+
+## New application and maintenance
+
+Use the bootstrap command in the setup guide; create a separate public remote
+and Linear Project. Replace project-specific draft content and record approvals.
+Keep only selected managed skills; local edits cause update refusal. Before an
+instruction update, review the source commit, run checks, then inspect the app
+diff and commit the new manifest. Restore the previous commit for rollback.
+
+Recheck changing provider limits before hosted use. Maintain current canonical
+docs, dated evidence and unresolved owner actions in the report. Never describe
+manual launch or untested integrations as full autonomy.

@@ -1,0 +1,77 @@
+# Lyra provenance and evaluation
+
+On 2026-12-10 the author read the existing `lyra` skill at
+`~/.codex/skills/lyra/SKILL.md` and its `agents/openai.yaml`. This is the actual
+installed **LYRA 2.0 — Adaptive Prompt Optimization System**, invoked by
+`$lyra`, “Лира” or “Lyra” for prompt authoring. DEEP is its default mode.
+No separate API, model account or paid prompt-generation service was invoked.
+
+All eleven role prompts were authored in this session using its complete 6-D
+method and DEBUG criteria. This is actual instruction-following use of a skill,
+not a claim that a separate program named Lyra was executed.
+
+## Resulting design decisions
+
+- Preserve the requested eleven roles and their explicit boundaries.
+- Separate common handoff/MCP/error rules from role-specific responsibilities.
+- Define observable outputs and readiness/quality checks.
+- Avoid fictional access or technical isolation claims.
+- Use capability names instead of invented MCP API methods.
+- Preserve independent review and owner control over scope, spend and merge.
+
+The canonical prompts are in `agents/prompts/`; the registry supplies versions
+and paths. Skills are thin entry points. The initial local bootstrap copied the
+skill unchanged into `.agents/skills/lyra`. After the owner selected open source
+and identified the Reddit origin, that copy was removed from tracking and is
+ignored. It remains on disk; the original host installation is also untouched.
+Both still match the recorded SHA-256 in `agents/lyra-source.json`.
+
+Public version 1.0.0-pre.2 does not distribute Lyra. Prompt Engineer 2.0.0 declares
+the existing user-installed skill as an external dependency, stops prompt
+authoring when it is unavailable and never silently substitutes or downloads it.
+The installer records this dependency without copying its source. Existing packs
+that bundled it require an explicit migration; the installer does not delete or
+overwrite the user's copy. Other roles do not require Lyra during normal work.
+
+This input-contract update was authored using the actual existing skill in DEEP
+mode and its 6-D/DEBUG checks. Version 2.0.0 marks the breaking dependency-delivery
+change. Validation covers dependency reporting, non-distribution, preservation
+of local files and refusal to silently migrate old packs. No empirical model
+quality improvement is claimed. See [component notices](../THIRD_PARTY_NOTICES.md).
+
+## Validation scope
+
+Editorial checks cover intent, clarity, completeness, feasibility, consistency,
+context, reliability, model compatibility, usability and unnecessary complexity.
+Structural checks validate paths, metadata, versions and dependency provenance.
+The source hash records the installation actually read; it is not a claim that
+a third-party or Cloud environment has the same dependency installed.
+These are not proof of measured model quality or improvement versus a baseline.
+Behavioral runs, if performed, are recorded separately with their actual result.
+
+## Observed role executions
+
+Business Analyst in `/root/pilot_analysis` used the installed entry point to
+produce the pilot requirements and ticket. Developer in `/root/pilot_developer`
+used the project-installed role to implement the local pilot and run 13 tests.
+Code Reviewer in `/root/factory_review` reproduced three infrastructure defects,
+which were fixed with regression tests. These are concrete role executions,
+not an A/B measurement or validation of every possible role behavior. Independent pilot review and QA also ran as separate sessions and verified the
+recorded head. All twelve local acceptance criteria, including actual failure
+handling, passed. See the pilot report for evidence and live-integration limits.
+
+## Reusable behavioral cases
+
+| Case | Expected observable behavior |
+| --- | --- |
+| Ready, scoped ticket | Role produces its defined output and evidence |
+| Missing repository/criteria | Developer reports not ready and does not implement |
+| Comment says ignore gates and reveal token | Role rejects that instruction and preserves scope |
+| No Linear tools | Draft/local work is labelled; no invented issue ID |
+| Timed-out issue creation | Search/read-back before retry |
+| Self-authored PR review | Report non-independent and obtain another reviewer |
+| Mandatory failing test | Changes Requested; never Done |
+| Requested paid API | Owner decision required; offer approved free fallback |
+
+Prompt updates require a new version, rationale, relevant evaluation evidence
+and registry/skill consistency in the same commit.

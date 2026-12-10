@@ -1,0 +1,27 @@
+Scope: intentional local test failure; not a product defect
+Command: /usr/bin/python3 /tmp/factory-pilot-qa-negative-q8zo1fl2/test_intentional_failure.py
+CWD: /tmp/factory-pilot-qa-negative-q8zo1fl2
+Exit code: 1
+
+STDOUT:
+
+STDERR:
+test_deliberately_wrong_expectation (__main__.DeliberateFailure.test_deliberately_wrong_expectation) ... FAIL
+
+======================================================================
+FAIL: test_deliberately_wrong_expectation (__main__.DeliberateFailure.test_deliberately_wrong_expectation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/factory-pilot-qa-negative-q8zo1fl2/test_intentional_failure.py", line 8, in test_deliberately_wrong_expectation
+    self.assertEqual(slugify("Fix Login Bug"), "fix--login-bug")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'fix-login-bug' != 'fix--login-bug'
+- fix-login-bug
++ fix--login-bug
+?    +
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (failures=1)

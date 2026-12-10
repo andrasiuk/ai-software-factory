@@ -1,0 +1,5 @@
+# Reference only. Merge into the active Codex configuration after a private
+# backup and conflict check; do not overwrite an existing [mcp_servers.linear].
+# OAuth login and actual MCP operations still need independent verification.
+[mcp_servers.linear]
+url = "https://mcp.linear.app/mcp"

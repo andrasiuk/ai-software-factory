@@ -1,0 +1,23 @@
+Command: /usr/bin/python3 /tmp/factory-pilot-qa-negative-3pyreh4j/test_intentional_failure.py
+CWD: /tmp/factory-pilot-qa-negative-3pyreh4j
+Exit: 1
+
+test_deliberately_wrong_expectation (__main__.DeliberateFailure.test_deliberately_wrong_expectation) ... FAIL
+
+======================================================================
+FAIL: test_deliberately_wrong_expectation (__main__.DeliberateFailure.test_deliberately_wrong_expectation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/factory-pilot-qa-negative-3pyreh4j/test_intentional_failure.py", line 8, in test_deliberately_wrong_expectation
+    self.assertEqual(slugify("Fix Login Bug"), "fix--login-bug")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'fix-login-bug' != 'fix--login-bug'
+- fix-login-bug
++ fix--login-bug
+?    +
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

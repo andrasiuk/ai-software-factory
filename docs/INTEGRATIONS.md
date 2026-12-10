@@ -1,0 +1,68 @@
+# Integration inventory and verification
+
+| Connection | Observed state | Required evidence |
+| --- | --- | --- |
+| Desktop → GitHub connector | Organization installation 191164251 scoped to both repos; read/write verified by pilot publication and draft PR | Both PRs published; native pilot Linear linkage verified |
+| Shell → GitHub CLI | Unavailable: gh missing | Interactive auth and actual repo access |
+| Browser → GitHub | Authenticated; Free organization, two Public repos, scoped app and enabled CI verified | Pilot PR and hosted result verified through connector; no merge |
+| Desktop → Linear | Callable after app restart; ENG-2 create/read/update/comment/child/dependency verified; Free, ENG, states and seven views read back | Cloud delegation result remains |
+| Local Codex → Linear MCP | Endpoint setup pending successful CLI/OAuth | Actual MCP tool list and read/write operations |
+| Linear ↔ GitHub | Owner-installed Linear Code, organization connected; pilot PR natively linked | Title/body update preserved Blocked; merge-event behavior not tested |
+| Linear → official Codex | Owner-approved OAuth completed for Engineering only | Two mention requests received; both failed before launch with no available environments |
+| Codex Cloud → repository skills | Pilot environment published/runnable; direct Cloud verification of exact candidate passed 13 tests and read committed instructions | Native Linear environment discovery still fails |
+| ChatGPT → Linear/GitHub | GitHub read observed in this session only | Test each surface's read/write tool access separately |
+
+## Official Linear MCP
+
+Use `https://mcp.linear.app/mcp`, Streamable HTTP and OAuth; scope to ENG where
+the consent dialog permits. Read-only roles can use read-only authorization or
+`https://mcp.linear.app/mcp/readonly`. Do not replace it with a custom hosted server.
+Use only tool names actually advertised by that connection.
+
+Verification matrix: list/read teams, projects, issues and labels; retrieve one
+issue; create a pilot issue; update it; add/read comment; create/read child and
+dependency relationships when supported. Record unsupported operations rather
+than inventing them. A plugin catalog listing is not a successful MCP operation.
+See [official MCP docs](https://linear.app/docs/mcp).
+
+## Native GitHub and Codex
+
+Default to the two requested repositories for new connections. On 2026-12-10
+the owner directly installed Linear Code for all current and future organization
+repositories; that observed exception is preserved, including code/workflow write
+permissions. It does not authorize paid Linear coding or review sessions.
+Read back configuration and use an actual issue ID in branch and PR. Confirm
+linking, PR state and permitted transitions on a real event. Default merge-Done
+automation must not bypass owner/review/QA gates.
+
+The [official Codex integration](https://linear.app/integrations/codex) requires
+an eligible account, connected GitHub and Codex Cloud environment. From Codex
+settings install the Linear agent; authorize only intended team/repositories.
+Use a fully prepared test issue naming the exact repo/environment. Verify the
+agent receives description, criteria, comments, AGENTS.md and skill references,
+then returns artifacts to Linear. A task may still require human PR creation.
+Record what actually happens. Do not substitute Linear's usage-priced cloud
+coding sessions or assume subscription includes OpenAI API credits.
+
+## Free manual fallback
+
+Use the current desktop/local Codex session with the selected role. Read the
+actual ticket through Linear MCP when available; otherwise the owner can pass a
+complete approved ticket export and reconcile state manually. Clone/open the
+public repository, use a task branch, implement, test, open a PR through the
+authorized GitHub surface, get separate review/QA and request merge approval.
+Manual ticket transfer is an operational fallback, not proof of MCP E2E.
+
+For ChatGPT as CTO, connect the available Linear/GitHub apps and test read/write
+capabilities there. A ChatGPT app does not automatically expose local files or
+authorize Codex Cloud. If ChatGPT cannot write tickets, hand the approved
+requirements to Business Analyst in Codex with actual Linear MCP tools.
+
+## Current operational route
+
+The desktop/manual route is tested: read live ENG-3 through the connector, run
+13 pilot tests locally, write the result and read it back. A separate direct
+Cloud run verified committed instructions and the published candidate. Native
+Linear delegation returned an environment-discovery error twice, including after
+publication. Use the manual route while diagnosing that limitation; separate CLI
+MCP remains unverified. See [bounded verification evidence](CLOUD_VERIFICATION.md).

@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "workspace_url": "https://linear.app/aliaksei-andrasiuk/",
+  "team": {
+    "name": "Engineering",
+    "identifier": "ENG"
+  },
+  "projects": [
+    "AI Software Factory",
+    "Factory Pilot"
+  ],
+  "states": [
+    {
+      "name": "Backlog",
+      "category": "backlog"
+    },
+    {
+      "name": "Analysis",
+      "category": "unstarted"
+    },
+    {
+      "name": "Requirements Review",
+      "category": "unstarted"
+    },
+    {
+      "name": "Ready for Development",
+      "category": "unstarted"
+    },
+    {
+      "name": "In Progress",
+      "category": "started"
+    },
+    {
+      "name": "Code Review",
+      "category": "started"
+    },
+    {
+      "name": "QA Testing",
+      "category": "started"
+    },
+    {
+      "name": "Changes Requested",
+      "category": "started"
+    },
+    {
+      "name": "Ready to Merge",
+      "category": "started"
+    },
+    {
+      "name": "Done",
+      "category": "completed"
+    },
+    {
+      "name": "Blocked",
+      "category": "started"
+    },
+    {
+      "name": "Cancelled",
+      "category": "canceled"
+    }
+  ],
+  "transitions": {
+    "Backlog": [
+      "Analysis",
+      "Cancelled"
+    ],
+    "Analysis": [
+      "Requirements Review",
+      "Blocked",
+      "Cancelled"
+    ],
+    "Requirements Review": [
+      "Analysis",
+      "Ready for Development",
+      "Blocked",
+      "Cancelled"
+    ],
+    "Ready for Development": [
+      "In Progress",
+      "Blocked",
+      "Cancelled"
+    ],
+    "In Progress": [
+      "Code Review",
+      "Blocked",
+      "Cancelled"
+    ],
+    "Code Review": [
+      "QA Testing",
+      "Changes Requested",
+      "Blocked",
+      "Cancelled"
+    ],
+    "QA Testing": [
+      "Ready to Merge",
+      "Changes Requested",
+      "Blocked",
+      "Cancelled"
+    ],
+    "Changes Requested": [
+      "In Progress",
+      "Blocked",
+      "Cancelled"
+    ],
+    "Ready to Merge": [
+      "Done",
+      "Changes Requested",
+      "Blocked",
+      "Cancelled"
+    ],
+    "Blocked": [
+      "Analysis",
+      "Requirements Review",
+      "Ready for Development",
+      "In Progress",
+      "Code Review",
+      "QA Testing",
+      "Changes Requested",
+      "Ready to Merge",
+      "Cancelled"
+    ],
+    "Done": [],
+    "Cancelled": []
+  },
+  "blocked_resume_rule": "Return only to recorded blocked_from after resolving cause and rechecking gates.",
+  "label_groups": {
+    "type": [
+      "feature",
+      "bug",
+      "improvement",
+      "research",
+      "documentation",
+      "technical-debt",
+      "infrastructure"
+    ],
+    "area": [
+      "frontend",
+      "backend",
+      "fullstack",
+      "database",
+      "security",
+      "devops",
+      "qa"
+    ],
+    "role": [
+      "role:business-analyst",
+      "role:architect",
+      "role:tech-lead",
+      "role:developer",
+      "role:reviewer",
+      "role:qa",
+      "role:devops"
+    ],
+    "control": [
+      "needs-human-approval",
+      "agent-ready",
+      "blocked"
+    ]
+  },
+  "initial_labels": [
+    "feature",
+    "bug",
+    "infrastructure",
+    "agent-ready",
+    "blocked",
+    "needs-human-approval"
+  ],
+  "views": {
+    "Product Backlog": {
+      "status": [
+        "Backlog",
+        "Analysis",
+        "Requirements Review"
+      ]
+    },
+    "Development Board": {
+      "status": [
+        "Ready for Development",
+        "In Progress",
+        "Code Review",
+        "QA Testing",
+        "Changes Requested",
+        "Ready to Merge"
+      ]
+    },
+    "Ready for Agents": {
+      "status": [
+        "Ready for Development"
+      ],
+      "label": "agent-ready"
+    },
+    "Code Review Queue": {
+      "status": [
+        "Code Review"
+      ]
+    },
+    "QA Queue": {
+      "status": [
+        "QA Testing"
+      ]
+    },
+    "Blocked Issues": {
+      "status": [
+        "Blocked"
+      ]
+    },
+    "Bugs": {
+      "label": "bug"
+    }
+  }
+}
