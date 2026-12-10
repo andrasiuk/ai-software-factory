@@ -2,6 +2,12 @@
 
 ## Start a request
 
+Start a new factory conversation with an unqualified request to use PM, or
+explicitly select a role in English/Russian. The selected role/version persists
+until an explicit change. Mentions and role-edit targets do not change it. Follow
+[selection and recovery](ROLE_SELECTION.md), including the missing-PM path for
+application packs. This is separate from task routing and does not launch workers.
+
 Owner describes the desired outcome and boundaries. Business Analyst reads the
 product docs and current Linear context, clarifies blocking questions and writes
 requirements/stories with acceptance criteria. Owner reviews business scope.

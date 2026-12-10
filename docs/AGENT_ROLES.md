@@ -4,6 +4,15 @@ The machine-readable source of truth is `agents/registry.yaml`. It uses the
 JSON subset of YAML 1.2 so Python's standard library can read it without a
 dependency. Do not maintain a second roster or full prompt in skill wrappers.
 
+New factory conversations default to PM; explicit English/Russian activation
+selects a canonical role and retains its pinned version for later turns. See
+[selection, recovery and availability rules](ROLE_SELECTION.md). Registry schema
+2 keeps the eleven operational entries in `roles` and one owner-only strategic
+AI Systems Architect 1.0.0 in `owner_roles`. AI Architect/CTO refer to that owner
+role, never Solution Architect. The installer and coordinator continue to use
+only operational roles. The owner role is a source-derived local candidate;
+publication and independent semantic/behavioral acceptance remain pending.
+
 The requested roles are Business Analyst, Project Manager, Solution Architect,
 Tech Lead, Frontend Developer, Backend Developer, Full-stack Developer,
 Code Reviewer, QA Engineer, DevOps Engineer and Prompt Engineer.

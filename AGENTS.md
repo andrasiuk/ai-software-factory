@@ -1,5 +1,40 @@
 # AI Software Factory instructions
 
+## Conversation role selection
+
+Use `agents/registry.yaml` for canonical role IDs, aliases, versions and scopes.
+In a new conversation, default to Project Manager unless the owner explicitly
+selects another role in English or Russian. Interpret activation intent, not
+keyword occurrence: a quotation, incidental mention, proposed handoff or request
+to edit a role does not activate that role. For example, Prompt Engineer editing
+Backend Developer stays Prompt Engineer. AI Architect and CTO mean the owner-only
+AI Systems Architect, never Solution Architect. An ambiguous request needs a
+choice; never guess or silently switch.
+
+Read [role selection](docs/ROLE_SELECTION.md) on first selection/recovery. Use
+`python3 scripts/select_role.py --select "<exact alias>"` to validate an explicit
+choice; omit `--select` only for a new conversation's PM default, or pass its
+checkpoint via `--current` to retain the role. Load only the selected canonical
+prompt, its skill and shared contract, plus task-relevant references. Other roles
+may be read as authoring/review source data when needed, without activating them.
+
+Keep the active role ID/version, target and instruction checkpoint in this
+conversation until the owner explicitly changes it. Carry that checkpoint and
+the latest explicit selection into context-compaction handoffs when supported;
+if recovery is uncertain, resolve it before role-dependent work. Never use a
+repository-wide current-role file or another chat's selection. Do not silently
+upgrade a version. Selection never bypasses readiness, independent review/QA,
+cost, tool or owner-approval gates and never launches another worker.
+
+For application work, use that target's pinned `.factory/registry.json` and
+manifest only. Verify its selected instruction hashes. Missing PM, missing or
+disabled roles, a changed pin or an unavailable skill blocks the affected role;
+request a choice from available roles without falling back to the latest factory,
+a personal role or automatic installation. Owner-only roles stay in factory
+conversations, outside application packs and operational handoffs.
+
+## Required project context
+
 Read `README.md`, `docs/README.md`, the current ticket, relevant accepted ADRs,
 and `docs/PLAN.md` before work. Keep durable facts in this repository, not chat.
 

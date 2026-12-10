@@ -35,7 +35,7 @@ class CoordinatorTests(unittest.TestCase):
             self.assertTrue(propose(data, NOW)['errors'])
 
     def test_conflict_dependency_missing_readiness_and_wrong_repo_stop_work(self):
-        for key, value in [('active_claim','other-worker'), ('dependencies_clear',False), ('branch','main'), ('implementation_role','prompt-engineer'), ('repository','other/repo'), ('issue_id','TEST-2')]:
+        for key, value in [('active_claim','other-worker'), ('dependencies_clear',False), ('branch','main'), ('implementation_role','prompt-engineer'), ('implementation_role','ai-systems-architect'), ('repository','other/repo'), ('issue_id','TEST-2')]:
             data = snapshot(); data[key] = value
             self.assertTrue(propose(data, NOW)['errors'])
         data = snapshot(); data['evidence'].pop('requirements_approval')

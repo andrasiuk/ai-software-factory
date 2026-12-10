@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.0-pre.5 — unpublished local candidate, 2026-12-10
+
+- Added conversation-local selection instructions, English/Russian aliases,
+  explicit switching, PM default and checkpoint recovery without shared state.
+- Added an offline selected-role resolver with pinned application validation and
+  fail-closed missing/disabled/ambiguous-role behavior; no model intent classifier
+  or autonomous launch is implemented.
+- Applied unchanged Lyra DEEP to the owner-source AI Systems Architect 1.0.0
+  candidate, separate from the eleven unchanged operational roles and app packs.
+- Extended registry validation and offline regressions. Preserved published
+  releases, existing installed packs, operational prompt bytes and quality gates.
+- Fresh Codex behavior, independent review/QA and source-derived publication
+  approval remain pending; no public release, push or merge is performed.
+
 ## 1.0.0-pre.4 — routing and security candidate, 2026-12-10
 
 - Applied unchanged Lyra DEEP to Architect/Full-stack 1.1.0 and explicit PM/Tech

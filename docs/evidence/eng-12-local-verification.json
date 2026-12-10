@@ -1,0 +1,52 @@
+{
+  "issue": "ENG-12",
+  "worker": "eng-12-local-author",
+  "independent": false,
+  "implementation_head": "c7a32b8e88bb83121a25218d6a16ab2267547f7d",
+  "base_head": "5f7663f810ba33390b463f6243e4aa7bacd24f2a",
+  "branch": "codex/eng-12-persistent-role-selection",
+  "python": "3.14.4",
+  "checks": [
+    {
+      "command": "python3 scripts/check.py",
+      "exit_code": 0,
+      "tests": 81,
+      "result": "pass"
+    },
+    {
+      "command": "python3 scripts/publication_guard.py --revision c7a32b8e88bb83121a25218d6a16ab2267547f7d",
+      "exit_code": 0,
+      "result": {
+        "passed": true,
+        "files_checked": 179,
+        "commits_checked": 0,
+        "secrets_only": false,
+        "findings": []
+      }
+    },
+    {
+      "command": "python3 scripts/publication_guard.py --history 5f7663f810ba33390b463f6243e4aa7bacd24f2a..c7a32b8e88bb83121a25218d6a16ab2267547f7d",
+      "exit_code": 0,
+      "result": {
+        "passed": true,
+        "files_checked": 179,
+        "commits_checked": 1,
+        "secrets_only": false,
+        "findings": []
+      }
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "model_behavior": {
+    "result": "not-run",
+    "reason": "Local Codex Snap launcher refused startup; fresh desktop sessions and compaction recovery require independent QA."
+  },
+  "code_review": "pending",
+  "qa": "pending",
+  "publication": "not performed",
+  "merge": "not performed",
+  "history_scope": "One local ENG-12 implementation commit only. Remote refs were not refreshed; this is not clearance for future outgoing publication."
+}

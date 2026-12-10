@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "factory_version": "1.0.0-pre.4",
+  "schema_version": 2,
+  "factory_version": "1.0.0-pre.5",
   "format": "JSON-compatible YAML 1.2",
   "shared_contract": "agents/prompts/contract.md",
   "roles": [
@@ -15,7 +15,13 @@
         "linear-read-write"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "BA",
+        "бизнес-аналитик",
+        "бизнес аналитик"
+      ]
     },
     {
       "id": "project-manager",
@@ -28,7 +34,13 @@
         "linear-read-write"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "PM",
+        "проектный менеджер",
+        "менеджер проекта"
+      ]
     },
     {
       "id": "solution-architect",
@@ -42,7 +54,12 @@
         "linear-read-write"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "SA",
+        "архитектор решений"
+      ]
     },
     {
       "id": "tech-lead",
@@ -55,7 +72,13 @@
         "linear-read-write"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "TL",
+        "техлид",
+        "технический лидер"
+      ]
     },
     {
       "id": "frontend-developer",
@@ -71,7 +94,12 @@
         "browser-if-available"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "Frontend",
+        "фронтенд-разработчик"
+      ]
     },
     {
       "id": "backend-developer",
@@ -86,7 +114,12 @@
         "linear-read-write"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "Backend",
+        "бэкенд-разработчик"
+      ]
     },
     {
       "id": "fullstack-developer",
@@ -101,7 +134,13 @@
         "linear-read-write"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "Fullstack",
+        "Full Stack Developer",
+        "фулстек-разработчик"
+      ]
     },
     {
       "id": "code-reviewer",
@@ -116,7 +155,13 @@
         "linear-read-write"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "Reviewer",
+        "ревьюер",
+        "код-ревьюер"
+      ]
     },
     {
       "id": "qa-engineer",
@@ -131,7 +176,13 @@
         "browser-if-available"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "QA",
+        "тестировщик",
+        "инженер QA"
+      ]
     },
     {
       "id": "devops-engineer",
@@ -147,7 +198,12 @@
         "web"
       ],
       "permission_model": "advisory; host credentials and sandbox enforce actual access",
-      "enabled": true
+      "enabled": true,
+      "scope": "operational",
+      "aliases": [
+        "DevOps",
+        "девопс-инженер"
+      ]
     },
     {
       "id": "prompt-engineer",
@@ -165,7 +221,41 @@
       "enabled": true,
       "external_dependencies": [
         "lyra"
+      ],
+      "scope": "operational",
+      "aliases": [
+        "промпт-инженер",
+        "инженер промптов"
       ]
+    }
+  ],
+  "selection_version": 1,
+  "registry_scope": "factory",
+  "default_role": "project-manager",
+  "owner_roles": [
+    {
+      "id": "ai-systems-architect",
+      "name": "AI Systems Architect",
+      "version": "1.0.0",
+      "scope": "owner-only",
+      "aliases": [
+        "AI Architect",
+        "CTO",
+        "AI-архитектор",
+        "ИИ-архитектор",
+        "AI архитектор",
+        "архитектор ИИ-систем"
+      ],
+      "prompt": "agents/prompts/ai-systems-architect.md",
+      "skill": ".agents/skills/factory-ai-systems-architect/SKILL.md",
+      "tools": [
+        "repository-read-write",
+        "shell",
+        "web",
+        "authorized-integrations"
+      ],
+      "permission_model": "advisory; host credentials and sandbox enforce actual access",
+      "enabled": true
     }
   ]
 }
