@@ -1,0 +1,60 @@
+{
+  "role": "Independent QA Engineer 1.0.0",
+  "source": "52e65dbb680f969088034d4e6cbc5c02eead1e85",
+  "tree": "87e7f080422f5673a75d25081beee42df8d35c05",
+  "base": "3dbbce8459bc9288034043168977f448fab95b90",
+  "verdict": "PASS for seven-file documentation delta and retained AC-1 through AC-12 acceptance",
+  "checks": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 scripts/check.py",
+      "exit_code": 0,
+      "tests": 13,
+      "note": "Host emitted three stream-fd warnings; test process completed successfully without skips."
+    },
+    {
+      "command": "python3 scripts/publication_guard.py --root ../factory-pilot --revision 52e65dbb680f969088034d4e6cbc5c02eead1e85",
+      "exit_code": 0,
+      "files": 31,
+      "findings": 0
+    },
+    {
+      "command": "python3 scripts/publication_guard.py --root ../factory-pilot --history 3dbbce8459bc9288034043168977f448fab95b90..52e65dbb680f969088034d4e6cbc5c02eead1e85",
+      "exit_code": 0,
+      "commits": 1,
+      "files": 31,
+      "findings": 0
+    },
+    {
+      "command": "git diff --check 3dbbce8459bc9288034043168977f448fab95b90 52e65dbb680f969088034d4e6cbc5c02eead1e85",
+      "exit_code": 0
+    },
+    {
+      "check": "Independent byte comparison, historical headers, metadata and local Markdown links",
+      "exit_code": 0
+    }
+  ],
+  "criteria": {
+    "seven_documentation_metadata_files_only": "PASS",
+    "implementation_test_runner_and_managed_prompt_bytes_unchanged": "PASS",
+    "normative_requirements_ticket_strategy_unchanged_except_historical_headers": "PASS",
+    "three_personal_home_paths_removed_from_current_tree": "PASS: previous 3; current 0",
+    "current_metadata_and_historical_statuses_distinguished": "PASS",
+    "manual_route_native_failure_ENG5_and_provisional_roles_distinguished": "PASS",
+    "local_markdown_links": "PASS",
+    "AC1_through_AC11": "PASS: retained unchanged evidence plus current 13-test run",
+    "AC12": "PASS: retained exact-implementation/test evidence of intentional failure, gate refusal and successful normal run"
+  },
+  "AC12_reexecuted": false,
+  "publication_status": "This QA did not publish or check hosted CI for the new source commit. Previous hosted CI belongs to the old public head.",
+  "limits": [
+    "Existing older history is retained; no historical privacy clearance is asserted.",
+    "Scanner coverage is bounded and does not prove absence of all unknown/encoded secrets.",
+    "Owner merge approval, observed merge and Linear Done are not assumed.",
+    "Native Linear-Codex delegation remains unavailable and separately tracked under ENG-5."
+  ],
+  "open_defects": [],
+  "repo_edits": false,
+  "external_writes": false,
+  "private_backup_access": false,
+  "next_role": "Coordinator preserves exact-source evidence, verifies published tree/current-head hosted CI after publication, and requests concrete owner merge approval when ready."
+}

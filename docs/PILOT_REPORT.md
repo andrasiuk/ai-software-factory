@@ -1,19 +1,20 @@
 # Pilot report
 
-Date: 2026-12-10. **Local rehearsal verified; live integrated pilot Blocked.**
+Date: 2026-12-10. **Manual-route review and QA passed; ENG-2 Ready to Merge, awaiting owner approval.**
 Local identifier `PILOT-LOCAL-001` is not a Linear issue. A draft remote PR and
 passing hosted run now exist. Real Linear tracking ENG-2 and child ENG-3 were
-created after the local implementation; no merge or Done transition occurred.
+created after the local implementation. The pilot remains unmerged and not Done;
+ENG-3 verification was reconciled Done against the separately approved factory merge.
 
-## Target and evidence
+## Historical implementation evidence
 
 Separate local repository:
 `$PILOT_ROOT`.
 Branch: `feature/PILOT-LOCAL-001-branch-slug`.
 Base: `2559d5bd9c2b6b77c61e0d5d0b417eacee38c6b7`.
 Previously reviewed head: `d171ea19382174b0d71f29a86e970b12f8814aaf`.
-Current source head: `3dbbce8459bc9288034043168977f448fab95b90`.
-Current published head: `635a2b4ac0911421d78cbb8ead68e0d19278b419`.
+Earlier source head: `3dbbce8459bc9288034043168977f448fab95b90`.
+Earlier published head: `635a2b4ac0911421d78cbb8ead68e0d19278b419`.
 Independent review and QA were refreshed for this exact source/tree; both passed.
 QA repeated AC-1–AC-12, the intentional failure and rejection by both synthetic
 gates. The final normal suite passed all 13 tests, worktree unchanged.
@@ -43,19 +44,19 @@ Demo: Python standard-library ASCII branch-slug function and CLI.
 | 3 Linear issue via connector | ENG-2 created/read/updated/commented; ENG-3 child and dependency read back | Verified after local implementation; chronology retained |
 | 4 Technical specification | Pure function/CLI contract accepted by root Architect/Tech Lead | Local artifact verified |
 | 5 Decomposition | BA → technical readiness → Developer → independent review → QA | Manual local sequence verified |
-| 6 Definition of Ready | Local demo scope, repo, branch, runtime and no conflicting worker checked | Original rehearsal predates live issue; current live acceptance awaits Cloud |
+| 6 Definition of Ready | Local demo scope, repo, branch, runtime and no conflicting worker checked | Original rehearsal predates live issue; direct Cloud and manual fallback later verified |
 | 7 Delegate Codex | Separate `/root/pilot_developer` session actually implemented | Manual operation, not Codex Cloud/native delegation |
 | 8 Task branch | Created/read back locally and on GitHub | Published with identical source tree |
 | 9 Implementation | branch_slug.py and usage documentation | Implemented and verified locally |
 | 10 Automated tests | 13 normal tests passed locally and in hosted validate job | [Run 48490502081](https://github.com/andrasiuk/factory-pilot/actions/runs/48490502081) succeeded; [log excerpt](pilot/evidence/hosted-actions.txt) |
-| 11 Pull Request | [Draft PR 1](https://github.com/andrasiuk/factory-pilot/pull/1), read back open/unmerged | Implemented; draft is not Ready to Merge |
+| 11 Pull Request | [Draft PR 1](https://github.com/andrasiuk/factory-pilot/pull/1), read back open/unmerged | Published; draft remains pending owner decision, independent gates recorded separately |
 | 12 PR/Linear link | ENG-2 has a native PR review card after the PR title/body update | Linking verified; Blocked preserved; merge events untested |
 | 13 Independent review | `/root/factory_review` passed exact head; 13 tests and 2,001 reference comparisons | Local commit-diff review; no GitHub approval |
 | 14 QA acceptance | `/root/pilot_qa` directly verified AC-1–AC-12 | Local acceptance verified |
 | 15 Defect/failure handling | Deliberate wrong expectation exited 1; both local gates rejected; unchanged normal tests then passed | Local negative test; no remote bug ticket |
-| 16 Ready to merge | Draft PR and green hosted CI exist | Current source review/QA passed; real Linear/Cloud readiness remains |
-| 17 Approved merge | Not requested/performed; owner must approve actual PR/head | Blocked |
-| 18 Linear status update | ENG-2 and ENG-3 moved to Blocked with previous state recorded; no Done | Blocked |
+| 16 Ready to merge | ENG-2 is Ready to Merge at published head 2453663 | Current independent review/QA and hosted CI pass; manual route verified |
+| 17 Approved merge | Not performed; owner must approve current PR/head | Awaiting owner |
+| 18 Linear status update | ENG-3 Done against approved factory merge; ENG-2 Ready to Merge, not Done | Read back; pilot merge still required |
 
 ## Negative scenario and its limits
 
@@ -79,15 +80,14 @@ and QA were independent of the Developer; claims were released at handoff.
 
 ## Resume the real pilot
 
-Reuse ENG-2 and ENG-3, the published candidate and draft PR. Native PR linking
-and status preservation on metadata update are verified. Direct Cloud candidate/
-instruction checks and the desktop/manual fallback passed. Reconcile native
-environment discovery and remaining acceptance, obtain current review/QA, then
-request approval for the concrete merge.
-Only after an observed merge and acceptance may the coordinator reconcile Done.
-Preserve the local rehearsal chronology and record live results separately.
+Reuse ENG-2 and pilot PR 1. Current independent review/QA and hosted CI passed
+at the source/public tree below. Native PR linking and direct Cloud/manual
+verification are established; native launch remains separately blocked in ENG-5.
+Obtain explicit owner approval of the concrete pilot head before changing draft
+status and merging. Only after the observed approved merge may ENG-2 become Done.
+Preserve the original local rehearsal chronology.
 
-## Current published checkpoint
+## Earlier published checkpoint
 
 Final independent reviewer: `/root/factory_review`, PASS source `3dbbce8459bc9288034043168977f448fab95b90`.
 Final independent QA: `/root/pilot_qa`, PASS same source; all AC-1–AC-12 repeated.
@@ -96,7 +96,7 @@ completed success for published `635a2b4ac0911421d78cbb8ead68e0d19278b419`.
 Both source/tree mapping and prior review/QA records are preserved.
 This is functional acceptance plus GitHub publication evidence, not live Linear/Cloud acceptance.
 
-## Linear verification after app restart
+## Earlier Linear verification checkpoint
 
 [ENG-2](https://linear.app/aliaksei-andrasiuk/issue/ENG-2/deliver-and-accept-the-ascii-branch-slug-pilot-through-the-live)
 is the real tracking issue, with full functional criteria and remaining live gates.
@@ -107,6 +107,38 @@ now native linking: after the organization installation and PR metadata update,
 Linear displayed a review card and linked activity. Existing candidate head is
 unchanged. Both ENG-2 and ENG-3 are Blocked with blocked_from recorded. Seven
 shared views and all target states are verified. Direct Cloud candidate and
-instruction verification passed 13 tests; native Linear delegation failed twice
+instruction verification passed 13 tests; native Linear delegation failed three times
 before launch. Desktop/manual fallback is verified; see [Cloud evidence](CLOUD_VERIFICATION.md).
 No Done or approved merge is asserted.
+
+## Current manual-route acceptance checkpoint
+
+The third actual mention after the owner's restart failed before launch;
+ENG-5 preserves the native defect. The master task permits the tested manual
+route. ENG-3 was manually reconciled Done against its criteria and the earlier
+owner-approved factory PR 1 merge at `f524c5ba2bfe1073277766228931a79367a44b9b`.
+Its dependency was removed; readback confirmed ENG-2 has no remaining blockers.
+
+Independent review found three personal paths and stale pilot integration prose.
+The seven-file documentation correction removed those paths from current files,
+refreshed metadata and marked old rehearsal records historical. No application,
+test, runner or managed prompt bytes changed. Retained old history was not
+rewritten and is not certified clean; no Support request was sent.
+
+- Source: `52e65dbb680f969088034d4e6cbc5c02eead1e85`.
+- Public head: `245366378935c810cb0a01dc86ed4a08f0a3b8ea`.
+- Identical tree: `87e7f080422f5673a75d25081beee42df8d35c05` (fetch and zero diff).
+- Independent Code Reviewer `/root/security_review`: PASS, both P2 findings resolved.
+- Independent QA `/root/security_qa`: PASS; fresh 13 tests, exit 0. AC-1–AC-12
+  retained after byte comparison; AC-12 was not reexecuted for this docs-only change.
+- Current-tree and new-commit history scans: exit 0, zero findings, 31 files.
+- Hosted [validate run 48511927925](https://github.com/andrasiuk/factory-pilot/actions/runs/48511927925): success, job `149032092217`.
+- Linear readback: ENG-2 **Ready to Merge**, ENG-3 **Done**, ENG-4 **Backlog**,
+  ENG-5 **Blocked**. No active implementation claim; pilot PR 1 remains draft/unmerged.
+
+See [checkpoint receipt](pilot/evidence/manual-acceptance.json) and
+[independent QA report](pilot/evidence/manual-acceptance-qa.json).
+Next actor: owner for approval of pilot PR 1 at the public head above. Factory
+PR 1 approval does not cover this pilot or the new documentation follow-up.
+All eleven professional prompts remain provisional under ENG-4 regardless of
+the small pilot's result. The integrated MVP is not claimed fully accepted.

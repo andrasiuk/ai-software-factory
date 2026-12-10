@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-10",
+  "source": "52e65dbb680f969088034d4e6cbc5c02eead1e85",
+  "public_head": "245366378935c810cb0a01dc86ed4a08f0a3b8ea",
+  "tree": "87e7f080422f5673a75d25081beee42df8d35c05",
+  "change": "Seven documentation/metadata files only; code/tests/managed prompts unchanged",
+  "review": {
+    "worker": "/root/security_review",
+    "result": "PASS",
+    "findings_resolved": [
+      "Three personal paths in current tree",
+      "Stale integration metadata and prose"
+    ]
+  },
+  "qa": {
+    "worker": "/root/security_qa",
+    "result": "PASS",
+    "report": "manual-acceptance-qa.json",
+    "tests": 13,
+    "exit_code": 0,
+    "ac12_reexecuted": false,
+    "ac12_basis": "Retained prior evidence after byte comparison"
+  },
+  "publication": {
+    "tree_equal": true,
+    "current_tree_scan_exit": 0,
+    "new_commit_history_scan_exit": 0,
+    "files": 31,
+    "findings": 0,
+    "historical_limit": "Old commits retained, not certified clean or rewritten"
+  },
+  "hosted": {
+    "run": 48511927925,
+    "job": 149032092217,
+    "conclusion": "success"
+  },
+  "linear": {
+    "ENG-2": "Ready to Merge",
+    "ENG-3": "Done",
+    "ENG-4": "Backlog",
+    "ENG-5": "Blocked"
+  },
+  "pilot_merge_approved": false,
+  "pilot_merged": false,
+  "next_role": "Owner: approve concrete pilot PR/head; coordinator: verify merge and reconcile Done"
+}

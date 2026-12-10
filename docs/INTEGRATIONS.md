@@ -8,7 +8,7 @@
 | Desktop → Linear | Callable after app restart; ENG-2 create/read/update/comment/child/dependency verified; Free, ENG, states and seven views read back | Cloud delegation result remains |
 | Local Codex → Linear MCP | Endpoint setup pending successful CLI/OAuth | Actual MCP tool list and read/write operations |
 | Linear ↔ GitHub | Owner-installed Linear Code, organization connected; pilot PR natively linked | Title/body update preserved Blocked; merge-event behavior not tested |
-| Linear → official Codex | Owner-approved OAuth completed for Engineering only | Two mention requests received; both failed before launch with no available environments |
+| Linear → official Codex | Owner-approved OAuth completed for Engineering only | Three mention requests received; all failed before launch with no available environments |
 | Codex Cloud → repository skills | Pilot environment published/runnable; direct Cloud verification of exact candidate passed 13 tests and read committed instructions | Native Linear environment discovery still fails |
 | ChatGPT → Linear/GitHub | GitHub read observed in this session only | Test each surface's read/write tool access separately |
 
@@ -63,6 +63,10 @@ requirements to Business Analyst in Codex with actual Linear MCP tools.
 The desktop/manual route is tested: read live ENG-3 through the connector, run
 13 pilot tests locally, write the result and read it back. A separate direct
 Cloud run verified committed instructions and the published candidate. Native
-Linear delegation returned an environment-discovery error twice, including after
+Linear delegation returned an environment-discovery error three times, including after
 publication. Use the manual route while diagnosing that limitation; separate CLI
 MCP remains unverified. See [bounded verification evidence](CLOUD_VERIFICATION.md).
+
+The post-restart request also failed before launch. ENG-5 now tracks that native
+route separately. The verified manual route is the accepted master-task fallback
+for pilot progression; it does not establish event-driven operation.

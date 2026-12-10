@@ -14,7 +14,7 @@ The onboarding chat checked the main scaffold and correctly reported exit 1 for
 its empty application test suite. Saving/publishing the configuration changed
 inventory from not runnable to runnable. No credentials/dependencies were added.
 
-Two real Codex mentions in ENG-3 produced the same provider response: no available
+Initially, two real Codex mentions in ENG-3 produced the same provider response: no available
 workspace environments. The second attempt followed publication and a positive
 runnable inventory readback. The discrepancy remains unresolved; neither attempt
 started a verification task. No automated issue-context delivery is claimed.
@@ -52,11 +52,22 @@ connector. This establishes live ticket read → local validation → result wri
 It is coordinator verification, not new independent QA approval or a fresh
 Linear-triggered implementation. The separate CLI installation remains unverified.
 
-## Handoff and limits
+## Restart recheck and handoff — 2026-12-10
 
-Use the verified desktop/manual route while native environment discovery fails.
-A plan setting, saved environment or completed agent response alone is not a
-completed MVP. No merge, Done, paid API, credit purchase or production deployment
-occurred. ENG-2/ENG-3 remain Blocked pending reconciliation of the native-route
-limitation and final live acceptance. Next actors: independent review/QA for this
-checkpoint, then coordinator/owner for the remaining acceptance and concrete merge.
+After the owner restarted ChatGPT, inventory again confirmed factory-pilot ready
+and runnable. A third real Codex mention received the same pre-launch error;
+response comment `63fd7548-3da7-425e-957c-a78e59eccff4`. This is a new failed
+attempt, not a successful delegation. No task/worker claim remains active.
+[ENG-5](https://linear.app/aliaksei-andrasiuk/issue/ENG-5/investigate-native-codex-environment-discovery-from-linear) tracks the native-route defect separately.
+
+The master task permits the tested desktop/local route when the official
+integration is unavailable. ENG-3's criterion 3 explicitly accepts that fallback.
+ENG-3 was manually reconciled Done using the direct Cloud/manual evidence and
+its owner-approved merged factory artifacts. Its ENG-2 dependency was removed.
+Do not claim automatic issue-context delivery.
+
+Factory PR 1, which contains the earlier verification artifacts, was merged with
+owner approval at f524c5ba2bfe1073277766228931a79367a44b9b. That does not approve
+the pilot merge, this documentation follow-up, or full MVP acceptance. All eleven
+professional prompts remain provisional under ENG-4. Current pilot review/QA
+and hosted CI passed at 2453663; ENG-2 is Ready to Merge pending owner approval.
