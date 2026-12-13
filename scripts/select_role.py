@@ -19,6 +19,13 @@ OPERATIONAL_ROLES = {
 OWNER_ROLES = {'ai-systems-architect'}
 DEFAULT_ROLE = 'project-manager'
 
+WORKER_ONLY_ROLES = (
+    'business-analyst', 'tech-lead', 'fullstack-developer', 'code-reviewer', 'qa-engineer',
+)
+ROLE_PROFILES = {'managed': (DEFAULT_ROLE, *WORKER_ONLY_ROLES), 'worker-only': WORKER_ONLY_ROLES}
+PROJECT_METADATA = '.factory/project.json'
+PACK_FIELDS = ('role_profile', 'project_profile_bound', 'source_revision', 'pack_digest')
+
 
 class RoleUnavailable(ValueError):
     """The selected role is absent, disabled or ambiguous in the chosen registry."""
@@ -163,6 +170,144 @@ def load_registry(root, *, application_only=False, approved_manifest_sha256=None
     return registry, relative, digest(raw), manifest
 
 
+def instruction_bytes(root, paths, manifest=None):
+    """Read role instructions using the same pin checks for selection and CI."""
+    contents = {path: read_local(root, path) for path in paths}
+    hashes = {path: digest(data) for path, data in contents.items()}
+    if manifest and any(manifest['files'].get(path) != value for path, value in hashes.items()):
+        raise ValueError('application instruction pin mismatch')
+    return contents, hashes
+
+
+def check_instruction_identity(role, contents, *, application=False):
+    prompt = contents[role['prompt']].decode('utf-8')
+    skill = contents[role['skill']].decode('utf-8')
+    prompt_prefix = '.factory/prompts/' if application else 'agents/prompts/'
+    if (f'Role ID: `{role["id"]}`' not in prompt or
+            f'Version: `{role["version"]}`' not in prompt or
+            not skill.startswith(f'---\nname: factory-{role["id"]}\n') or
+            f'version: "{role["version"]}"' not in skill or
+            f'role_id: "{role["id"]}"' not in skill or
+            f'../../../{prompt_prefix}contract.md' not in skill or
+            f'../../../{prompt_prefix}{role["id"]}.md' not in skill):
+        raise ValueError('selected prompt/skill identity, version or link mismatch')
+
+
+def read_project_profile(root):
+    path = root / PROJECT_METADATA
+    if not path.exists() and not path.is_symlink():
+        return None
+    data = json.loads(read_local(root, PROJECT_METADATA), object_pairs_hook=_unique_app_metadata)
+    if not isinstance(data, dict):
+        raise ValueError('invalid project role profile')
+    profile = data.get('role_profile')
+    if profile is not None and profile not in (*ROLE_PROFILES, 'custom'):
+        raise ValueError('invalid project role profile')
+    return profile
+
+
+def check_profile_roles(profile, roles):
+    if profile not in (*ROLE_PROFILES, 'custom'):
+        raise ValueError('invalid pack role profile')
+    if profile in ROLE_PROFILES and tuple(roles) != ROLE_PROFILES[profile]:
+        raise ValueError('installed roles do not match the named profile')
+
+
+def pack_digest(manifest):
+    """Hash the canonical ordered roster, profile binding, and managed file pins."""
+    fields = ('factory_version', 'roles', 'files', 'role_profile', 'project_profile_bound')
+    canonical = {name: manifest[name] for name in fields if name in manifest}
+    return digest(json.dumps(canonical, sort_keys=True, separators=(',', ':')).encode())
+
+
+def full_revision(value):
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', value) is not None
+
+
+def read_approved_pack(path):
+    path = Path(path).absolute()
+    pin = json.loads(read_local(path.parent, path.name), object_pairs_hook=_unique_app_metadata)
+    if (not isinstance(pin, dict) or set(pin) != {'schema_version', 'source_revision', 'pack_digest'}
+            or type(pin['schema_version']) is not int or pin['schema_version'] != 1
+            or not full_revision(pin['source_revision']) or not isinstance(pin['pack_digest'], str)
+            or not re.fullmatch(r'[0-9a-f]{64}', pin['pack_digest'])):
+        raise ValueError('invalid independently approved pack pin')
+    return pin
+
+
+def check_installed_role(role, contents):
+    check_instruction_identity(role, contents, application=True)
+    role_id = role['id']
+    prompt = contents[role['prompt']].decode('utf-8')
+    skill = contents[role['skill']].decode('utf-8')
+    header, separator, body = skill.partition('\n---\n')
+    display_name = role['name']
+    prompt_ids = re.findall(r'^Role ID:[ \t]*(.+)$', prompt, re.MULTILINE)
+    prompt_versions = re.findall(r'^Version:[ \t]*(.+)$', prompt, re.MULTILINE)
+    names = re.findall(r'^name:[ \t]*(.+)$', header, re.MULTILINE)
+    versions = re.findall(r'^[ \t]+version:[ \t]*(.+)$', header, re.MULTILINE)
+    identifiers = re.findall(r'^[ \t]+role_id:[ \t]*(.+)$', header, re.MULTILINE)
+    links = re.findall(r'\]\(([^)\r\n]+)\)', body)
+    expected_links = ['../../../.factory/prompts/contract.md', f'../../../{role["prompt"]}']
+    if (not role['enabled'] or display_name != ' '.join(display_name.split())
+            or not prompt.startswith(f'# {display_name}\n')
+            or [value.strip() for value in prompt_ids] != [f'`{role_id}`']
+            or [value.strip() for value in prompt_versions] != [f'`{role["version"]}`']
+            or not separator or names != [f'factory-{role_id}']
+            or versions != [f'"{role["version"]}"'] or identifiers != [f'"{role_id}"']
+            or sorted(links) != sorted(expected_links)):
+        raise ValueError('installed role identity, version, availability or wrapper link mismatch')
+
+
+def verify_installed_pack(root, *, approved_pack=None):
+    """Check all managed role files without resolving or activating a role."""
+    root = Path(root).absolute()
+    registry, _, _, manifest = load_registry(root, application_only=True)
+    roles = registry['roles']
+    project_profile = read_project_profile(root)
+    fields = set(PACK_FIELDS) & manifest.keys()
+    profile, revision = project_profile, None
+    fingerprint = pack_digest(manifest)
+    if fields:
+        if fields != set(PACK_FIELDS):
+            raise ValueError('incomplete installed pack metadata')
+        profile, revision = manifest['role_profile'], manifest['source_revision']
+        check_profile_roles(profile, manifest['roles'])
+        bound = manifest['project_profile_bound']
+        if (type(bound) is not bool or (bound and project_profile is None)
+                or (project_profile is not None and profile != project_profile)
+                or (profile in ROLE_PROFILES and not bound)):
+            raise ValueError('pack and project role profile binding mismatch')
+        if (revision is not None and not full_revision(revision)) or manifest['pack_digest'] != fingerprint:
+            raise ValueError('invalid source revision or pack digest mismatch')
+    elif profile is not None:
+        check_profile_roles(profile, manifest['roles'])
+
+    expected_external = ['lyra'] if 'prompt-engineer' in manifest['roles'] else []
+    if registry.get('external_dependencies', []) != expected_external:
+        raise ValueError('application pack external dependency mismatch')
+    contents, _ = instruction_bytes(root, manifest['files'], manifest)
+    for role in roles:
+        check_installed_role(role, contents)
+    for role_id in (OPERATIONAL_ROLES | OWNER_ROLES) - set(manifest['roles']):
+        for path in (root / f'.factory/prompts/{role_id}.md',
+                     root / f'.agents/skills/factory-{role_id}'):
+            if path.exists() or path.is_symlink():
+                raise ValueError('unexpected installed Factory role outside the managed roster')
+
+    provenance = 'unverified'
+    if approved_pack is not None:
+        pin_path = Path(approved_pack).absolute()
+        pin = read_approved_pack(pin_path)
+        if pin_path.resolve().is_relative_to(root.resolve()):
+            raise ValueError('approved pack pin must be supplied outside the application checkout')
+        if revision != pin['source_revision'] or fingerprint != pin['pack_digest']:
+            raise ValueError('installed pack differs from the independently approved pin')
+        provenance = 'verified'
+    return {'integrity': 'verified', 'provenance': provenance, 'role_count': len(roles),
+            'role_profile': profile, 'source_revision': revision, 'pack_digest': fingerprint}
+
+
 def resolve(root, selection=None, current=None, *, application_only=False,
             approved_manifest_sha256=None, factory_only=False):
     """Return selected paths/checkpoint; failure leaves the caller's state intact.
@@ -191,21 +336,8 @@ def resolve(root, selection=None, current=None, *, application_only=False,
         raise RoleUnavailable('role unavailable or ambiguous; retain previous role, request owner choice')
     role = matches[0]
     paths = [registry['shared_contract'], role['prompt'], role['skill']]
-    contents = {path: read_local(root, path) for path in paths}
-    hashes = {path: digest(data) for path, data in contents.items()}
-    if manifest and any(manifest['files'].get(path) != value for path, value in hashes.items()):
-        raise ValueError('selected application instruction pin mismatch')
-    prompt = contents[role['prompt']].decode('utf-8')
-    skill = contents[role['skill']].decode('utf-8')
-    prompt_prefix = '.factory/prompts/' if manifest else 'agents/prompts/'
-    if (f'Role ID: `{role["id"]}`' not in prompt or
-            f'Version: `{role["version"]}`' not in prompt or
-            not skill.startswith(f'---\nname: factory-{role["id"]}\n') or
-            f'version: "{role["version"]}"' not in skill or
-            f'role_id: "{role["id"]}"' not in skill or
-            f'../../../{prompt_prefix}contract.md' not in skill or
-            f'../../../{prompt_prefix}{role["id"]}.md' not in skill):
-        raise ValueError('selected prompt/skill identity, version or link mismatch')
+    contents, hashes = instruction_bytes(root, paths, manifest)
+    check_instruction_identity(role, contents, application=manifest is not None)
     checkpoint = {
         'schema_version': 1,
         'target_id': checkout_id(root),
@@ -228,12 +360,25 @@ def main():
     parser.add_argument('--root', type=Path, default=Path.cwd())
     parser.add_argument('--select', help='Exact alias after explicit owner activation only')
     parser.add_argument('--current', type=Path, help='Private conversation checkpoint JSON, if needed')
+    parser.add_argument('--verify-pack', action='store_true', help='Verify every installed role without activating one')
+    parser.add_argument('--approved-pack', type=Path, help='Independent pack pin for --verify-pack')
     args = parser.parse_args()
+    if args.verify_pack and (args.select is not None or args.current is not None):
+        parser.error('--verify-pack cannot activate or recover a role')
+    if args.approved_pack is not None and not args.verify_pack:
+        parser.error('--approved-pack requires --verify-pack')
     try:
+        if args.verify_pack:
+            result = verify_installed_pack(args.root, approved_pack=args.approved_pack)
+            print(json.dumps(result, indent=2))
+            return 0
         current = json.loads(args.current.read_text()) if args.current else None
         result = resolve(args.root, args.select, current)
-    except (OSError, ValueError, KeyError, TypeError, UnicodeError):
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
         # Avoid echoing untrusted content, private filenames or filesystem errors.
+        if args.verify_pack:
+            print(json.dumps({'error': 'Installed role pack verification failed. Check files, profile and approved pin.'}))
+            return 1
         print(json.dumps({'error': 'Role resolution refused. Check alias, availability, target and pins; '
                                    'retain previous selection. Never fall back or install automatically.',
                           'dispatch': False, 'remote_write': False}))

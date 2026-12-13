@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from bootstrap_project import bootstrap
 from install_skills import install, safe_path
+from select_role import PACK_FIELDS, pack_digest, verify_installed_pack
 
 
 class InstallationTests(unittest.TestCase):
@@ -225,6 +227,205 @@ class InstallationTests(unittest.TestCase):
             result = subprocess.run([sys.executable, "scripts/check.py"], cwd=target, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("No passing application tests", result.stdout + result.stderr)
+
+
+    def run_standalone(self, target, script, *options):
+        env = os.environ.copy()
+        env.pop("PYTHONPATH", None)
+        env.pop("FACTORY_CI_EVIDENCE", None)
+        env.update(PATH="", PYTHONDONTWRITEBYTECODE="1")
+        return subprocess.run([sys.executable, f"scripts/{script}.py", *map(str, options)],
+                              cwd=target, env=env, capture_output=True, text=True)
+
+    def write_product_test(self, target, body="pass"):
+        path = target / "tests/test_product.py"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(f"import unittest\nclass TestProduct(unittest.TestCase):\n"
+                        f"    def test_product(self):\n        {body}\n")
+
+    def rewrite_pack_manifest(self, target):
+        path = target / ".factory/manifest.json"
+        manifest = json.loads(path.read_text())
+        for name in manifest["files"]:
+            manifest["files"][name] = hashlib.sha256((target / name).read_bytes()).hexdigest()
+        if "pack_digest" in manifest:
+            manifest["pack_digest"] = pack_digest(manifest)
+        path.write_text(json.dumps(manifest))
+        return manifest
+
+    def test_standalone_check_rejects_an_inactive_role_and_accepts_restoration(self):
+        target = bootstrap(self.root / "sample", "sample")
+        self.write_product_test(target)
+        verify = self.run_standalone(target, "select_role", "--verify-pack")
+        self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+        self.assertEqual(json.loads(verify.stdout)["role_count"], 6)
+        success = self.run_standalone(target, "check")
+        self.assertEqual(success.returncode, 0, success.stdout + success.stderr)
+        self.assertIn("provenance: unverified", success.stdout)
+        prompt = target / ".factory/prompts/qa-engineer.md"
+        original = prompt.read_bytes()
+        prompt.write_bytes(original + b"\nChanged inactive role.\n")
+        result = self.run_standalone(target, "check")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("role pack verification failed", result.stderr)
+        self.assertNotIn("Ran 1 test", result.stderr)
+        prompt.write_bytes(original)
+        self.assertEqual(self.run_standalone(target, "check").returncode, 0)
+
+    def test_verify_all_refuses_canonical_name_version_link_and_symlink_changes(self):
+        target = bootstrap(self.root / "sample", "sample", ["code-reviewer", "qa-engineer"])
+        registry = target / ".factory/registry.json"
+        manifest = target / ".factory/manifest.json"
+        wrapper = target / ".agents/skills/factory-qa-engineer/SKILL.md"
+        prompt = target / ".factory/prompts/qa-engineer.md"
+        original_manifest = manifest.read_bytes()
+        role = next(role for role in json.loads(registry.read_text())["roles"] if role["id"] == "qa-engineer")
+        version = f'Version: `{role["version"]}`'.encode()
+        changes = (
+            (registry, b'"name": "QA Engineer"', b'"name": "Unknown Role"'),
+            (registry, b'"id": "qa-engineer"', b'"id": "ai-systems-architect"'),
+            (prompt, version, b'Version: `9.9.9`'),
+            (wrapper, b'../../../.factory/prompts/qa-engineer.md', b'../../../outside.md'),
+        )
+        for path, old, bad in changes:
+            with self.subTest(path=path.name, old=old):
+                original = path.read_bytes()
+                self.assertIn(old, original)
+                path.write_bytes(original.replace(old, bad, 1))
+                self.rewrite_pack_manifest(target)
+                with self.assertRaises(ValueError):
+                    verify_installed_pack(target)
+                path.write_bytes(original)
+                manifest.write_bytes(original_manifest)
+        original = prompt.read_bytes()
+        prompt.unlink()
+        with self.assertRaises(ValueError):
+            verify_installed_pack(target)
+        outside = self.root / "outside.md"
+        outside.write_bytes(original)
+        prompt.symlink_to(outside)
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            verify_installed_pack(target)
+        prompt.unlink()
+        prompt.write_bytes(original)
+        injected = target / ".factory/prompts/ai-systems-architect.md"
+        injected.write_text("Owner-only fixture.")
+        with self.assertRaisesRegex(ValueError, "unexpected installed Factory role"):
+            verify_installed_pack(target)
+
+    def test_named_profile_refuses_a_coherently_reduced_roster(self):
+        target = bootstrap(self.root / "sample", "sample")
+        manifest_path = target / ".factory/manifest.json"
+        registry_path = target / ".factory/registry.json"
+        registry = json.loads(registry_path.read_text())
+        manifest = json.loads(manifest_path.read_text())
+        role = registry["roles"].pop()
+        registry_path.write_text(json.dumps(registry))
+        manifest["roles"].remove(role["id"])
+        for field in ("prompt", "skill"):
+            (target / role[field]).unlink()
+            manifest["files"].pop(role[field])
+        manifest_path.write_text(json.dumps(manifest))
+        self.rewrite_pack_manifest(target)
+        with self.assertRaisesRegex(ValueError, "named profile"):
+            verify_installed_pack(target)
+
+    def test_manifest_binds_scaffold_profile_to_project_metadata(self):
+        target = bootstrap(self.root / "sample", "sample", ["qa-engineer"])
+        path = target / ".factory/project.json"
+        data = json.loads(path.read_text())
+        data["role_profile"] = "worker-only"
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "profile binding"):
+            verify_installed_pack(target)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "profile binding"):
+            verify_installed_pack(target)
+
+    def committed_pack_source(self):
+        source = self.root / "source"
+        for directory in ("agents", ".agents/skills"):
+            shutil.copytree(ROOT / directory, source / directory,
+                            ignore=shutil.ignore_patterns("lyra", "__pycache__"))
+        subprocess.run(["git", "init", "-q", str(source)], check=True)
+        subprocess.run(["git", "-C", str(source), "add", "agents", ".agents"], check=True)
+        subprocess.run(["git", "-C", str(source), "-c", "user.name=Fixture",
+                        "-c", "user.email=fixture@example.test", "commit", "-qm", "Fixture"], check=True)
+        return source
+
+    def test_recorded_source_and_separately_approved_pin(self):
+        target = bootstrap(self.root / "sample", "sample", ["qa-engineer"])
+        self.write_product_test(target)
+        source = self.committed_pack_source()
+        manifest = install(target, ["qa-engineer"], source=source)
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+        self.assertEqual(manifest["source_revision"], revision)
+        pin = self.root / "approved-pack.json"
+        pin.write_text(json.dumps({"schema_version": 1, "source_revision": revision,
+                                   "pack_digest": manifest["pack_digest"]}))
+        verified = self.run_standalone(target, "select_role", "--verify-pack", "--approved-pack", pin)
+        self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
+        self.assertEqual(json.loads(verified.stdout)["provenance"], "verified")
+        self.assertEqual(self.run_standalone(target, "check", "--approved-pack", pin).returncode, 0)
+
+        prompt = target / ".factory/prompts/qa-engineer.md"
+        prompt.write_text(prompt.read_text() + "\nLocally repinned fixture.\n")
+        rewritten = self.rewrite_pack_manifest(target)
+        self.assertEqual(verify_installed_pack(target)["provenance"], "unverified")
+        inside = target / ".factory/approved-pack.json"
+        inside.write_text(json.dumps({"schema_version": 1, "source_revision": revision,
+                                      "pack_digest": rewritten["pack_digest"]}))
+        with self.assertRaisesRegex(ValueError, "outside the application checkout"):
+            verify_installed_pack(target, approved_pack=inside)
+        refused = self.run_standalone(target, "check", "--approved-pack", pin)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("role pack verification failed", refused.stderr)
+
+    def test_source_revision_is_unknown_when_pack_material_is_dirty(self):
+        source = self.committed_pack_source()
+        prompt = source / "agents/prompts/qa-engineer.md"
+        prompt.write_text(prompt.read_text() + "\nUncommitted source fixture.\n")
+        target = self.root / "app"
+        target.mkdir()
+        manifest = install(target, ["qa-engineer"], source=source)
+        self.assertIsNone(manifest["source_revision"])
+        self.assertEqual(verify_installed_pack(target)["provenance"], "unverified")
+
+    def test_legacy_pack_keeps_its_own_metadata_and_reports_integrity_only(self):
+        target = bootstrap(self.root / "sample", "sample", ["qa-engineer"])
+        registry_path = target / ".factory/registry.json"
+        registry = json.loads(registry_path.read_text())
+        for field in ("schema_version", "selection_version", "registry_scope", "default_role"):
+            registry.pop(field)
+        registry["factory_version"] = "1.0.0-pre.4"
+        role = registry["roles"][0]
+        role.pop("scope")
+        role.pop("aliases")
+        before = role["version"]
+        role.update(name="Earlier QA", version="0.9.0")
+        for field in ("prompt", "skill"):
+            path = target / role[field]
+            path.write_text(path.read_text().replace(before, role["version"]).replace("QA Engineer", role["name"]))
+        registry_path.write_text(json.dumps(registry))
+        manifest_path = target / ".factory/manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        for field in PACK_FIELDS:
+            manifest.pop(field)
+        manifest["factory_version"] = registry["factory_version"]
+        manifest_path.write_text(json.dumps(manifest))
+        self.rewrite_pack_manifest(target)
+        result = verify_installed_pack(target)
+        self.assertEqual(result["integrity"], "verified")
+        self.assertEqual(result["provenance"], "unverified")
+        self.assertIsNone(result["source_revision"])
+
+    def test_valid_pack_does_not_hide_failed_product_tests(self):
+        target = bootstrap(self.root / "sample", "sample", ["qa-engineer"])
+        self.write_product_test(target, "self.fail('product regression')")
+        failure = self.run_standalone(target, "check")
+        self.assertNotEqual(failure.returncode, 0)
+        self.assertIn("role pack integrity: pass", failure.stdout)
+        self.assertIn("product regression", failure.stderr)
 
     def test_invalid_name_refused(self):
         with self.assertRaises(ValueError):
