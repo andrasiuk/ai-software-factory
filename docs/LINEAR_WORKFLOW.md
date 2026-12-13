@@ -89,6 +89,43 @@ Use `Related to ENG-n` linking where automatic closing would bypass those checks
 The provider's default PR-merge → Done rule must be inspected and changed before
 the pilot if it bypasses acceptance. See [official integration documentation](https://linear.app/docs/github).
 
+## Reconcile an observed merge
+
+Run the [offline reconciliation gate](SDLC.md#ready-to-merge-and-definition-of-done)
+using the retained pre-merge evidence and separate private observations. Follow
+this read-back sequence:
+
+1. Look up the PR by repository ID and PR number after a success, error or
+   timeout. Verify its repository, original head, merge timestamp, method and
+   actual result on `main`. A status of Closed alone proves no merge.
+2. Read the actual result commit and F06 tested checkout tree. Supply the
+   current independently read `main` tip and ancestry when it differs from
+   the result. For a verified rebase, supply `replay` as the provider-linked
+   ordered result commits, each with `sha` and an array of `parents`. The
+   sequence must start on the approved base and end at the published result.
+   Use an absent proof field if the provider cannot establish it.
+3. Independently read the linked Linear issue, stable workspace/team/project
+   and issue IDs, reference with revision, current scope, state and claim.
+   Record the time of each provider read. If Linear is unavailable, supply
+   `linear: null`; `reconciliation_pending` retains any verified MergeReceipt
+   without asserting an issue state.
+4. For a `linear_update` proposal, re-read the exact issue and confirm the
+   proposed revision and `Ready to Merge` state immediately before the single
+   authorized operator update. Read back the issue and rerun reconciliation.
+   A matching Done is a no-op. A Done with missing or contradictory proof is
+   a discrepancy. Keep the existing provider state while investigating.
+5. After a status-write timeout, read back before considering any additional
+   action. Supply `previous_write_unknown: true` while the outcome is
+   unsettled. An observed valid Done completes reconciliation. A continuing
+   unknown outcome stays pending without a write proposal. Recovery never
+   proposes another merge call.
+
+The retained authorization uses the original F07 `merge_plan`, corresponding
+private owner approval and historical preflight timestamp. Keep those inputs
+and the generated MergeReceipt private. A missing original decision or missing
+acceptance stays visible as a discrepancy rather than recreating evidence
+after the fact.
+
 ## Verified native checkpoint — 2026-12-10
 
 The owner installed Linear Code for all current and future organization

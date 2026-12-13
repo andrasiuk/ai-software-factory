@@ -17,6 +17,7 @@ from gates import (
 )
 from handoff_target import inspect_application, resolve_verified_application
 from merge_authorization import AUTHORIZE_MERGE, READY_TO_REQUEST_MERGE
+from merge_reconciliation import RECONCILE_MERGE
 from scope import validate_target
 from select_role import RoleUnavailable, load_registry, resolve
 
@@ -263,6 +264,23 @@ def authorize(snapshot, approval, *, now=None, target=None):
     return result
 
 
+def reconcile(snapshot, observations, *, now=None):
+    """Plan a post-merge reconciliation without an available task checkout."""
+    result = _result('post_merge')
+    if not isinstance(snapshot, dict):
+        result['errors'].append('retained coordinator snapshot must be an object')
+    else:
+        assessment = assess(snapshot.get('evidence'), RECONCILE_MERGE, snapshot.get('scope_context'),
+                            reconciliation=observations, now=now)
+        result.update(assessment)
+    result.setdefault('reconciliation_status', 'discrepancy')
+    if result['action'] == 'propose_linear_update':
+        result['next_step'] = 'Re-read the verified Linear issue, apply the remaining update, and read it back.'
+    elif result['action'] == 'no_op':
+        result['next_step'] = 'Keep the verified merge receipt and existing Done state.'
+    return result
+
+
 def inspect(target, role):
     """Report local pack information without creating an operative proposal."""
     result = _result('application')
@@ -282,6 +300,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--factory', action='store_true', help='Use the central Factory registry (default)')
     mode.add_argument('--target', type=Path, help='Resolve only the app pack at this checkout root')
+    mode.add_argument('--reconcile-merge', type=Path, help='Private retained and post-merge observations')
     parser.add_argument('--inspect-role', help='Inspect an app role locally without a snapshot or a handoff')
     parser.add_argument('--authorize-merge', action='store_true', help='Validate a separate owner merge receipt')
     parser.add_argument('--merge-approval', type=Path, help='Private owner receipt for --authorize-merge')
@@ -291,13 +310,20 @@ def main():
         parser.error('--authorize-merge and --merge-approval must be provided together')
     if args.authorize_merge and (args.snapshot is None or args.inspect_role is not None):
         parser.error('--authorize-merge requires a proposal snapshot')
+    if args.reconcile_merge is not None and (args.snapshot is None or args.inspect_role is not None
+                                             or args.authorize_merge):
+        parser.error('--reconcile-merge requires a retained snapshot and only reconciliation observations')
     mode_name = 'factory' if args.target is None else 'application'
+    if args.reconcile_merge is not None:
+        mode_name = 'post_merge'
     try:
         if args.target is not None and args.inspect_role is not None and args.snapshot is None:
             result = inspect(args.target, args.inspect_role)
         elif args.snapshot is not None and args.inspect_role is None:
             snapshot = read_evidence_json(args.snapshot)
-            if args.authorize_merge:
+            if args.reconcile_merge is not None:
+                result = reconcile(snapshot, read_evidence_json(args.reconcile_merge))
+            elif args.authorize_merge:
                 result = authorize(snapshot, read_evidence_json(args.merge_approval), target=args.target)
             else:
                 result = propose(snapshot, target=args.target)
