@@ -5,11 +5,18 @@
   "observed_at": "",
   "repository": "",
   "worker": "",
+  "session": "",
   "active_claim": null,
   "state": "Ready for Development",
   "dependencies_clear": false,
   "branch": "",
   "head_sha": "",
   "implementation_role": "",
+  "scope_context": {
+    "verified_target": null,
+    "head_sha": "",
+    "scope_description": "",
+    "trusted_approval": null
+  },
   "evidence": {}
 }

@@ -9,8 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from gates import evaluate
-from test_gates import completed_record
+from gates import inspect_history
+from test_gates import archived_record
 from scope import ScopeError, compare_scopes, parse_scope, scope_digest, validate_scope_approval
 
 
@@ -244,14 +244,14 @@ class ScopeTests(unittest.TestCase):
         task_template = (ROOT / "templates/issues/technical-task.md").read_text()
         report_template = json.loads((ROOT / "templates/reports/gate-evidence.json").read_text())
         observation = scope_digest(parse_scope(task_template))
-        self.assertIsNone(report_template["scope_observation"])
-        legacy_evidence = completed_record()
-        expected = evaluate(legacy_evidence, "done")
-        self.assertEqual(expected, [])
+        self.assertEqual(report_template["schema_version"], 2)
+        legacy_evidence = archived_record()
+        expected = inspect_history(legacy_evidence)
+        self.assertFalse(expected["transition_allowed"])
         for value in (None, observation):
             with self.subTest(observation=value):
                 evidence = {**legacy_evidence, "scope_observation": value}
-                self.assertEqual(evaluate(evidence, "done"), expected)
+                self.assertEqual(inspect_history(evidence), expected)
 
     def test_refuses_unusable_approval_and_preserves_input_history(self):
         scope = reference_scope()

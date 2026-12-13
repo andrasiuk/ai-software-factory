@@ -1,12 +1,13 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "issue_id": "",
   "objective": "",
   "repository": "",
   "test_plan": "",
   "requirements_approval": "",
-  "acceptance_criteria": [],
-  "scope_observation": null,
+  "target": null,
+  "approved_scope": null,
+  "scope_digest": null,
   "dependencies_clear": false,
   "architecture_ready": false,
   "blockers": [
@@ -16,6 +17,7 @@
   "head_sha": "",
   "pr_url": "",
   "implementation_worker": "",
+  "implementation_session": "",
   "documentation_updated": false,
   "unresolved_findings": [],
   "tests": {
@@ -27,14 +29,20 @@
     "passed": false,
     "head_sha": "",
     "evidence": "",
-    "worker": ""
+    "worker": "",
+    "session": "",
+    "target": null,
+    "scope_digest": null
   },
   "qa": {
     "passed": false,
     "head_sha": "",
     "evidence": "",
-    "criteria_checked": 0,
-    "worker": ""
+    "worker": "",
+    "session": "",
+    "target": null,
+    "scope_digest": null,
+    "criteria": []
   },
   "merge_approval": {
     "head_sha": "",

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from gates import evaluate, evidence_errors, worker_identity
+from gates import assess, independent_worker, print_result, worker_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 DEVELOPERS = {'backend-developer', 'frontend-developer', 'fullstack-developer', 'devops-engineer'}
@@ -23,6 +23,17 @@ ROUTES = {
     'Done': (None, 'verify_completion'),
     'Blocked': ('project-manager', 'resolve_blocker'),
     'Cancelled': (None, 'no_work'),
+}
+
+
+ENGINEERING_GATES = {
+    'Ready for Development': 'ready',
+    'In Progress': 'ready',
+    'Changes Requested': 'ready',
+    'Code Review': 'review',
+    'QA Testing': 'qa',
+    'Ready to Merge': 'merge',
+    'Done': 'done',
 }
 
 
@@ -57,9 +68,11 @@ def propose(snapshot, now=None, registry=None):
         errors.append('dependencies must be verified clear before progression')
     role, action = ROUTES[state]
     record = snapshot.get('evidence')
-    engineering = state in {'Ready for Development', 'In Progress', 'Changes Requested', 'Code Review', 'QA Testing', 'Ready to Merge', 'Done'}
-    if engineering:
-        errors.extend(evaluate(record, 'ready'))
+    if state in ENGINEERING_GATES:
+        context = snapshot.get('scope_context')
+        assessment = assess(record, ENGINEERING_GATES[state], context)
+        errors.extend(assessment['errors'])
+        result.update({key: value for key, value in assessment.items() if key != 'errors'})
         if isinstance(record, dict) and record.get('repository') != snapshot.get('repository'):
             errors.append('evidence repository mismatch')
         if isinstance(record, dict) and record.get('issue_id') != snapshot.get('issue_id'):
@@ -67,25 +80,19 @@ def propose(snapshot, now=None, registry=None):
         branch = snapshot.get('branch')
         if not isinstance(branch, str) or not branch.strip() or branch in {'main', 'master'}:
             errors.append('task branch required')
-        if not isinstance(snapshot.get('head_sha'), str) or not re.fullmatch(r'[0-9a-f]{40}', snapshot['head_sha']):
+        head = snapshot.get('head_sha')
+        if not isinstance(head, str) or not re.fullmatch(r'[0-9a-f]{40}', head):
             errors.append('exact checkout head required')
+        elif isinstance(context, dict) and head != context.get('head_sha'):
+            errors.append('verified head differs from current checkout')
     if state in {'Ready for Development', 'In Progress', 'Changes Requested'}:
         role = snapshot.get('implementation_role')
         if not isinstance(role, str) or role not in DEVELOPERS:
             errors.append('explicit supported implementation_role required')
-    if state in {'Code Review', 'QA Testing', 'Ready to Merge', 'Done'} and isinstance(record, dict):
-        if record.get('head_sha') != snapshot.get('head_sha'):
-            errors.append('evidence head differs from current checkout')
-        if state in {'Code Review', 'QA Testing'}:
-            worker = worker_identity(snapshot.get('worker'))
-            implementer = worker_identity(record.get('implementation_worker'))
-            if not worker or not implementer or worker == implementer:
-                errors.append('independent worker required for review or QA')
-            kinds = ('tests',) if state == 'Code Review' else ('tests', 'review')
-            for kind in kinds:
-                errors.extend(evidence_errors(record, kind))
-        else:
-            errors.extend(evaluate(record, 'done' if state == 'Done' else 'merge'))
+    if state in {'Code Review', 'QA Testing'} and isinstance(record, dict):
+        if not independent_worker(snapshot.get('worker'), snapshot.get('session'), record,
+                                  after_review=state == 'QA Testing'):
+            errors.append('independent worker and session required for review or QA')
     if errors:
         return result
     registry = registry or json.loads((ROOT / 'agents/registry.yaml').read_text())
@@ -105,12 +112,13 @@ def propose(snapshot, now=None, registry=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('snapshot', type=Path)
+    parser.add_argument('--format', choices=('json', 'text'), default='json')
     args = parser.parse_args()
     try:
         result = propose(json.loads(args.snapshot.read_text()))
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
         result = {'dispatch': False, 'remote_write': False, 'errors': ['Snapshot or registry unavailable; no handoff proposed']}
-    print(json.dumps(result, indent=2))
+    print_result(result, args.format)
     return int(bool(result['errors']))
 
 

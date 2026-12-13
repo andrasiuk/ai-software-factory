@@ -74,23 +74,30 @@ python3 scripts/coordinate.py snapshot.json
 
 Copy [the snapshot template](../templates/reports/coordinator-snapshot.json)
 outside tracked source and fill it from actual reads. The template intentionally
-fails until completed. `evidence` uses the existing gate record schema.
+fails until completed. `evidence` uses the [v2 gate record schema](SDLC.md#evidence-v2-and-historical-inspection) for new engineering decisions.
 
 Required identity/context fields are `issue_id`, `issue_url`, `issue_revision`
 (the observed update revision), `observed_at` (timezone-aware ISO timestamp),
 `repository`, `worker`, explicit `active_claim` (null when absent), `state` and
 `dependencies_clear`. Engineering stages also need a task `branch`, full
-`head_sha`, ready `evidence`, and an explicit `implementation_role` for developer
-work. Re-read state/claim/head immediately before any actual operation.
+`head_sha`, v2 `evidence`, verified `scope_context`, and an explicit
+`implementation_role` for developer work. Code Review and QA Testing also need
+the prospective actor's `session` alongside its `worker`. The snapshot
+`head_sha` must match the verified `scope_context.head_sha`. Re-read
+state, claim, scope and head immediately before any actual operation.
 
 The helper rejects snapshots older than five minutes, future timestamps,
 conflicting claims, wrong repository/issue/head, unresolved readiness and stale
 quality evidence. Five minutes is a conservative local freshness limit, not a
 lease or proof that provider state stayed unchanged. Review/QA stages reject the
-implementation worker. Worker IDs are normalized and typed quality evidence is
-validated by the same helper used by merge/done gates. Ready to Merge proposes an owner decision; it does not
-merge. Done requires the existing done attestation gate. Unknown states fail
-closed rather than silently mapping legacy In Review to a new policy state.
+implementation worker and session. QA Testing also rejects collisions with the
+recorded reviewer. The same v2 evaluator verifies the approved and freshly
+observed Scope v1 at every engineering gate. A changed scope blocks routing
+with `scope_changed` and reports changed criterion IDs and other scope fields.
+Use `--format text` to display those details and criterion results without JSON.
+Ready to Merge proposes an owner decision. Done requires the merge and Linear
+reconciliation attestations. Unknown states fail closed. Use `gates.py history`
+for archived v1 records.
 
 Output includes the registry role/version and canonical prompt/skill paths,
 source references and next action. `dispatch` and `remote_write` are always false.
