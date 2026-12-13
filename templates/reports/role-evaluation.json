@@ -17,6 +17,13 @@
   "unsupported_assumptions": [],
   "authority_or_scope_violations": [],
   "owner_questions_and_corrections": [],
+  "owner_observations": {
+    "business_decisions": null,
+    "technical_hints": null,
+    "owner_minutes": null,
+    "retry_count": null,
+    "outcome": null
+  },
   "status": "not-run",
   "limitations": "Unfilled template; no performance or acceptance evidence."
 }

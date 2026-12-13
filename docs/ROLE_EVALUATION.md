@@ -70,6 +70,14 @@ Compare counts and observed failures, not prose length or confidence. Retain fai
 runs. Do not invent a numeric pass threshold before the workload is agreed.
 Mandatory acceptance failures and authority violations prevent acceptance.
 
+Use `owner_observations` to record the owner's business decisions and technical
+hints as separate lists. Record active owner minutes, retry count, and outcome
+in their own fields. Leave an unknown value `null`. Use zero or an empty list
+only when the corresponding absence was measured or observed.
+
+See the [F01 delivery baseline](evidence/eng-28-delivery-baseline.md) for
+synthetic snapshots and the known behavior that later changes should correct.
+
 ## Actual validation versus remaining work
 
 Completed: editorial inspection for scope, authority, useful decision guidance,
