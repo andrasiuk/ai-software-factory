@@ -36,8 +36,12 @@ exception allowing application developers to bypass readiness.
 ## Structured scope evidence
 
 A Linear description may contain one top-level `factory-scope-v1` JSON fence.
-Use the [technical task template](../templates/issues/technical-task.md) for the
-five required fields `objective`, `in_scope`, `out_of_scope`, `criteria` and
+Start both fence markers at the first column. The reader ignores nested
+examples in lists, quotes, ordinary fenced blocks, and raw HTML. Use complete
+HTML tags on one line and close literal tags and comments before the scope
+fence. Escape markup written as prose. An unclosed literal context hides
+subsequent fences. Use the [technical task template](../templates/issues/technical-task.md)
+for the five required fields `objective`, `in_scope`, `out_of_scope`, `criteria` and
 `decisions`. Each criterion has a stable ID, text and a JSON boolean
 `required`. Keep at least one required criterion and one included scope item.
 Use a concrete decision version such as `ADR-03@v1` or a SHA-256 pin such as

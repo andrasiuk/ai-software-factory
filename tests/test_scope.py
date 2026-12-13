@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import sys
+from textwrap import indent
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -177,6 +178,40 @@ class ScopeTests(unittest.TestCase):
         ]:
             with self.subTest(case=message), self.assertRaisesRegex(ScopeError, message):
                 parse_scope(description)
+
+    def test_ignores_markdown_list_quote_and_raw_html_examples(self):
+        example = reference_scope()
+        example["objective"] = "Illustrative requirements only"
+        block = fence(json.dumps(example))
+        genuine = fence(json.dumps(reference_scope()))
+        examples = {
+            "unordered list": "- Example only\n" + indent(block, "  "),
+            "ordered list": "1. Example only\n" + indent(block, "   "),
+            "quoted example": indent(block, "> "),
+            "longer ordinary fence": "````markdown\n" + block + "````\n",
+            "preformatted markup": '<PRE class="illustration">\n' + block + "</PRE>\n",
+            "HTML comment": "<!--\n" + block + "-->\n",
+            "nested literal markup": "<div>\n\n<pre>\n" + block + "</pre>\n</div>\n",
+            "CDATA": "<![CDATA[\n" + block + "]]>\n",
+            "textarea": "<textarea>\n" + block + "</textarea>\n",
+            "HTML comment inside pre": "<pre>\n<!-- </pre> -->\n" + block + "</pre>\n",
+        }
+        for name, example in examples.items():
+            with self.subTest(case=name):
+                with self.assertRaisesRegex(ScopeError, "no Scope v1 block"):
+                    parse_scope(example)
+                before = parse_scope(example + "\n" + genuine)
+                after = parse_scope(genuine + "\n" + example)
+                self.assertEqual(scope_digest(before)["scope_hash"], REFERENCE_HASH)
+                self.assertEqual(before, after)
+
+    def test_literal_context_without_closing_marker_cannot_supply_a_scope(self):
+        genuine = fence(json.dumps(reference_scope()))
+        for opener in ("<!--", "<pre>", "<pre/>", "<div hidden>", "<![CDATA[", "<style>"):
+            with self.subTest(opener=opener), self.assertRaisesRegex(ScopeError, "no Scope v1 block"):
+                parse_scope(opener + "\n\n" + genuine)
+        with self.assertRaisesRegex(ScopeError, "closing fence must start at the first column"):
+            parse_scope(genuine.removesuffix("```\n") + "  ```\n")
 
     def test_exact_approval_binding_and_copied_approval_refusals(self):
         scope = reference_scope()

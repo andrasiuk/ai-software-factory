@@ -19,7 +19,27 @@ _DIGEST_FIELDS = {"schema_version", "algorithm", "scope_hash"}
 _LINEAR_IDS = ("linear_workspace_id", "linear_team_id", "linear_project_id", "issue_id")
 _TARGET_FIELDS = {"repo_id", "base_ref", *_LINEAR_IDS}
 _APPROVAL_FIELDS = {"target", "scope_digest", "approved_at", "evidence_ref", "revoked"}
-_FENCE_LINE = re.compile(r"^ {0,3}(`{3,}|~{3,})([^\n]*)$", re.MULTILINE)
+_FENCE_LINE = re.compile(r"( {0,3})(`{3,}|~{3,})(.*)")
+_HTML_PREFIX = r"<(?:[!?]|/?[A-Za-z][A-Za-z0-9-]*(?=[ \t\f/>]|$))"
+_HTML_START = re.compile(r"^ {0,3}" + _HTML_PREFIX)
+_HTML_TOKEN_START = re.compile(_HTML_PREFIX)
+_HTML_TAG = re.compile(
+    r"""<(?P<closing>/)?(?P<name>[A-Za-z][A-Za-z0-9-]*)(?=[ \t\f/>])(?:[^<>"']|"[^"]*"|'[^']*')*>"""
+)
+_HTML_LITERAL_ENDS = (
+    ("<!--", re.compile(r"-->")),
+    ("<![CDATA[", re.compile(r"\]\]>")),
+    ("<?", re.compile(r"\?>")),
+    ("<!", re.compile(r">")),
+)
+_HTML_RAW_TEXT_ENDS = {
+    tag: re.compile(r"</" + tag + r"[ \t\f]*>", re.IGNORECASE)
+    for tag in ("script", "style", "textarea")
+}
+_HTML_VOID_TAGS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+    "param", "source", "track", "wbr",
+}
 _DECISION_PIN = re.compile(
     r"[^@\s]+@(?:v?[0-9]+(?:\.[0-9]+)*(?:[-+][A-Za-z0-9.+-]+)?|sha256:[0-9a-f]{64})"
 )
@@ -109,37 +129,114 @@ def _invalid_constant(_value):
     raise ScopeError("Non-JSON constant in the scope block")
 
 
+class _LiteralHTML:
+    """Skip balanced literal HTML and fail closed on ambiguous markup."""
+
+    def __init__(self):
+        self._tags = []
+        self._literal_end = None
+        self._raw_text_end = None
+        self._incomplete_tag = False
+
+    def consume_line(self, line):
+        if self._incomplete_tag:
+            return False
+        position = 0
+        while position < len(line):
+            end = self._raw_text_end or self._literal_end
+            if end is not None:
+                match = end.search(line, position)
+                if match is None:
+                    return False
+                position = match.end()
+                if self._raw_text_end is not None:
+                    self._tags.pop()
+                    self._raw_text_end = None
+                else:
+                    self._literal_end = None
+                continue
+
+            opening = line.find("<", position)
+            if opening < 0:
+                break
+            for prefix, delimiter in _HTML_LITERAL_ENDS:
+                if line.startswith(prefix, opening):
+                    self._literal_end = delimiter
+                    position = opening + len(prefix)
+                    break
+            if self._literal_end is not None:
+                continue
+
+            tag = _HTML_TAG.match(line, opening)
+            if tag is None:
+                if _HTML_TOKEN_START.match(line, opening):
+                    self._incomplete_tag = True
+                    return False
+                position = opening + 1
+                continue
+            name = tag["name"].lower()
+            if tag["closing"]:
+                if self._tags and self._tags[-1] == name:
+                    self._tags.pop()
+            elif name not in _HTML_VOID_TAGS:
+                self._tags.append(name)
+                self._raw_text_end = _HTML_RAW_TEXT_ENDS.get(name)
+            position = tag.end()
+        return not self._tags and self._literal_end is None
+
+
 def _scope_block(description):
     if not isinstance(description, str) or len(description) > _MAX_DESCRIPTION_CHARS:
         raise ScopeError("Description must be text of at most 262144 characters")
-    description = _lines(description)
+
+    literal = None
     delimiter = None
-    body_start = None
+    scope_lines = None
     body = None
-    for fence in _FENCE_LINE.finditer(description):
-        marker, info = fence.groups()
-        info = info.strip()
-        if delimiter is not None:
-            if info or marker[0] != delimiter[0] or len(marker) < len(delimiter):
-                continue
-            delimiter = None
-            if body_start is not None:
-                body = description[body_start:fence.start()]
-                body_start = None
+    for line in _lines(description).split("\n"):
+        if literal is not None:
+            if literal.consume_line(line):
+                literal = None
             continue
 
+        fence = _FENCE_LINE.fullmatch(line)
+        if delimiter is not None:
+            if fence:
+                indentation, marker, info = fence.groups()
+                if not info.strip() and marker[0] == delimiter[0] and len(marker) >= len(delimiter):
+                    delimiter = None
+                    if scope_lines is not None:
+                        if indentation:
+                            raise ScopeError("Scope v1 closing fence must start at the first column")
+                        body = "\n".join(scope_lines)
+                        scope_lines = None
+                    continue
+            if scope_lines is not None:
+                scope_lines.append(line)
+            continue
+
+        if _HTML_START.match(line):
+            literal = _LiteralHTML()
+            if literal.consume_line(line):
+                literal = None
+            continue
+        if not fence:
+            continue
+
+        indentation, marker, info = fence.groups()
+        info = info.strip()
         # A backtick fence cannot have a backtick in its info string.
         if marker[0] == "`" and "`" in info:
             continue
         delimiter = marker
-        if info.startswith("factory-scope-"):
+        if not indentation and info.startswith("factory-scope-"):
             if info != SCOPE_FENCE:
                 raise ScopeError("Unsupported scope fence version")
             if body is not None:
                 raise ScopeError("Description contains more than one scope block")
-            body_start = fence.end() + 1
+            scope_lines = []
 
-    if body_start is not None:
+    if scope_lines is not None:
         raise ScopeError("Scope v1 fence is not closed")
     if body is None:
         raise ScopeError("Description has no Scope v1 block")

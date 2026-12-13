@@ -2,7 +2,7 @@
 
 ## Title
 
-<Concise outcome; use the actual Linear ID only after creation.>
+State the concise outcome. Use the actual Linear ID only after creation.
 
 Specify the existing component/interface, concrete change and relevant repository test commands. Resolve design decisions before Ready.
 
@@ -51,8 +51,8 @@ Observable criteria with normal, boundary and failure examples where relevant.
 
 ## Scope v1
 
-Add one top-level `factory-scope-v1` JSON fence when recording structured scope.
-Replace the sample before asking for approval. Keep the approved criteria,
+Place both markers of the top-level `factory-scope-v1` JSON fence at the first
+column. Replace the sample before asking for approval. Keep the approved criteria,
 scope boundaries, and pinned decisions inside the fence. Status, assignee, and
 approval provenance belong outside it. See [the scope contract](../../docs/SDLC.md#structured-scope-evidence).
 
