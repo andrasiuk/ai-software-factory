@@ -161,6 +161,43 @@ validator together while retaining the existing `validate` job and read-only
 permissions. A prior workflow cannot produce F06 evidence. Keep the new
 readiness decision pending if a rollback leaves the link unverified.
 
+## Validate one owner-authorized merge
+
+`ready_to_request_merge` uses current scope, independent Review/QA and the
+verified PR run to prepare an owner decision. The F06 PR section uses this
+readiness result. Ordinary readiness and summary flows do not read the
+[private owner receipt](../templates/reports/merge-approval.json).
+
+After the owner explicitly approves one PR at its concrete base and head,
+the operator verifies the decision and checks for revocation in the trusted
+coordination channel. Store the separate receipt outside the checkout.
+Set `schema_version` to `1`, `decision` to `approve_merge`, and `revoked`
+to `false` only after that verification. The evidence reference identifies
+the concrete merge decision separately from the scope approval. Use the same
+verified repository, stable task target, `main` base ref, base and head SHAs,
+PR number and scope digest that were presented to the owner.
+
+Re-read provider facts after the decision and use the exact same observations
+for the existing private context and these additional fields:
+
+| Context field | Independently observed value |
+| --- | --- |
+| `pr_evidence.pr.draft`, `pr_evidence.pr.merged`, `pr_evidence.pr.mergeable` | Boolean values from the same GitHub PR read as the head, base and state. A null mergeability value is unresolved. |
+| `merge_observation.github_observed_at`, `merge_observation.linear_observed_at` | Timezone-aware ISO 8601 timestamps for the GitHub and Linear reads, no older than five minutes. |
+| `merge_observation.linear_status`, `merge_observation.claim_conflict` | Actual current task status and whether a conflicting claim exists, from the same Linear read as the task reference and target. |
+| `merge_observation.operator_route` | `{"name":"github_merge_pull_request","expected_head_sha_supported":true}` when the trusted operator verified the permitted connector route and its expected-head support. |
+
+An authorized result produces one offline plan for the operator. Keep the
+plan and receipt private. At a separately authorized invocation, re-read
+the target base and head immediately before submitting. If the operation
+has changed or the client's expected-head support is unavailable, stop
+and refresh the evidence. Use the plan's original `expected_head_sha`
+for the connector input, which maps to `sha` in the
+[GitHub merge REST API](https://docs.github.com/en/rest/pulls/pulls#merge-a-pull-request).
+The API checks the head on submission. The operator's base check is a
+separate read. A `409` requires a fresh read without a retry or SHA
+substitution. Tests model this with an offline fake transport.
+
 ## Publication safety
 
 Follow [the security policy](SECURITY.md#before-every-publication-including-connector-writes)

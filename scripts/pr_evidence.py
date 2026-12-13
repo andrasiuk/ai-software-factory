@@ -346,14 +346,15 @@ def _identity_lines(ci, source):
 def render_section(record, context, *, previous=""):
     """Render a public projection of the current bound scope and quality inputs."""
     from gates import _quality_errors, assess
+    from merge_authorization import READY_TO_REQUEST_MERGE
 
     candidate, observed = _mapping(record), _mapping(context)
     ready = assess(candidate, "ready", observed)
     if ready["errors"]:
         raise ValueError("Current approved scope and target are required for a PR summary")
     qa_result = assess(candidate, "qa", observed)
-    merge = assess(candidate, "merge", observed)
-    ci = merge["pr_evidence"]
+    readiness = assess(candidate, READY_TO_REQUEST_MERGE, observed)
+    ci = readiness["pr_evidence"]
     source = _mapping(observed.get("pr_evidence"))
     if not ci["repository"] or not ci["pr_number"] or any(
         item.startswith("PR URL ") or item.startswith("observed PR differs")
@@ -396,7 +397,7 @@ def render_section(record, context, *, previous=""):
     qa_errors = set(_quality_errors(candidate, "qa")) - {"qa: passing result required"}
     current_qa = not qa_errors and ci["status"] == "pass"
     criterion_status = {
-        row["id"]: row["status"] for row in merge.get("qa", {}).get("criteria", []) if current_qa
+        row["id"]: row["status"] for row in readiness.get("qa", {}).get("criteria", []) if current_qa
     }
     # Criterion IDs come from the already validated approved scope. Free-text QA
     # reasons, issue details, worker names, and evidence references are private.
@@ -410,7 +411,7 @@ def render_section(record, context, *, previous=""):
         lines.append(f"  - `{label}`: {criterion_status.get(criterion, 'pending')}")
     findings = candidate.get("unresolved_findings")
     lines.append(f"- Open findings: {len(findings) if isinstance(findings, list) else 'unknown'}")
-    lines.append("- Pending decision: owner merge decision" if not merge["errors"]
+    lines.append("- Pending decision: owner merge decision" if readiness["ready_to_request_merge"]
                  else "- Pending decision: current CI, independent review and acceptance evidence")
     history = _history(source, ci, previous)
     if history:

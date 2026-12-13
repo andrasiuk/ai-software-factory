@@ -16,6 +16,7 @@ from gates import (
     worker_identity,
 )
 from handoff_target import inspect_application, resolve_verified_application
+from merge_authorization import AUTHORIZE_MERGE, READY_TO_REQUEST_MERGE
 from scope import validate_target
 from select_role import RoleUnavailable, load_registry, resolve
 
@@ -44,7 +45,7 @@ ENGINEERING_GATES = {
     'Changes Requested': 'ready',
     'Code Review': 'review',
     'QA Testing': 'qa',
-    'Ready to Merge': 'merge',
+    'Ready to Merge': READY_TO_REQUEST_MERGE,
     'Done': 'done',
 }
 NEXT_STEP = 'Refresh the verified facts, resolve the reported problem, then retry.'
@@ -56,7 +57,7 @@ GIT_REF = re.compile(r'[a-zA-Z0-9_][a-zA-Z0-9_./-]*')
 
 def _result(mode):
     return {'schema_version': 1, 'dispatch': False, 'remote_write': False,
-            'target_mode': mode, 'action': 'refresh_or_resolve', 'role': None,
+            'target_mode': mode, 'action': 'refresh_or_resolve', 'role': None, 'authorized': False,
             'errors': [], 'next_step': NEXT_STEP}
 
 
@@ -140,7 +141,6 @@ def propose(snapshot, now=None, registry=None, *, target=None):
     """Return a non-authorizing proposal. Snapshot truth needs live verification."""
     result = _result('factory' if target is None else 'application')
     errors = result['errors']
-    errors = result['errors']
     if not isinstance(snapshot, dict):
         errors.append('snapshot must be an object')
         return result
@@ -187,7 +187,8 @@ def propose(snapshot, now=None, registry=None, *, target=None):
         context = snapshot.get('scope_context')
         assessment = assess(record, ENGINEERING_GATES[state], context)
         errors.extend(assessment['errors'])
-        result.update({key: value for key, value in assessment.items() if key != 'errors'})
+        result.update({key: value for key, value in assessment.items()
+                       if key not in ('errors', READY_TO_REQUEST_MERGE)})
         if target is not None and 'qa' in result:
             for criterion in result['qa']['criteria']:
                 criterion.pop('reason', None)
@@ -237,6 +238,28 @@ def propose(snapshot, now=None, registry=None, *, target=None):
             action = 'contact_external_coordinator'
             next_step = 'Contact the external coordinator approved for this application.'
     result.update(action=action, source=source, next_step=next_step)
+    if state == 'Ready to Merge':
+        result[READY_TO_REQUEST_MERGE] = True
+    return result
+
+
+def authorize(snapshot, approval, *, now=None, target=None):
+    """Prepare an offline operation plan only after a normal merge-ready proposal."""
+    now = datetime.now(timezone.utc) if now is None else now
+    result = propose(snapshot, now=now, target=target)
+    if result['errors']:
+        return result
+    if result.get(READY_TO_REQUEST_MERGE) is not True:
+        result['errors'].append('a current Ready to Merge proposal is required')
+    else:
+        assessment = assess(snapshot['evidence'], AUTHORIZE_MERGE, snapshot['scope_context'],
+                            merge_approval=approval, now=now)
+        result['errors'].extend(assessment['errors'])
+        if assessment['authorized']:
+            result.update(action='prepare_merge_operation', authorized=True, merge_plan=assessment['merge_plan'],
+                          next_step='Return the plan to the operator for a final base and head read-back.')
+            return result
+    result.update(action='refresh_or_resolve', next_step=NEXT_STEP)
     return result
 
 
@@ -260,14 +283,24 @@ def main():
     mode.add_argument('--factory', action='store_true', help='Use the central Factory registry (default)')
     mode.add_argument('--target', type=Path, help='Resolve only the app pack at this checkout root')
     parser.add_argument('--inspect-role', help='Inspect an app role locally without a snapshot or a handoff')
+    parser.add_argument('--authorize-merge', action='store_true', help='Validate a separate owner merge receipt')
+    parser.add_argument('--merge-approval', type=Path, help='Private owner receipt for --authorize-merge')
     parser.add_argument('--format', choices=('json', 'text'), default='json')
     args = parser.parse_args()
+    if args.authorize_merge != (args.merge_approval is not None):
+        parser.error('--authorize-merge and --merge-approval must be provided together')
+    if args.authorize_merge and (args.snapshot is None or args.inspect_role is not None):
+        parser.error('--authorize-merge requires a proposal snapshot')
     mode_name = 'factory' if args.target is None else 'application'
     try:
         if args.target is not None and args.inspect_role is not None and args.snapshot is None:
             result = inspect(args.target, args.inspect_role)
         elif args.snapshot is not None and args.inspect_role is None:
-            result = propose(read_evidence_json(args.snapshot), target=args.target)
+            snapshot = read_evidence_json(args.snapshot)
+            if args.authorize_merge:
+                result = authorize(snapshot, read_evidence_json(args.merge_approval), target=args.target)
+            else:
+                result = propose(snapshot, target=args.target)
         else:
             result = _result(mode_name)
             result['errors'].append('provide a snapshot for a proposal or --target with --inspect-role for local inspection')

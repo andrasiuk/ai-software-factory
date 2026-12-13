@@ -24,7 +24,8 @@
     "head_sha": "",
     "scope_description": "",
     "trusted_approval": null,
-    "pr_evidence": null
+    "pr_evidence": null,
+    "merge_observation": null
   },
   "evidence": {}
 }
