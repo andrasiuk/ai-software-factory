@@ -13,5 +13,8 @@ Run `python3 scripts/check.py` with Python 3.11+. No dependencies are required b
 the scaffold; select an application stack only after the design is approved.
 
 The selected role pack under `.factory/` and `.agents/skills/` is a managed,
-pinned snapshot. See `.factory/manifest.json`; update from the central factory
-installer and do not edit managed prompt files locally.
+pinned snapshot. See `.factory/manifest.json` for the installed roles and their
+order and `.factory/project.json` for the bootstrap profile. The `managed`
+profile includes Project Manager for default role selection. For a pack without
+Project Manager, select an installed role explicitly. Update the pack from the
+central installer using its original ordered role list.
