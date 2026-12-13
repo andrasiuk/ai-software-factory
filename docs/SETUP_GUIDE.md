@@ -76,15 +76,24 @@ local presence alone is insufficient. Preserve the manual fallback.
 ```bash
 python3 scripts/check.py
 python3 scripts/bootstrap_project.py --name my-app --target /path/to/new/my-app
-python3 scripts/install_skills.py --target /path/to/existing/project --roles code-reviewer qa-engineer
+python3 scripts/bootstrap_project.py --name worker-app --target /path/to/new/worker-app --profile worker-only
+python3 scripts/bootstrap_project.py --name review-app --target /path/to/new/review-app --roles code-reviewer qa-engineer
 ```
+
+The default `managed` profile installs Project Manager, Business Analyst, Tech
+Lead, Full-stack Developer, Code Reviewer and QA Engineer in that order. Choose
+`--profile worker-only` for the same ordered set without Project Manager. Choose
+`--roles` to install your own ordered list. Use either `--profile` or `--roles`.
+The scaffold records `managed`, `worker-only`, or `custom` in
+`.factory/project.json` under `role_profile`.
 
 Bootstrap requires an absent target and existing parent. It creates local files
 only. Fill `.factory/project.json` with the actual central/public repo, Linear
 Project and environment links, then approve project-specific product, business,
-architecture and test documents. It intentionally fails until product tests exist.
-Install/update selected skills using the same ordered role list; conflicts or
-role-set migrations require an explicit reviewed change, never silent overwrites.
+architecture and test documents. The application check fails until product tests
+exist. Update an existing pack with its original ordered role list using
+`scripts/install_skills.py --target <existing-project> --roles <role-id> ...`.
+Role-set migrations and conflicts require an explicit reviewed change.
 
 Prompt Engineer requires the owner's existing Lyra installation in the executing
 environment. The public factory records this dependency but never copies or

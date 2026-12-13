@@ -1,12 +1,14 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 from bootstrap_project import bootstrap
 from install_skills import install, safe_path
 
@@ -16,6 +18,71 @@ class InstallationTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+
+    def run_bootstrap(self, target, *options, source=ROOT):
+        return subprocess.run(
+            [sys.executable, str(source / "scripts/bootstrap_project.py"),
+             "--target", str(target), "--name", target.name, *options],
+            capture_output=True, text=True,
+        )
+
+    def test_bootstrap_profiles_record_metadata_and_preserve_order(self):
+        worker_roles = ["business-analyst", "tech-lead", "fullstack-developer",
+                        "code-reviewer", "qa-engineer"]
+        managed_roles = ["project-manager", *worker_roles]
+        custom_roles = ["qa-engineer", "code-reviewer"]
+        cases = [
+            ("default-app", [], "managed", managed_roles),
+            ("managed-app", ["--profile", "managed"], "managed", managed_roles),
+            ("worker-app", ["--profile", "worker-only"], "worker-only", worker_roles),
+            ("custom-app", ["--roles", *custom_roles], "custom", custom_roles),
+        ]
+        for name, options, profile, roles in cases:
+            with self.subTest(name=name):
+                target = self.root / name
+                result = self.run_bootstrap(target, *options)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                metadata = json.loads((target / ".factory/project.json").read_text())
+                registry = json.loads((target / ".factory/registry.json").read_text())
+                manifest = json.loads((target / ".factory/manifest.json").read_text())
+                self.assertEqual(metadata["role_profile"], profile)
+                self.assertEqual(registry["schema_version"], 2)
+                self.assertEqual([role["id"] for role in registry["roles"]], roles)
+                self.assertEqual(manifest["roles"], roles)
+                self.assertNotIn(".factory/project.json", manifest["files"])
+                self.assertNotIn("owner_roles", registry)
+                self.assertEqual(registry["external_dependencies"], [])
+                self.assertFalse(any("lyra" in path or "ai-systems-architect" in path
+                                     for path in manifest["files"]))
+
+    def test_bootstrap_rejects_invalid_or_conflicting_profile_options_before_writes(self):
+        target = self.root / "sample"
+        for options in (["--profile", "unknown"],
+                        ["--profile", "worker-only", "--roles", "qa-engineer"]):
+            with self.subTest(options=options):
+                result = self.run_bootstrap(target, *options)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(list(self.root.iterdir()), [])
+        with self.assertRaisesRegex(ValueError, "profile must be managed or worker-only"):
+            bootstrap(target, target.name, profile="")
+        with self.assertRaisesRegex(ValueError, "mutually exclusive"):
+            bootstrap(target, target.name, ["qa-engineer"], profile="worker-only")
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_bootstrap_refuses_disabled_role_and_removes_its_staging_directory(self):
+        source = self.root / "factory-source"
+        for directory in ("agents", "scripts", "templates/project"):
+            shutil.copytree(ROOT / directory, source / directory,
+                            ignore=shutil.ignore_patterns("__pycache__"))
+        registry_path = source / "agents/registry.yaml"
+        registry = json.loads(registry_path.read_text())
+        next(role for role in registry["roles"] if role["id"] == "project-manager")["enabled"] = False
+        registry_path.write_text(json.dumps(registry))
+        target = self.root / "sample"
+        result = self.run_bootstrap(target, source=source)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("disabled role cannot be installed", result.stderr)
+        self.assertEqual(list(self.root.iterdir()), [source])
 
     def test_selected_pack_and_hashes(self):
         manifest = install(self.root, ["code-reviewer"])
@@ -103,9 +170,36 @@ class InstallationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             install(self.root, ["qa-engineer"])
 
-    def test_bootstrap_refuses_existing_target(self):
-        with self.assertRaises(ValueError):
-            bootstrap(self.root, "sample", ["code-reviewer"])
+    def test_bootstrap_refuses_existing_target_without_mutating_it(self):
+        target = self.root / "sample"
+        target.mkdir()
+        owned_file = target / "project.txt"
+        owned_file.write_text("Existing project data.")
+        result = self.run_bootstrap(target)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("target already exists", result.stderr)
+        self.assertEqual(list(self.root.iterdir()), [target])
+        self.assertEqual(list(target.iterdir()), [owned_file])
+        self.assertEqual(owned_file.read_text(), "Existing project data.")
+
+    def test_legacy_worker_pack_update_keeps_role_order_and_project_files(self):
+        target = bootstrap(self.root / "sample", "sample", profile="worker-only")
+        metadata_path = target / ".factory/project.json"
+        metadata = json.loads(metadata_path.read_text())
+        metadata.pop("role_profile")
+        metadata_path.write_text(json.dumps(metadata))
+        manifest = json.loads((target / ".factory/manifest.json").read_text())
+        roles = manifest["roles"]
+        before = {p.relative_to(target): p.read_bytes() for p in target.rglob("*") if p.is_file()}
+        self.assertEqual(install(target, roles), manifest)
+        self.assertEqual({p.relative_to(target): p.read_bytes() for p in target.rglob("*")
+                          if p.is_file()}, before)
+        for changed in (roles[::-1], ["project-manager", *roles]):
+            with self.subTest(changed=changed):
+                with self.assertRaisesRegex(ValueError, "same role selection"):
+                    install(target, changed)
+                self.assertEqual({p.relative_to(target): p.read_bytes() for p in target.rglob("*")
+                                  if p.is_file()}, before)
 
     def test_bootstrap_is_portable_and_empty_tests_fail(self):
         target = bootstrap(self.root / "sample", "sample", ["code-reviewer"])

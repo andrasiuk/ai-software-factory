@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import select_role
+from bootstrap_project import bootstrap
 from install_skills import build_pack, install
 from select_role import digest, registry_errors, resolve
 
@@ -220,6 +221,22 @@ class RoleSelectionTests(unittest.TestCase):
         self.assertFalse(any('ai-systems-architect' in str(p) for p in self.target.rglob('*')))
         with self.assertRaises(ValueError):
             build_pack(['ai-systems-architect'])
+
+    def test_bootstrap_role_profiles_use_pinned_application_selection(self):
+        managed = bootstrap(self.target / 'managed-app', 'managed-app')
+        worker_only = bootstrap(self.target / 'worker-app', 'worker-app', profile='worker-only')
+        selected = resolve(managed)
+        self.assertEqual(selected['role_id'], 'project-manager')
+        self.assertEqual(selected['checkpoint']['registry'], '.factory/registry.json')
+        manifest = json.loads((managed / '.factory/manifest.json').read_text())
+        self.assertEqual(selected['checkpoint']['instruction_sha256'],
+                         {path: manifest['files'][path] for path in selected['instructions']})
+        with self.assertRaisesRegex(ValueError, 'role unavailable'):
+            resolve(worker_only)
+        self.assertEqual(resolve(worker_only, 'QA')['role_id'], 'qa-engineer')
+        for target in (managed, worker_only):
+            with self.subTest(target=target.name), self.assertRaisesRegex(ValueError, 'role unavailable'):
+                resolve(target, 'CTO')
 
     def test_existing_managed_pack_updates_without_new_files_or_role_bytes(self):
         roles = ['project-manager', 'qa-engineer']

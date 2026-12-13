@@ -1,5 +1,6 @@
 {
   "project": "{{PROJECT_NAME}}",
+  "role_profile": null,
   "factory_repository_url": null,
   "repository_url": null,
   "linear_project_url": null,
