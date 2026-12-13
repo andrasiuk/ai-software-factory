@@ -23,7 +23,8 @@
     },
     "head_sha": "",
     "scope_description": "",
-    "trusted_approval": null
+    "trusted_approval": null,
+    "pr_evidence": null
   },
   "evidence": {}
 }

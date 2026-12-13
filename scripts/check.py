@@ -2,12 +2,15 @@
 """Validate infrastructure contracts and run offline behavioral tests."""
 import ast
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tomllib
+import unittest
 from urllib.parse import unquote
+from ci_evidence import capture, run_tests
 from publication_guard import scan
 from select_role import registry_errors, resolve
 
@@ -27,8 +30,8 @@ def workflow_errors(document):
     if document.get("permissions") != {"contents": "read"}:
         errors.append("CI token permissions too broad")
     jobs = document.get("jobs")
-    if not isinstance(jobs, dict) or not jobs:
-        return errors + ["nonempty jobs required"]
+    if not isinstance(jobs, dict) or set(jobs) != {"validate"}:
+        return errors + ["one validate job required"]
     for job in jobs.values():
         if not isinstance(job, dict):
             errors.append("job must be an object")
@@ -47,9 +50,18 @@ def workflow_errors(document):
             errors.append("CI must fail when execution is not approved")
         if job.get("continue-on-error"):
             errors.append("required CI must not ignore failure")
-        if not any(isinstance(step, dict) and step.get("run") == "python3 scripts/check.py"
-                   and "if" not in step and not step.get("continue-on-error") for step in steps):
-            errors.append("required offline validation must execute and propagate failure")
+        checkout = [step for step in steps if isinstance(step, dict) and step.get("name") == "Checkout reviewed revision"]
+        if (len(checkout) != 1 or checkout[0].get("with") != {"persist-credentials": False}
+                or not isinstance(checkout[0].get("uses"), str)
+                or not re.fullmatch(r"actions/checkout@[a-f0-9]{40}", checkout[0]["uses"])
+                or "if" in checkout[0] or checkout[0].get("continue-on-error")):
+            errors.append("required pinned checkout must execute without persisting credentials")
+        validation = [step for step in steps if isinstance(step, dict) and step.get("name") == "Validate offline"]
+        if len(validation) != 1 or validation[0] != {
+            "name": "Validate offline", "run": "python3 scripts/check.py",
+            "env": {"FACTORY_CI_EVIDENCE": "1"},
+        }:
+            errors.append("required offline validation must execute, emit evidence, and propagate failure")
         for step in steps:
             if not isinstance(step, dict):
                 errors.append("step must be an object")
@@ -185,6 +197,12 @@ def validate(root=ROOT):
 
 def main():
     try:
+        observed = capture(ROOT)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
+        print("CI checkout or validation evidence unavailable; validation refused.", file=sys.stderr)
+        return 1
+    os.environ.pop("FACTORY_CI_EVIDENCE", None)
+    try:
         _, findings = scan(ROOT)
     except (OSError, ValueError, UnicodeError):
         print('Publication inventory unavailable; validation refused.', file=sys.stderr)
@@ -197,7 +215,12 @@ def main():
         print("\n".join(errors), file=sys.stderr)
         return 1
     print("Structure, configuration, prompt versions, links and Python syntax: PASS", flush=True)
-    return subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], cwd=ROOT).returncode
+    try:
+        suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
+        return run_tests(suite, observed, "No passing Factory tests executed")
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
+        print("CI checkout or validation evidence unavailable; validation refused.", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

@@ -152,13 +152,19 @@ class CiExecutionTests(unittest.TestCase):
         self.assertTrue(workflow_errors(config))
 
     def test_validation_cannot_be_removed_skipped_or_ignored(self):
-        for change in ('remove', 'skip', 'ignore'):
+        for change in ('remove', 'skip', 'ignore', 'remove evidence switch', 'alternate checkout', 'alternate job'):
             config = json.loads((ROOT / ".github/workflows/validate.yml").read_text())
             steps = config['jobs']['validate']['steps']
             if change == 'remove':
                 steps.pop()
             elif change == 'skip':
                 steps[-1]['if'] = 'false'
-            else:
+            elif change == 'ignore':
                 steps[-1]['continue-on-error'] = True
+            elif change == 'remove evidence switch':
+                steps[-1].pop('env')
+            elif change == 'alternate checkout':
+                steps[1]['with']['ref'] = 'another-revision'
+            else:
+                config['jobs']['alternate'] = config['jobs'].pop('validate')
             self.assertTrue(workflow_errors(config))

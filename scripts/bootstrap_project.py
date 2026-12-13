@@ -47,7 +47,8 @@ def bootstrap(target, name, roles=None, *, profile=None):
     with tempfile.TemporaryDirectory(prefix="factory-scaffold-", dir=target.parent) as temp:
         staging = Path(temp) / "project"
         shutil.copytree(ROOT / "templates/project", staging)
-        shutil.copyfile(ROOT / "scripts/publication_guard.py", staging / "scripts/publication_guard.py")
+        for support_file in ("publication_guard.py", "ci_evidence.py"):
+            shutil.copyfile(ROOT / "scripts" / support_file, staging / "scripts" / support_file)
         for path in staging.rglob("*"):
             if path.is_file():
                 path.write_text(path.read_text().replace("{{PROJECT_NAME}}", name))

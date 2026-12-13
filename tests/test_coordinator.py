@@ -14,7 +14,9 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from coordinate import propose
 from install_skills import install
 import select_role
-from test_gates import approved_scope, archived_record, completed_record, description, scope_context
+from test_gates import (
+    RUN, approved_scope, archived_record, completed_record, description, pr_observation, scope_context,
+)
 
 NOW = datetime(2026, 12, 10, 10, tzinfo=timezone.utc)
 
@@ -228,10 +230,12 @@ class ApplicationCoordinatorTests(unittest.TestCase):
         stable = context['verified_target']
         stable['linear_project_id'] = f'00000000-0000-4000-8000-{project_number:012d}'
         membership = {key: value for key, value in stable.items() if key not in ('base_ref', 'repo_id')}
-        context.update(head_sha=head, task_reference=reference)
+        context.update(head_sha=head, task_reference=reference, pr_evidence=pr_observation(head))
         context['trusted_approval']['target'] = deepcopy(stable)
         record = data['evidence']
-        record.update(repository=repository, head_sha=head, target=deepcopy(stable))
+        record.update(repository=repository, head_sha=head, target=deepcopy(stable),
+                      pr_url=f'https://github.com/{repository}/pull/1')
+        record['tests']['evidence'] = f'https://github.com/{repository}/actions/runs/{RUN}'
         for kind in ('tests', 'review', 'qa', 'merge_approval'):
             record[kind]['head_sha'] = head
         for kind in ('review', 'qa'):
