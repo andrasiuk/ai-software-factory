@@ -213,13 +213,14 @@ class ApplicationCoordinatorTests(unittest.TestCase):
         app.mkdir()
         repository = f'example-org/synthetic-{name}'
         origin = f'https://github.com/{repository}.git'
-        self.git(app, 'init', '--quiet')
+        self.git(app, 'init', '--quiet', '--initial-branch=main')
         self.git(app, 'remote', 'add', 'origin', origin)
         self.git(app, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test',
                  'commit', '--quiet', '--allow-empty', '-m', 'Synthetic checkout')
         install(app, roles)
         (app / '.factory/project.json').write_text('{"display_name": "Shared Fixture Project"}')
         data = snapshot()
+        self.git(app, 'switch', '--quiet', '-c', data['branch'])
         head = self.git(app, 'rev-parse', 'HEAD')
         data.update(head_sha=head, repository=repository, issue_url='https://linear.app/fixture/issue/TEST-1/fixture')
         reference = {field: data[field] for field in ('repository', 'issue_id', 'issue_url', 'issue_revision')}
@@ -290,6 +291,43 @@ class ApplicationCoordinatorTests(unittest.TestCase):
         self.assertNotIn('application_binding', local)
         self.assertNotIn('checkout_id', local)
         self.assertNotIn('manifest_sha256', local)
+
+    def test_application_developer_cli_requires_the_checked_out_task_branch(self):
+        state_actions = {
+            'Ready for Development': 'prepare_implementation_handoff',
+            'In Progress': 'resume_implementation',
+            'Changes Requested': 'address_findings',
+        }
+        task_branch = self.data['branch']
+        head = self.data['head_sha']
+        self.git(self.app, 'branch', 'codex/other-task', head)
+        for state, action in state_actions.items():
+            path = self.file({**self.data, 'state': state})
+            for other in ('main', 'codex/other-task', '--detach'):
+                with self.subTest(state=state, checkout=other):
+                    target = (other, head) if other == '--detach' else (other,)
+                    self.git(self.app, 'switch', '--quiet', *target)
+                    self.assertEqual(self.git(self.app, 'rev-parse', 'HEAD'), head)
+                    result = self.cli('--target', '.', path, cwd=self.app, status=1)
+                    self.assertEqual(result['action'], 'refresh_or_resolve')
+                    self.assertIsNone(result['role'])
+                    self.assertNotIn('source', result)
+                    self.assertIn('application checkout must be on the verified task branch', result['errors'])
+            self.git(self.app, 'switch', '--quiet', task_branch)
+            result = self.cli('--target', '.', path, cwd=self.app)
+            self.assertEqual(result['action'], action)
+            self.assertEqual(result['source']['branch'], task_branch)
+            self.assertEqual(result['source']['head_sha'], head)
+
+    def test_application_review_and_qa_cli_accept_detached_verified_head(self):
+        head = self.data['head_sha']
+        self.git(self.app, 'switch', '--quiet', '--detach', head)
+        for state, action in [('Code Review', 'independent_review'), ('QA Testing', 'independent_acceptance')]:
+            with self.subTest(state=state):
+                path = self.file({**self.data, 'state': state})
+                result = self.cli('--target', '.', path, cwd=self.app)
+                self.assertEqual(result['action'], action)
+                self.assertEqual(result['source']['head_sha'], head)
 
     def test_factory_mode_and_application_pack_do_not_share_roles(self):
         worker_app, worker_data = self.application('workers', ['qa-engineer'])

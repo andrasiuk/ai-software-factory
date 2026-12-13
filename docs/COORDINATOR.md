@@ -120,8 +120,12 @@ Use the canonical app checkout; path aliases using symlinks are refused.
 The helper checks its exact Git root, fetch and push origin, and the selected
 manifest, registry and instruction pins. Engineering proposals also compare
 the current checkout head to the attested head and require F03's verified
-target and task reference to match the application observations. Project
-display names and the readable issue key can help locate the right records.
+target and task reference to match the application observations. Application
+developer proposals also require the checked-out local branch to match the
+snapshot task branch. Switch to that branch before requesting a developer
+handoff. Independent review and QA can use a detached checkout at the verified
+head. Project display names and the readable issue key can help locate the
+right records.
 Use stable IDs and actual issue membership for the binding comparison.
 
 Keep actual bindings and snapshots outside the repository. When any live fact

@@ -21,6 +21,7 @@ from select_role import RoleUnavailable, load_registry, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 DEVELOPERS = {'backend-developer', 'frontend-developer', 'fullstack-developer', 'devops-engineer'}
+DEVELOPER_STATES = {'Ready for Development', 'In Progress', 'Changes Requested'}
 ROUTES = {
     'Backlog': ('business-analyst', 'clarify_scope'),
     'Analysis': ('business-analyst', 'prepare_requirements'),
@@ -110,10 +111,15 @@ def _application_handoff(target, snapshot, source, role):
             raise ValueError('verified head differs from current checkout')
 
     facts = {key: observed[key] for key in ('target', 'issue_membership')}
+    branch = None
+    if snapshot['state'] in DEVELOPER_STATES:
+        branch = source['branch']
+        if not isinstance(branch, str) or not branch:
+            raise ValueError('task branch required')
     external_pm = False
     try:
         selected = resolve_verified_application(target, role, approved=binding['approved'], observed=facts,
-                                                expected_head=head)
+                                                expected_head=head, expected_branch=branch)
     except RoleUnavailable:
         if role != 'project-manager':
             raise ValueError('role is unavailable in the application pack; resolve with the project coordinator') from None
@@ -165,7 +171,7 @@ def propose(snapshot, now=None, registry=None, *, target=None):
     role, action = ROUTES[state]
     record = snapshot.get('evidence')
     source = {key: snapshot.get(key) for key in (*TASK_REFERENCE_FIELDS, 'observed_at', 'branch', 'head_sha')}
-    if state in {'Ready for Development', 'In Progress', 'Changes Requested'}:
+    if state in DEVELOPER_STATES:
         role = snapshot.get('implementation_role')
         if not isinstance(role, str) or role not in DEVELOPERS:
             errors.append('explicit supported implementation_role required')

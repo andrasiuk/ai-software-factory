@@ -20,13 +20,13 @@ _GITHUB_ORIGIN = re.compile(
 )
 
 
-def _git_output(root, env, *args):
+def _git_output(root, env, *args, failure="application checkout or Git origin unavailable"):
     try:
         result = subprocess.run(
             ["git", *args], cwd=root, env=env, capture_output=True, check=True, timeout=5
         )
     except (OSError, subprocess.SubprocessError):
-        raise ValueError("application checkout or Git origin unavailable") from None
+        raise ValueError(failure) from None
     return os.fsdecode(result.stdout).removesuffix("\n")
 
 
@@ -75,12 +75,14 @@ def inspect_application(checkout, selection=None):
     return _resolve_application(_application_root(checkout), selection)
 
 
-def resolve_verified_application(checkout, selection, *, approved, observed, expected_head=None):
+def resolve_verified_application(checkout, selection, *, approved, observed, expected_head=None,
+                                 expected_branch=None):
     """Verify incoming binding facts, then resolve only the approved app pack.
 
     The operator supplies approved binding and independently observed facts
     after checking their provenance. For a role-free decision, validate the
-    pinned registry without choosing a role. A successful result grants no authority.
+    pinned registry without choosing a role. An expected branch requires an
+    attached checkout. A successful result grants no authority.
     """
     if not isinstance(approved, dict) or approved.keys() != _APPROVED_FIELDS:
         raise ValueError("complete approved application binding required")
@@ -108,4 +110,9 @@ def resolve_verified_application(checkout, selection, *, approved, observed, exp
     env = _verify_checkout(root, origin)
     if expected_head is not None and _git_output(root, env, "rev-parse", "--verify", "HEAD") != expected_head:
         raise ValueError("application checkout head differs from the verified task head")
+    if expected_branch is not None:
+        branch_error = "application checkout must be on the verified task branch"
+        branch_ref = _git_output(root, env, "symbolic-ref", "--quiet", "--no-recurse", "HEAD", failure=branch_error)
+        if branch_ref != f"refs/heads/{expected_branch}":
+            raise ValueError(branch_error)
     return _resolve_application(root, selection, approved["manifest_sha256"])
