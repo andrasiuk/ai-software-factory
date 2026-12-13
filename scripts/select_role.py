@@ -20,6 +20,10 @@ OWNER_ROLES = {'ai-systems-architect'}
 DEFAULT_ROLE = 'project-manager'
 
 
+class RoleUnavailable(ValueError):
+    """The selected role is absent, disabled or ambiguous in the chosen registry."""
+
+
 def normalize(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError('nonempty role alias required')
@@ -28,6 +32,18 @@ def normalize(value):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def _unique_app_metadata(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError('duplicate field in application role metadata')
+    return fields
+
+
+def checkout_id(root):
+    """Identify a checkout in private local state without returning its path."""
+    return digest(str(Path(root).absolute()).encode())
 
 
 def read_local(root, relative):
@@ -115,18 +131,24 @@ def registry_errors(registry, application=False):
     return errors
 
 
-def load_registry(root):
+def load_registry(root, *, application_only=False, approved_manifest_sha256=None, factory_only=False):
     # Even a broken application marker prevents fallback to factory instructions.
-    application = (root / '.factory').exists() or (root / '.factory').is_symlink()
+    marker = root / '.factory'
+    application = not factory_only and (
+        application_only or approved_manifest_sha256 is not None or marker.exists() or marker.is_symlink()
+    )
     relative = '.factory/registry.json' if application else 'agents/registry.yaml'
     raw = read_local(root, relative)
-    registry = json.loads(raw)
+    registry = json.loads(raw, object_pairs_hook=_unique_app_metadata if application else None)
     errors = registry_errors(registry, application)
     if errors:
         raise ValueError('; '.join(errors))
     manifest = None
     if application:
-        manifest = json.loads(read_local(root, '.factory/manifest.json'))
+        raw_manifest = read_local(root, '.factory/manifest.json')
+        if approved_manifest_sha256 is not None and digest(raw_manifest) != approved_manifest_sha256:
+            raise ValueError('application manifest differs from the approved pin')
+        manifest = json.loads(raw_manifest, object_pairs_hook=_unique_app_metadata)
         expected = {relative, registry['shared_contract']}
         for role in registry['roles']:
             expected.update((role['prompt'], role['skill']))
@@ -141,14 +163,20 @@ def load_registry(root):
     return registry, relative, digest(raw), manifest
 
 
-def resolve(root, selection=None, current=None):
+def resolve(root, selection=None, current=None, *, application_only=False,
+            approved_manifest_sha256=None, factory_only=False):
     """Return selected paths/checkpoint; failure leaves the caller's state intact.
 
     selection is a single explicit owner-selected alias (None means retain/default).
     current belongs only to this conversation and exact target repository.
+    Application-only requests read the installed pack, with an independently
+    approved manifest digest when supplied.
     """
     root = Path(root).absolute()
-    registry, relative, registry_hash, manifest = load_registry(root)
+    registry, relative, registry_hash, manifest = load_registry(
+        root, application_only=application_only, approved_manifest_sha256=approved_manifest_sha256,
+        factory_only=factory_only,
+    )
     if current is not None and (not isinstance(current, dict) or
                                 type(current.get('schema_version')) is not int or
                                 current.get('schema_version') != 1):
@@ -160,7 +188,7 @@ def resolve(root, selection=None, current=None):
     matches = [r for r in entries if key in {
         normalize(a) for a in [r['id'], r['name'], *r.get('aliases', [])]}]
     if len(matches) != 1 or not matches[0]['enabled']:
-        raise ValueError('role unavailable or ambiguous; retain previous role, request owner choice')
+        raise RoleUnavailable('role unavailable or ambiguous; retain previous role, request owner choice')
     role = matches[0]
     paths = [registry['shared_contract'], role['prompt'], role['skill']]
     contents = {path: read_local(root, path) for path in paths}
@@ -180,8 +208,7 @@ def resolve(root, selection=None, current=None):
         raise ValueError('selected prompt/skill identity, version or link mismatch')
     checkpoint = {
         'schema_version': 1,
-        # A non-reversible target identifier avoids printing private absolute paths.
-        'target_id': digest(str(root).encode()),
+        'target_id': checkout_id(root),
         'registry': relative, 'registry_sha256': registry_hash,
         'factory_version': registry['factory_version'],
         'role_id': role['id'], 'role_version': role['version'],

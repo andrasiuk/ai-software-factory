@@ -57,6 +57,24 @@ class ConfigurationTests(unittest.TestCase):
         config["transitions"]["In Progress"].append("Done")
         self.assertTrue(linear_errors(config))
 
+    def test_linear_project_configuration_is_independent_of_transition_policy(self):
+        config = json.loads((ROOT / "config/linear-workflow.json").read_text())
+        config["projects"].append("Synthetic Third Project")
+        self.assertEqual(linear_errors(config), [])
+        config["projects"] = ["Synthetic Single Project"]
+        self.assertEqual(linear_errors(config), [])
+        config["states"][0]["category"] = "completed"
+        config["transitions"]["Analysis"].append("Done")
+        self.assertIn("state/category mapping mismatch", linear_errors(config))
+        self.assertIn("Done only follows Ready to Merge", linear_errors(config))
+
+    def test_linear_project_configuration_refuses_invalid_names(self):
+        for projects in ("not a list", [], [False], [" "], ["First", "first"], ["First\nSecond"]):
+            with self.subTest(projects=projects):
+                config = json.loads((ROOT / "config/linear-workflow.json").read_text())
+                config["projects"] = projects
+                self.assertIn("project configuration requires distinct nonempty names", linear_errors(config))
+
     def test_missing_or_unapproved_ci_is_rejected(self):
         self.assertTrue(workflow_errors({}))
         config = json.loads((ROOT / ".github/workflows/validate.yml").read_text())

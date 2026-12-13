@@ -1,8 +1,7 @@
 # Session coordinator
 
-Status: local candidate under ENG-4; owner authorized implementation on
-2026-12-10. This implements the manual-first decision in ADR 0001. No daemon,
-paid API, automatic dispatch or new employee role is introduced.
+The session coordinator implements the manual-first decision in ADR 0001.
+The owner authorizes each operation through the existing Factory roles.
 
 ## Use
 
@@ -69,7 +68,17 @@ design/readiness work before supplying a ready implementation snapshot.
 ## Read-only helper
 
 ```bash
-python3 scripts/coordinate.py snapshot.json
+# Factory handoff from the Factory checkout
+python3 scripts/coordinate.py --factory ../private/factory-snapshot.json
+
+# Verified application handoff from the Factory checkout
+python3 scripts/coordinate.py --target ../sample-app ../private/application-snapshot.json
+
+# Same application handoff from the application checkout
+python3 ../ai-software-factory/scripts/coordinate.py --target . ../private/application-snapshot.json
+
+# Local role inspection before GitHub or Linear links are available
+python3 scripts/coordinate.py --target ../sample-app --inspect-role qa-engineer
 ```
 
 Copy [the snapshot template](../templates/reports/coordinator-snapshot.json)
@@ -88,6 +97,43 @@ the prospective actor's `session` alongside its `worker`. The snapshot
 repository, issue ID, URL and revision must match the engineering snapshot.
 Re-read state, claim, scope and head immediately before any actual operation.
 
+Factory mode reads the central registry. Omitting both mode flags retains the
+existing Factory command, and a snapshot with an application binding requires
+`--target`. Application mode uses only the pinned role pack at the selected
+checkout. Both commands with `--target` use the same helper and produce the same
+proposal when they identify the same checkout and snapshot. An application
+without a PM points to its approved external coordinator when it needs a PM.
+
+For an application handoff, fill `application_binding` in the private operator
+snapshot. The operator verifies approval and observation provenance before
+supplying these two objects.
+
+| Object | Required fields |
+| --- | --- |
+| `approved` | `checkout_id` from `select_role.checkout_id` using the canonical checkout root, credential-free GitHub `origin`, stable `target`, and the separately approved SHA-256 `manifest_sha256` of `.factory/manifest.json` |
+| `observed` | Stable `target` from live GitHub and Linear reads, `issue_membership` from the actual issue/project/team/workspace read, and `task_reference` from that task read |
+| `target` | Numeric GitHub `repo_id`, Linear UUIDs `linear_workspace_id`, `linear_team_id`, `linear_project_id` and `issue_id`, and observed `base_ref` |
+| `issue_membership` | The issue's actual stable `issue_id`, `linear_workspace_id`, `linear_team_id` and `linear_project_id` |
+| `task_reference` | GitHub `repository` slug, readable Linear `issue_id` such as `TEST-1`, Linear `issue_url` and `issue_revision` |
+
+Use the canonical app checkout; path aliases using symlinks are refused.
+The helper checks its exact Git root, fetch and push origin, and the selected
+manifest, registry and instruction pins. Engineering proposals also compare
+the current checkout head to the attested head and require F03's verified
+target and task reference to match the application observations. Application
+developer proposals also require the checked-out local branch to match the
+snapshot task branch. Switch to that branch before requesting a developer
+handoff. Independent review and QA can use a detached checkout at the verified
+head. Project display names and the readable issue key can help locate the
+right records.
+Use stable IDs and actual issue membership for the binding comparison.
+
+Keep actual bindings and snapshots outside the repository. When any live fact
+is missing or mismatched, recover the approved binding or use the explicit
+local inspection command until the facts can be verified. Inspection checks
+local pins and returns role information for that checkout. It cannot issue an
+operative proposal.
+
 The helper rejects snapshots older than five minutes, future timestamps,
 conflicting claims, wrong repository/issue/head, unresolved readiness and stale
 quality evidence. Five minutes is a conservative local freshness limit, not a
@@ -101,14 +147,14 @@ Ready to Merge proposes an owner decision. Done requires the merge and Linear
 reconciliation attestations. Unknown states fail closed. Use `gates.py history`
 for archived v1 records.
 
-Output includes the registry role/version and canonical prompt/skill paths,
-source references and next action. For engineering handoffs, the `source`
-metadata carries the verified task reference and stable target. `dispatch` and `remote_write` are always false.
-Errors return exit 1. The caller loads actual linked documents and criterion
-content; the helper does not retrieve them. For installed application packs,
-use the corresponding paths in `.factory/registry.json` when assembling the
-packet; this central helper reads the factory registry and is not installed as
-an application runtime.
+Output includes the selected role/version, relative instruction paths and pins,
+source references and next action. For application and engineering handoffs, the
+`source` metadata carries the verified task reference and stable target.
+Application proposals keep optional QA reasons in the private QA record and
+return the criterion IDs and statuses. Inspection returns no task source.
+`dispatch` and `remote_write` are always false. Errors return exit 1. The caller
+loads linked documents and criterion content. Application operators invoke the
+same helper from the Factory checkout without installing a runtime in the app.
 
 ## Launch packet and recovery
 
