@@ -33,17 +33,27 @@ head commit and evidence. Release/transfer the claim with a next action.
 An independent reviewer checks the current implementation; QA verifies every
 acceptance criterion. Failures return to Changes Requested. Fixes invalidate
 old review/QA evidence, which must be renewed. Present the concrete PR/head and
-evidence to the owner for merge approval. After merge, reconcile Linear to Done.
+evidence to the owner for merge approval. After an explicit decision, record
+its exact PR and revisions using the private merge approval template. After
+an observed merge, reconcile Linear to Done.
 
 ## Local preflight and evidence
 
 `python3 scripts/gates.py ready evidence.json --context current-context.json`
 checks readiness using evidence v2 and a separately verified task context. Use
-`review` or `qa` to check entry into those stages, `merge` for merge readiness,
-and `done` for approval, merge and reconciliation. Pass the current context
+`review` or `qa` to check entry into those stages, `ready_to_request_merge`
+to ask for the owner's decision, and `done` for approval, merge and
+reconciliation. The deprecated `merge` alias only checks readiness.
+Pass the current context
 with each operative command. Use `python3 scripts/gates.py history archived-v1.json`
 to inspect legacy evidence. See [the v2 contract](SDLC.md#evidence-v2-and-historical-inspection)
 and [the evidence template](../templates/reports/gate-evidence.json).
+For one owner-approved operation, refresh GitHub and Linear facts and run
+`authorize_merge` with `--merge-approval` pointing to the separate private
+receipt. Verify the base and head again at the existing operator call. Send
+the plan's original expected head on the SHA-aware route. A conflict requires
+a new read and decision check. See the [operator preflight](GITHUB_WORKFLOW.md#validate-one-owner-authorized-merge).
+
 Local preflight checks supplied attestations. Remote URL authenticity, Linear
 status enforcement and GitHub main protection remain external controls.
 

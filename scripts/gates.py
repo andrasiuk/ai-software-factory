@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+from merge_authorization import AUTHORIZE_MERGE, READY_TO_REQUEST_MERGE, prepare_merge_plan
 from pr_evidence import correlate, run_url
 from scope import ScopeError, compare_scopes, parse_scope, scope_digest, validate_scope_approval
 
@@ -15,7 +16,7 @@ _QUALITY_REQUIRED = {
     "ready": (),
     "review": ("tests",),
     "qa": ("tests", "review"),
-    "merge": ("tests", "review", "qa"),
+    READY_TO_REQUEST_MERGE: ("tests", "review", "qa"),
     "done": ("tests", "review", "qa"),
 }
 
@@ -181,7 +182,7 @@ def _criteria_evidence(qa, criteria, result):
     }
 
 
-def assess(record, gate, context=None):
+def _assess(record, gate, context):
     """Report validation errors and safe details for an operative v2 decision."""
     result = {"errors": []}
     errors = result["errors"]
@@ -221,7 +222,7 @@ def assess(record, gate, context=None):
         errors.append("implementation: worker and session required")
     for kind in _QUALITY_REQUIRED[gate]:
         errors.extend(_quality_errors(record, kind))
-    if gate in {"review", "qa", "merge"}:
+    if gate in {"review", "qa", READY_TO_REQUEST_MERGE}:
         target = context["verified_target"]
         ci = correlate(
             context.get("pr_evidence"), repository=context["task_reference"]["repository"],
@@ -233,9 +234,9 @@ def assess(record, gate, context=None):
             errors.append(f"pr_evidence: {ci['status']}; verified current pull-request CI required")
         elif isinstance(record.get("tests"), dict) and record["tests"].get("evidence") != run_url(ci):
             errors.append("tests: evidence reference differs from the verified CI run")
-    if gate in {"qa", "merge", "done"} and record.get("unresolved_findings") != []:
+    if gate in {"qa", READY_TO_REQUEST_MERGE, "done"} and record.get("unresolved_findings") != []:
         errors.append("unresolved_findings: explicit empty list required")
-    if gate in {"merge", "done"}:
+    if gate in {READY_TO_REQUEST_MERGE, "done"}:
         text("pr_url")
         yes("documentation_updated")
         _criteria_evidence(record.get("qa"), scope["criteria"], result)
@@ -251,6 +252,19 @@ def assess(record, gate, context=None):
             errors.append("target_branch: verified main required by factory policy")
         if record.get("linear_status") != "Done":
             errors.append("linear_status: Done required")
+    return result
+
+
+def assess(record, gate, context=None, *, merge_approval=None, now=None):
+    """Distinguish a readiness report from explicit offline merge authorization."""
+    if gate not in ("merge", READY_TO_REQUEST_MERGE, AUTHORIZE_MERGE):
+        return _assess(record, gate, context)
+    result = _assess(record, READY_TO_REQUEST_MERGE, context)
+    result.update(ready_to_request_merge=not result["errors"], authorized=False, remote_write=False)
+    if gate == "merge":
+        result["deprecated_alias_for"] = READY_TO_REQUEST_MERGE
+    if gate == AUTHORIZE_MERGE and result["ready_to_request_merge"]:
+        prepare_merge_plan(result, context, merge_approval, now=now)
     return result
 
 
@@ -279,9 +293,13 @@ def print_result(result, output_format):
         print(json.dumps(result, indent=2))
         return
     for key in ("gate", "passed", "action", "role", "role_version", "dispatch", "remote_write",
-                "historical", "transition_allowed", "criterion_count", "reported_criteria_checked"):
+                "historical", "transition_allowed", "criterion_count", "reported_criteria_checked",
+                "ready_to_request_merge", "authorized", "deprecated_alias_for"):
         if key in result:
-            print(f"{key}: {result[key]}")
+            value = json.dumps(result[key]) if key in {"ready_to_request_merge", "authorized"} else result[key]
+            print(f"{key}: {value}")
+    if "merge_plan" in result:
+        print(f"merge_plan: {json.dumps(result['merge_plan'])}")
     if "pr_evidence" in result:
         ci = result["pr_evidence"]
         print(f"pr_evidence: {ci['status']}")
@@ -300,22 +318,32 @@ def print_result(result, output_format):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("gate", choices=(*_QUALITY_REQUIRED, "history"))
+    parser.add_argument("gate", choices=(*_QUALITY_REQUIRED, "merge", AUTHORIZE_MERGE, "history"))
     parser.add_argument("record", type=Path)
     parser.add_argument("--context", type=Path, help="Current operator-verified evidence context")
+    parser.add_argument("--merge-approval", type=Path, help="Separate private owner merge receipt")
     parser.add_argument("--format", choices=("json", "text"), default="json")
     args = parser.parse_args()
+    if args.merge_approval is not None and args.gate != AUTHORIZE_MERGE:
+        parser.error("--merge-approval requires authorize_merge")
     try:
         record = read_evidence_json(args.record)
         if args.gate == "history":
             result = inspect_history(record)
         else:
             context = read_evidence_json(args.context) if args.context else None
-            result = assess(record, args.gate, context)
+            approval = read_evidence_json(args.merge_approval) if args.merge_approval else None
+            result = assess(record, args.gate, context, merge_approval=approval)
     except DuplicateEvidenceField as error:
         result = {"errors": [str(error)]}
     except (OSError, ValueError, RecursionError):
-        result = {"errors": ["Evidence record or context could not be read as JSON"]}
+        result = {"errors": ["Evidence record, context or private approval could not be read as JSON"]}
+    if args.gate in ("merge", READY_TO_REQUEST_MERGE, AUTHORIZE_MERGE):
+        result.setdefault("ready_to_request_merge", False)
+        result.setdefault("authorized", False)
+        result.setdefault("remote_write", False)
+    if args.gate == "merge":
+        result.setdefault("deprecated_alias_for", READY_TO_REQUEST_MERGE)
     result["gate"] = args.gate
     if args.gate != "history":
         result["passed"] = not result["errors"]

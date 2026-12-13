@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "repository": "<verified owner/repository>",
+  "target": {
+    "repo_id": 75001,
+    "linear_workspace_id": "00000000-0000-4000-8000-000000000001",
+    "linear_team_id": "00000000-0000-4000-8000-000000000002",
+    "linear_project_id": "00000000-0000-4000-8000-000000000003",
+    "issue_id": "00000000-0000-4000-8000-000000000004",
+    "base_ref": "main"
+  },
+  "pr_number": 0,
+  "base_ref": "main",
+  "base_sha": "<verified base SHA>",
+  "head_sha": "<original owner-approved head SHA>",
+  "scope_digest": {
+    "schema_version": 1,
+    "algorithm": "sha256",
+    "scope_hash": "<verified scope digest>"
+  },
+  "decision": "<explicit owner decision>",
+  "approved_at": "<verified ISO 8601 timestamp with timezone>",
+  "evidence_ref": "<separate verified owner decision reference>",
+  "revoked": true
+}

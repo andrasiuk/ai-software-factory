@@ -143,9 +143,20 @@ recorded reviewer. The same v2 evaluator verifies the approved and freshly
 observed Scope v1 at every engineering gate. A changed scope blocks routing
 with `scope_changed` and reports changed criterion IDs and other scope fields.
 Use `--format text` to display those details and criterion results without JSON.
-Ready to Merge proposes an owner decision. Done requires the merge and Linear
-reconciliation attestations. Unknown states fail closed. Use `gates.py history`
-for archived v1 records.
+Ready to Merge routes `owner_merge_decision` through the canonical
+`ready_to_request_merge` gate. The default proposal never authorizes a merge
+or reads a private merge receipt. After an explicit owner decision, the
+operator may use the coordinator's separate offline plan step:
+
+```bash
+python3 scripts/coordinate.py snapshot.json --authorize-merge --merge-approval private-merge-approval.json
+```
+
+Its Ready to Merge proposal and the
+[operator preflight](GITHUB_WORKFLOW.md#validate-one-owner-authorized-merge)
+must both pass. Done requires the merge and Linear reconciliation
+attestations. Unknown states fail closed. Use `gates.py history` for archived
+v1 records.
 
 Output includes the selected role/version, relative instruction paths and pins,
 source references and next action. For application and engineering handoffs, the

@@ -2,8 +2,8 @@
 
 Linear is the authoritative task state. `config/linear-workflow.json` defines
 states/categories and the intended transition graph; the setup guide describes
-applying it. Local `scripts/gates.py` evaluates readiness/merge/done snapshots;
-it does not mutate Linear, authenticate evidence or protect main.
+applying it. Local `scripts/gates.py` evaluates delivery snapshots and
+prepares offline merge plans. The operator verifies evidence and provider facts.
 
 ```text
 Backlog → Analysis → Requirements Review → Ready for Development
@@ -118,7 +118,7 @@ working tree. The CLIs reject duplicate JSON fields at any nesting level.
 
 ```bash
 python3 scripts/gates.py ready current-evidence.json --context current-context.json
-python3 scripts/gates.py merge current-evidence.json --context current-context.json --format text
+python3 scripts/gates.py ready_to_request_merge current-evidence.json --context current-context.json --format text
 python3 scripts/gates.py history archived-v1.json
 ```
 
@@ -177,8 +177,27 @@ script does not independently verify the supplied security claims.
 ## Ready to Merge and Definition of Done
 
 Ready to Merge requires the correct repository, linked PR, current passing tests,
-independent review, acceptance verification and documentation updates. The owner
-approves the concrete PR/head before merge. A merge-ready API status is not QA.
+independent review, acceptance verification and documentation updates.
+`ready_to_request_merge` only evaluates whether to present the exact PR to the
+owner. Its output always reports `authorized: false`. The deprecated `merge`
+CLI alias has the same behavior and remains available to existing callers.
+
+For execution preflight, use `authorize_merge` with a separate private
+[owner decision record](../templates/reports/merge-approval.json):
+
+```bash
+python3 scripts/gates.py authorize_merge current-evidence.json --context current-context.json --merge-approval private-merge-approval.json
+```
+
+The operator verifies the owner's explicit decision and absence of revocation
+through the trusted coordination channel. Scope approval, free text in a
+ticket, a shared provider account and role labels supply no merge decision.
+Bind the receipt to repository, stable target, PR number, base ref and SHA,
+original approved head SHA, scope digest, decision, time and distinct evidence
+reference. Refresh GitHub and Linear after the decision. Follow the
+[operator preflight](GITHUB_WORKFLOW.md#validate-one-owner-authorized-merge)
+for observation fields and how to use the offline plan. Revocation, conflicts
+or missing current facts prevent a plan.
 
 Done adds: owner approval for that head, an observed merge to the agreed branch,
 merge evidence and a Linear state reconciled with the actual result. Never use
