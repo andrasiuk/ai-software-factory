@@ -104,12 +104,17 @@ transitions. Record the approved five-field Scope v1 snapshot in
 current `head_sha`. Set `requirements_approval` to the verified approval record's
 `evidence_ref`. Evidence schema `2` and Scope schema `1` are separate versions.
 
-Prepare an operator-verified context with `verified_target`, `head_sha`, a fresh
-`scope_description` from Linear, and `trusted_approval` supplied separately from
-the ticket description. Place that context in `scope_context` of a coordinator
+Prepare an operator-verified context with `verified_target`, `task_reference`,
+`head_sha`, a fresh `scope_description` from Linear, and `trusted_approval`
+supplied separately from the ticket description. The `task_reference` contains
+`repository`, `issue_id`, `issue_url` and `issue_revision`. Take all four values
+from the same independent task observation used to establish the stable target.
+The gate checks that the evidence repository and issue match this reference.
+The coordinator also checks the snapshot URL and revision before proposing an
+engineering handoff. Place that context in `scope_context` of a coordinator
 snapshot or in a separate context file for the gate CLI. Use the actual target
 and head from independent observations. Keep both files outside the public
-working tree.
+working tree. The CLIs reject duplicate JSON fields at any nesting level.
 
 ```bash
 python3 scripts/gates.py ready current-evidence.json --context current-context.json

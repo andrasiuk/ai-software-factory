@@ -83,8 +83,10 @@ Required identity/context fields are `issue_id`, `issue_url`, `issue_revision`
 `head_sha`, v2 `evidence`, verified `scope_context`, and an explicit
 `implementation_role` for developer work. Code Review and QA Testing also need
 the prospective actor's `session` alongside its `worker`. The snapshot
-`head_sha` must match the verified `scope_context.head_sha`. Re-read
-state, claim, scope and head immediately before any actual operation.
+`head_sha` must match the verified `scope_context.head_sha`. Populate
+`scope_context.task_reference` from an independent read of the task. Its
+repository, issue ID, URL and revision must match the engineering snapshot.
+Re-read state, claim, scope and head immediately before any actual operation.
 
 The helper rejects snapshots older than five minutes, future timestamps,
 conflicting claims, wrong repository/issue/head, unresolved readiness and stale
@@ -100,7 +102,8 @@ reconciliation attestations. Unknown states fail closed. Use `gates.py history`
 for archived v1 records.
 
 Output includes the registry role/version and canonical prompt/skill paths,
-source references and next action. `dispatch` and `remote_write` are always false.
+source references and next action. For engineering handoffs, the `source`
+metadata carries the verified task reference and stable target. `dispatch` and `remote_write` are always false.
 Errors return exit 1. The caller loads actual linked documents and criterion
 content; the helper does not retrieve them. For installed application packs,
 use the corresponding paths in `.factory/registry.json` when assembling the

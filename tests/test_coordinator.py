@@ -145,3 +145,48 @@ class CoordinatorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn('action: refresh_or_resolve', result.stdout)
         self.assertIn('modified_criterion_ids: ["AC-1"]', result.stdout)
+
+    def test_engineering_source_is_bound_to_the_verified_task_reference(self):
+        for state in ('Ready for Development', 'Code Review', 'QA Testing', 'Ready to Merge', 'Done'):
+            with self.subTest(state=state):
+                data = snapshot(state)
+                reference = data['scope_context']['task_reference']
+                result = propose(data, NOW)
+                self.assertEqual(result['errors'], [])
+                for field, value in reference.items():
+                    self.assertEqual(result['source'][field], value)
+                self.assertEqual(result['source']['target'], data['scope_context']['verified_target'])
+                for field, value in {
+                    'repository': 'other/fixture', 'issue_id': 'TEST-2',
+                    'issue_url': 'https://example.test/TEST-2', 'issue_revision': 'other-revision',
+                }.items():
+                    with self.subTest(field=field):
+                        candidate = {**data, field: value}
+                        if field in ('repository', 'issue_id'):
+                            candidate['evidence'] = {**data['evidence'], field: value}
+                        result = propose(candidate, NOW)
+                        self.assertEqual(result['action'], 'refresh_or_resolve')
+                        self.assertNotIn('source', result)
+                        self.assertIn(f'{field}: snapshot differs from the verified task reference', result['errors'])
+
+    def test_cli_rejects_duplicate_nested_snapshot_fields(self):
+        data = snapshot('Ready to Merge')
+        data['observed_at'] = datetime.now(timezone.utc).isoformat()
+        original = json.dumps(data)
+        repeated = original.replace('"worker": "reviewer"', '"worker": "fixture", "worker": "reviewer"', 1)
+        self.assertNotEqual(repeated, original)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'snapshot.json'
+            path.write_text(repeated)
+            command = [sys.executable, 'scripts/coordinate.py', str(path)]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            failure = json.loads(result.stdout)
+            self.assertEqual(failure['errors'], ['Duplicate JSON field in evidence input'])
+            self.assertNotIn('source', failure)
+            self.assertFalse(failure['dispatch'])
+            self.assertFalse(failure['remote_write'])
+            path.write_text(original)
+            result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)['action'], 'owner_merge_decision')

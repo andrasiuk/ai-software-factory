@@ -6,7 +6,15 @@ import json
 from pathlib import Path
 import re
 
-from gates import assess, independent_worker, print_result, worker_identity
+from gates import (
+    TASK_REFERENCE_FIELDS,
+    DuplicateEvidenceField,
+    assess,
+    independent_worker,
+    print_result,
+    read_evidence_json,
+    worker_identity,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DEVELOPERS = {'backend-developer', 'frontend-developer', 'fullstack-developer', 'devops-engineer'}
@@ -68,15 +76,19 @@ def propose(snapshot, now=None, registry=None):
         errors.append('dependencies must be verified clear before progression')
     role, action = ROUTES[state]
     record = snapshot.get('evidence')
+    source = {key: snapshot.get(key) for key in (*TASK_REFERENCE_FIELDS, 'observed_at', 'branch', 'head_sha')}
     if state in ENGINEERING_GATES:
         context = snapshot.get('scope_context')
         assessment = assess(record, ENGINEERING_GATES[state], context)
         errors.extend(assessment['errors'])
         result.update({key: value for key, value in assessment.items() if key != 'errors'})
-        if isinstance(record, dict) and record.get('repository') != snapshot.get('repository'):
-            errors.append('evidence repository mismatch')
-        if isinstance(record, dict) and record.get('issue_id') != snapshot.get('issue_id'):
-            errors.append('evidence issue mismatch')
+        task_reference = context.get('task_reference') if isinstance(context, dict) else None
+        if isinstance(task_reference, dict):
+            for field in TASK_REFERENCE_FIELDS:
+                if source[field] != task_reference.get(field):
+                    errors.append(f'{field}: snapshot differs from the verified task reference')
+            source.update({field: task_reference.get(field) for field in TASK_REFERENCE_FIELDS})
+            source['target'] = context.get('verified_target')
         branch = snapshot.get('branch')
         if not isinstance(branch, str) or not branch.strip() or branch in {'main', 'master'}:
             errors.append('task branch required')
@@ -104,7 +116,7 @@ def propose(snapshot, now=None, registry=None):
                   prompt=selected['prompt'] if selected else None,
                   skill=selected['skill'] if selected else None,
                   shared_contract=registry['shared_contract'],
-                  source={key: snapshot.get(key) for key in ('issue_id', 'issue_url', 'issue_revision', 'observed_at', 'repository', 'branch', 'head_sha')},
+                  source=source,
                   next_step='Read canonical context, re-read live state/claim/head, then perform only the authorized handoff. This proposal grants no permission.')
     return result
 
@@ -115,7 +127,9 @@ def main():
     parser.add_argument('--format', choices=('json', 'text'), default='json')
     args = parser.parse_args()
     try:
-        result = propose(json.loads(args.snapshot.read_text()))
+        result = propose(read_evidence_json(args.snapshot))
+    except DuplicateEvidenceField as error:
+        result = {'dispatch': False, 'remote_write': False, 'errors': [str(error)]}
     except (OSError, ValueError, KeyError, TypeError, RecursionError):
         result = {'dispatch': False, 'remote_write': False, 'errors': ['Snapshot or registry unavailable; no handoff proposed']}
     print_result(result, args.format)

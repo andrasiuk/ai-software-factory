@@ -37,11 +37,15 @@ evidence to the owner for merge approval. After merge, reconcile Linear to Done.
 
 ## Local preflight and evidence
 
-`python3 scripts/gates.py ready evidence.json` checks readiness attestations.
-Use `merge` for review/QA readiness and `done` for approval/merge/reconciliation.
-See `templates/reports/gate-evidence.json`. The template is intentionally failing
-until filled with real data. Local preflight does not authenticate remote URLs,
-claim truth, enforce Linear status or technically protect GitHub main.
+`python3 scripts/gates.py ready evidence.json --context current-context.json`
+checks readiness using evidence v2 and a separately verified task context. Use
+`review` or `qa` to check entry into those stages, `merge` for merge readiness,
+and `done` for approval, merge and reconciliation. Pass the current context
+with each operative command. Use `python3 scripts/gates.py history archived-v1.json`
+to inspect legacy evidence. See [the v2 contract](SDLC.md#evidence-v2-and-historical-inspection)
+and [the evidence template](../templates/reports/gate-evidence.json).
+Local preflight checks supplied attestations. Remote URL authenticity, Linear
+status enforcement and GitHub main protection remain external controls.
 
 `python3 scripts/check.py` validates factory files and runs offline tests. In a
 generated app it runs actual app tests and rejects an empty suite. Record command,

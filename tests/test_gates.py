@@ -42,6 +42,12 @@ def scope_context():
     }
     return {
         "verified_target": target,
+        "task_reference": {
+            "repository": "test/fixture",
+            "issue_id": "TEST-1",
+            "issue_url": "https://example.test/TEST-1",
+            "issue_revision": "fixture-revision-1",
+        },
         "head_sha": HEAD,
         "scope_description": description(approved_scope()),
         "trusted_approval": {
@@ -253,3 +259,56 @@ class GateTests(unittest.TestCase):
             result = subprocess.run([sys.executable, "scripts/gates.py", "history", str(path)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0)
             self.assertFalse(json.loads(result.stdout)["transition_allowed"])
+
+    def test_record_display_identifiers_match_authoritative_task_reference(self):
+        for field, foreign in (("repository", "other/fixture"), ("issue_id", "TEST-2")):
+            with self.subTest(field=field):
+                record = completed_record()
+                record[field] = foreign
+                self.assertIn(f"{field}: evidence differs from the verified task reference",
+                              evaluate(record, "merge", scope_context()))
+        for field in scope_context()["task_reference"]:
+            with self.subTest(missing=field):
+                context = scope_context()
+                del context["task_reference"][field]
+                self.assertTrue(evaluate(completed_record(), "merge", context))
+
+    def test_cli_rejects_duplicate_nested_fields_in_either_evidence_input(self):
+        record = json.dumps(completed_record())
+        context = json.dumps(scope_context())
+        repeated_record = record.replace('"worker": "reviewer"', '"worker": "fixture", "worker": "reviewer"', 1)
+        repeated_context = context.replace('"repo_id": 75001', '"repo_id": 75001, "repo_id": 75001', 1)
+        self.assertNotEqual(record, repeated_record)
+        self.assertNotEqual(context, repeated_context)
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "evidence.json"
+            observed = Path(tmp) / "context.json"
+            command = [sys.executable, "scripts/gates.py", "merge", str(evidence), "--context", str(observed)]
+            for evidence_json, context_json in ((repeated_record, context), (record, repeated_context)):
+                with self.subTest(evidence_ambiguous=evidence_json != record):
+                    evidence.write_text(evidence_json)
+                    observed.write_text(context_json)
+                    result = subprocess.run(command, capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 1)
+                    report = json.loads(result.stdout)
+                    self.assertFalse(report["passed"])
+                    self.assertEqual(report["errors"], ["Duplicate JSON field in evidence input"])
+            evidence.write_text(record)
+            observed.write_text(context)
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0)
+            self.assertTrue(json.loads(result.stdout)["passed"])
+
+    def test_documented_readiness_cli_uses_current_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "evidence.json"
+            observed = Path(tmp) / "current-context.json"
+            evidence.write_text(json.dumps(ready_record()))
+            observed.write_text(json.dumps(scope_context()))
+            command = [sys.executable, "scripts/gates.py", "ready", str(evidence)]
+            missing = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(missing.returncode, 1)
+            self.assertFalse(json.loads(missing.stdout)["passed"])
+            result = subprocess.run(command + ["--context", str(observed)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertTrue(json.loads(result.stdout)["passed"])

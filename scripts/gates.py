@@ -8,6 +8,8 @@ import re
 from scope import ScopeError, compare_scopes, parse_scope, scope_digest, validate_scope_approval
 
 
+TASK_REFERENCE_FIELDS = ("repository", "issue_id", "issue_url", "issue_revision")
+
 _QUALITY_REQUIRED = {
     "ready": (),
     "review": ("tests",),
@@ -15,6 +17,24 @@ _QUALITY_REQUIRED = {
     "merge": ("tests", "review", "qa"),
     "done": ("tests", "review", "qa"),
 }
+
+
+class DuplicateEvidenceField(ValueError):
+    """An evidence input contains two values for the same JSON field."""
+
+
+def _unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DuplicateEvidenceField("Duplicate JSON field in evidence input")
+        result[key] = value
+    return result
+
+
+def read_evidence_json(path):
+    """Read an evidence file without silently overwriting repeated fields."""
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
 
 
 def worker_identity(value):
@@ -58,6 +78,15 @@ def _scope_for_decision(record, context, result):
     if not isinstance(context, dict):
         errors.append("scope_context: verified operator context required")
         return None
+    task_reference = context.get("task_reference")
+    if not isinstance(task_reference, dict) or set(task_reference) != set(TASK_REFERENCE_FIELDS) or not all(
+        _reference(task_reference[field]) for field in TASK_REFERENCE_FIELDS
+    ):
+        errors.append("task_reference: verified repository, issue ID, URL and revision required")
+        return None
+    for field in ("repository", "issue_id"):
+        if record.get(field) != task_reference[field]:
+            errors.append(f"{field}: evidence differs from the verified task reference")
     target = context.get("verified_target")
     approval = context.get("trusted_approval")
     approved_scope = record.get("approved_scope")
@@ -258,12 +287,14 @@ def main():
     parser.add_argument("--format", choices=("json", "text"), default="json")
     args = parser.parse_args()
     try:
-        record = json.loads(args.record.read_text())
+        record = read_evidence_json(args.record)
         if args.gate == "history":
             result = inspect_history(record)
         else:
-            context = json.loads(args.context.read_text()) if args.context else None
+            context = read_evidence_json(args.context) if args.context else None
             result = assess(record, args.gate, context)
+    except DuplicateEvidenceField as error:
+        result = {"errors": [str(error)]}
     except (OSError, ValueError, RecursionError):
         result = {"errors": ["Evidence record or context could not be read as JSON"]}
     result["gate"] = args.gate
