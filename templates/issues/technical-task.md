@@ -2,7 +2,7 @@
 
 ## Title
 
-<Concise outcome; use the actual Linear ID only after creation.>
+State the concise outcome. Use the actual Linear ID only after creation.
 
 Specify the existing component/interface, concrete change and relevant repository test commands. Resolve design decisions before Ready.
 
@@ -48,6 +48,25 @@ Links required to begin without previous chat.
 ## Acceptance Criteria
 
 Observable criteria with normal, boundary and failure examples where relevant.
+
+## Scope v1
+
+Place both markers of the top-level `factory-scope-v1` JSON fence at the first
+column. Replace the sample before asking for approval. Keep the approved criteria,
+scope boundaries, and pinned decisions inside the fence. Status, assignee, and
+approval provenance belong outside it. See [the scope contract](../../docs/SDLC.md#structured-scope-evidence).
+
+```factory-scope-v1
+{
+  "objective": "Export selected rows as CSV",
+  "in_scope": ["CSV"],
+  "out_of_scope": ["XLSX"],
+  "criteria": [
+    {"id": "AC-01", "text": "Only selected rows are exported.", "required": true}
+  ],
+  "decisions": []
+}
+```
 
 ## Testing Requirements
 

@@ -6,6 +6,7 @@
   "test_plan": "",
   "requirements_approval": "",
   "acceptance_criteria": [],
+  "scope_observation": null,
   "dependencies_clear": false,
   "architecture_ready": false,
   "blockers": [
