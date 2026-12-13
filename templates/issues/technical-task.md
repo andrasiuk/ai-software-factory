@@ -49,6 +49,25 @@ Links required to begin without previous chat.
 
 Observable criteria with normal, boundary and failure examples where relevant.
 
+## Scope v1
+
+Add one top-level `factory-scope-v1` JSON fence when recording structured scope.
+Replace the sample before asking for approval. Keep the approved criteria,
+scope boundaries, and pinned decisions inside the fence. Status, assignee, and
+approval provenance belong outside it. See [the scope contract](../../docs/SDLC.md#structured-scope-evidence).
+
+```factory-scope-v1
+{
+  "objective": "Export selected rows as CSV",
+  "in_scope": ["CSV"],
+  "out_of_scope": ["XLSX"],
+  "criteria": [
+    {"id": "AC-01", "text": "Only selected rows are exported.", "required": true}
+  ],
+  "decisions": []
+}
+```
+
 ## Testing Requirements
 
 Commands/scenarios, environment, expected outcomes and evidence to retain.

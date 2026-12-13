@@ -33,6 +33,70 @@ The initial infrastructure bootstrap is explicitly authorized by the Master Task
 and uses `setup/factory-v1` before live Linear provisioning. This is not a reusable
 exception allowing application developers to bypass readiness.
 
+## Structured scope evidence
+
+A Linear description may contain one top-level `factory-scope-v1` JSON fence.
+Use the [technical task template](../templates/issues/technical-task.md) for the
+five required fields `objective`, `in_scope`, `out_of_scope`, `criteria` and
+`decisions`. Each criterion has a stable ID, text and a JSON boolean
+`required`. Keep at least one required criterion and one included scope item.
+Use a concrete decision version such as `ADR-03@v1` or a SHA-256 pin such as
+`ADR-03@sha256:<64 lowercase hex characters>`.
+
+The offline [scope helper](../scripts/scope.py) accepts descriptions up to
+262144 characters. `parse_scope(description)` reads and validates the block.
+`scope_digest(scope)` returns `schema_version`, `algorithm` and `scope_hash`.
+The digest covers only the five-field scope object. Normalize its strings to
+NFC and LF, preserve meaningful spaces and case, sort criteria by ID, and
+preserve all other list order. Encode compact sorted-key JSON as UTF-8 without
+BOM or a trailing newline before hashing with SHA-256. Changes outside the
+fence, including status and assignment, do not change the digest.
+`compare_scopes(previous, current)` returns the added, removed and modified
+criterion IDs and the changed fields outside `criteria`.
+
+Record the normalized approved scope and its digest alongside independently
+verified owner evidence in the authorized evidence store. Retain the approved
+snapshot for later comparison. The operator verifies approval provenance
+before supplying a record to
+`validate_scope_approval(scope, actual_target, trusted_approval)`. Obtain
+`actual_target` independently of the description. Use the GitHub numeric
+repository ID, canonical Linear workspace, team, project and issue UUIDs,
+and the exact base reference. The helper validates the format and compares the
+target and digest. Owner identity and authority remain operator checks.
+
+An approval record supplied separately from the description has this shape
+using synthetic identifiers and a placeholder hash.
+
+```json
+{
+  "target": {
+    "repo_id": 75001,
+    "linear_workspace_id": "00000000-0000-4000-8000-000000000001",
+    "linear_team_id": "00000000-0000-4000-8000-000000000002",
+    "linear_project_id": "00000000-0000-4000-8000-000000000003",
+    "issue_id": "00000000-0000-4000-8000-000000000004",
+    "base_ref": "main"
+  },
+  "scope_digest": {
+    "schema_version": 1,
+    "algorithm": "sha256",
+    "scope_hash": "<computed digest>"
+  },
+  "approved_at": "2026-01-02T03:04:05Z",
+  "evidence_ref": "owner-decision-fixture",
+  "revoked": false
+}
+```
+
+On an absent block, legacy prose may seed a draft for explicit approval. Keep
+existing records and historical approvals readable, including records that
+use unsupported versions. An unsupported version, revoked approval or
+mismatch requires a new review. The optional `scope_observation` field in
+[gate evidence v1](../templates/reports/gate-evidence.json) may hold the current
+versioned digest. Use `null` or omit it when unobserved. Continue using the
+existing v1 gates while observing this data. If scope observations are
+withdrawn, retain the approved snapshots and compare requirements manually.
+
 ## Review and QA
 
 The implementer submits a PR, test output and exact head commit. A different
