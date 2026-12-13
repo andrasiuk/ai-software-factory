@@ -10,6 +10,7 @@
 | Delivery gates | [SDLC](SDLC.md) |
 | Session coordination | [Coordinator contract and helper](COORDINATOR.md) |
 | Role candidate acceptance | [Authoring, cases and unrun evaluations](ROLE_EVALUATION.md) |
+| Delivery regression baseline | [ENG-28 synthetic evidence and fixture checks](evidence/eng-28-delivery-baseline.md) |
 | Routing and local security | [Follow-up scope and validation](reviews/2026-12-10-routing-security.md) |
 | Workforce | [Agent roles](AGENT_ROLES.md), [Lyra provenance](LYRA_PROVENANCE.md) |
 | Conversation roles | [Selection and persistence contract](ROLE_SELECTION.md), [ENG-12 implementation](implementation/ENG-12.md) |
