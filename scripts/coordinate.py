@@ -15,6 +15,9 @@ from gates import (
     read_evidence_json,
     worker_identity,
 )
+from handoff_target import inspect_application, resolve_verified_application
+from scope import validate_target
+from select_role import RoleUnavailable, load_registry, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 DEVELOPERS = {'backend-developer', 'frontend-developer', 'fullstack-developer', 'devops-engineer'}
@@ -43,15 +46,100 @@ ENGINEERING_GATES = {
     'Ready to Merge': 'merge',
     'Done': 'done',
 }
+NEXT_STEP = 'Refresh the verified facts, resolve the reported problem, then retry.'
+INSPECT_STEP = 'Use the approved application binding and independently observed task facts to propose a handoff.'
+ISSUE_KEY = re.compile(r'[A-Z][A-Z0-9_]*-[1-9][0-9]*')
+REVISION = re.compile(r'[a-zA-Z0-9._:+-]{1,128}')
+GIT_REF = re.compile(r'[a-zA-Z0-9_][a-zA-Z0-9_./-]*')
 
 
-def propose(snapshot, now=None, registry=None):
+def _result(mode):
+    return {'schema_version': 1, 'dispatch': False, 'remote_write': False,
+            'target_mode': mode, 'action': 'refresh_or_resolve', 'role': None,
+            'errors': [], 'next_step': NEXT_STEP}
+
+
+def _role_fields(selected):
+    if selected is None:
+        return {'role': None, 'role_version': None, 'prompt': None, 'skill': None, 'shared_contract': None}
+    contract, prompt, skill = selected['instructions']
+    checkpoint = selected['checkpoint']
+    return {'role': selected['role_id'], 'role_version': selected['role_version'],
+            'prompt': prompt, 'skill': skill, 'shared_contract': contract,
+            'factory_version': checkpoint['factory_version'],
+            'registry_sha256': checkpoint['registry_sha256'],
+            'instruction_sha256': checkpoint['instruction_sha256']}
+
+
+def _application_handoff(target, snapshot, source, role):
+    binding = snapshot.get('application_binding')
+    if not isinstance(binding, dict) or set(binding) != {'approved', 'observed'}:
+        raise ValueError('private approved binding and live application observations required; use --inspect-role for local inspection')
+    observed = binding['observed']
+    if not isinstance(observed, dict) or set(observed) != {'target', 'issue_membership', 'task_reference'}:
+        raise ValueError('observed application target, issue membership and task reference required')
+    reference = observed['task_reference']
+    if not isinstance(reference, dict) or set(reference) != set(TASK_REFERENCE_FIELDS):
+        raise ValueError('independently observed application task reference required')
+    for field in TASK_REFERENCE_FIELDS:
+        if source[field] != reference[field]:
+            raise ValueError(f'{field}: snapshot differs from the verified application task reference')
+    issue = reference['issue_id']
+    if not ISSUE_KEY.fullmatch(issue) or not re.fullmatch(
+        rf'https://linear\.app/[a-zA-Z0-9_-]+/issue/{issue}(?:/[a-zA-Z0-9_-]+)?/?',
+        reference['issue_url'],
+    ) or not REVISION.fullmatch(reference['issue_revision']):
+        raise ValueError('canonical Linear issue key, URL and revision required')
+
+    validate_target(observed['target'])
+    if not GIT_REF.fullmatch(observed['target']['base_ref']):
+        raise ValueError('application base must be a Git reference')
+    head = None
+    if snapshot['state'] in ENGINEERING_GATES:
+        context = snapshot.get('scope_context')
+        if not isinstance(context, dict):
+            raise ValueError('scope_context: verified operator context required')
+        scope_target = context.get('verified_target')
+        validate_target(scope_target)
+        if scope_target != observed['target']:
+            raise ValueError('scope_context.verified_target differs from the observed application target')
+        if context.get('task_reference') != reference:
+            raise ValueError('scope_context.task_reference differs from the verified application task reference')
+        head = context.get('head_sha')
+        if not isinstance(head, str) or not re.fullmatch(r'[0-9a-f]{40}', head) or head != source['head_sha']:
+            raise ValueError('verified head differs from current checkout')
+
+    facts = {key: observed[key] for key in ('target', 'issue_membership')}
+    external_pm = False
+    try:
+        selected = resolve_verified_application(target, role, approved=binding['approved'], observed=facts,
+                                                expected_head=head)
+    except RoleUnavailable:
+        if role != 'project-manager':
+            raise ValueError('role is unavailable in the application pack; resolve with the project coordinator') from None
+        # A missing PM can lead to the project's external coordinator after the pack and target were verified.
+        selected = None
+        external_pm = True
+    origin = binding['approved']['origin']
+    repository = re.split(r'github\.com[/:]', origin, maxsplit=1)[1].removesuffix('.git')
+    if reference['repository'].casefold() != repository.casefold():
+        raise ValueError('repository: verified application task reference differs from the approved Git origin')
+    source.update(reference, target=observed['target'])
+    if head is None:
+        source.update(branch=None, head_sha=None)
+    return selected, external_pm
+
+
+def propose(snapshot, now=None, registry=None, *, target=None):
     """Return a non-authorizing proposal. Snapshot truth needs live verification."""
-    result = {'schema_version': 1, 'dispatch': False, 'remote_write': False,
-              'action': 'refresh_or_resolve', 'role': None, 'errors': []}
+    result = _result('factory' if target is None else 'application')
+    errors = result['errors']
     errors = result['errors']
     if not isinstance(snapshot, dict):
         errors.append('snapshot must be an object')
+        return result
+    if target is None and snapshot.get('application_binding') is not None:
+        errors.append('application binding requires --target with the approved application checkout')
         return result
     now = now or datetime.now(timezone.utc)
     try:
@@ -77,11 +165,26 @@ def propose(snapshot, now=None, registry=None):
     role, action = ROUTES[state]
     record = snapshot.get('evidence')
     source = {key: snapshot.get(key) for key in (*TASK_REFERENCE_FIELDS, 'observed_at', 'branch', 'head_sha')}
+    if state in {'Ready for Development', 'In Progress', 'Changes Requested'}:
+        role = snapshot.get('implementation_role')
+        if not isinstance(role, str) or role not in DEVELOPERS:
+            errors.append('explicit supported implementation_role required')
+    if target is not None:
+        if errors:
+            return result
+        try:
+            selected, external_pm = _application_handoff(target, snapshot, source, role)
+        except ValueError as error:
+            errors.append(str(error))
+            return result
     if state in ENGINEERING_GATES:
         context = snapshot.get('scope_context')
         assessment = assess(record, ENGINEERING_GATES[state], context)
         errors.extend(assessment['errors'])
         result.update({key: value for key, value in assessment.items() if key != 'errors'})
+        if target is not None and 'qa' in result:
+            for criterion in result['qa']['criteria']:
+                criterion.pop('reason', None)
         task_reference = context.get('task_reference') if isinstance(context, dict) else None
         if isinstance(task_reference, dict):
             for field in TASK_REFERENCE_FIELDS:
@@ -92,47 +195,88 @@ def propose(snapshot, now=None, registry=None):
         branch = snapshot.get('branch')
         if not isinstance(branch, str) or not branch.strip() or branch in {'main', 'master'}:
             errors.append('task branch required')
+        elif target is not None and not GIT_REF.fullmatch(branch):
+            errors.append('application task branch must be a safe Git reference')
         head = snapshot.get('head_sha')
         if not isinstance(head, str) or not re.fullmatch(r'[0-9a-f]{40}', head):
             errors.append('exact checkout head required')
         elif isinstance(context, dict) and head != context.get('head_sha'):
             errors.append('verified head differs from current checkout')
-    if state in {'Ready for Development', 'In Progress', 'Changes Requested'}:
-        role = snapshot.get('implementation_role')
-        if not isinstance(role, str) or role not in DEVELOPERS:
-            errors.append('explicit supported implementation_role required')
     if state in {'Code Review', 'QA Testing'} and isinstance(record, dict):
         if not independent_worker(snapshot.get('worker'), snapshot.get('session'), record,
                                   after_review=state == 'QA Testing'):
             errors.append('independent worker and session required for review or QA')
     if errors:
         return result
-    registry = registry or json.loads((ROOT / 'agents/registry.yaml').read_text())
-    selected = next((r for r in registry['roles'] if r['id'] == role and r.get('enabled')), None)
-    if role and selected is None:
-        errors.append('selected role is unavailable')
-        return result
-    result.update(action=action, role=role, role_version=selected['version'] if selected else None,
-                  prompt=selected['prompt'] if selected else None,
-                  skill=selected['skill'] if selected else None,
-                  shared_contract=registry['shared_contract'],
-                  source=source,
-                  next_step='Read canonical context, re-read live state/claim/head, then perform only the authorized handoff. This proposal grants no permission.')
+    next_step = 'Read canonical context and re-read live state, claim and head before any authorized handoff.'
+    if target is None:
+        try:
+            if not registry and role:
+                result.update(_role_fields(resolve(ROOT, role, factory_only=True)))
+            else:
+                registry = registry or load_registry(ROOT, factory_only=True)[0]
+                selected = next((r for r in registry['roles'] if r['id'] == role and r.get('enabled')), None)
+                if role and selected is None:
+                    raise RoleUnavailable()
+                result.update(role=role, role_version=selected['version'] if selected else None,
+                              prompt=selected['prompt'] if selected else None,
+                              skill=selected['skill'] if selected else None,
+                              shared_contract=registry['shared_contract'])
+        except (OSError, ValueError, UnicodeError, RecursionError):
+            errors.append('Factory role or registry unavailable; verify the central instructions')
+            return result
+    else:
+        result.update(_role_fields(selected))
+        if external_pm:
+            action = 'contact_external_coordinator'
+            next_step = 'Contact the external coordinator approved for this application.'
+    result.update(action=action, source=source, next_step=next_step)
+    return result
+
+
+def inspect(target, role):
+    """Report local pack information without creating an operative proposal."""
+    result = _result('application')
+    result.update(action='inspect_application', next_step=INSPECT_STEP)
+    try:
+        result.update(_role_fields(inspect_application(target, role)))
+    except RoleUnavailable:
+        result['errors'].append('role is unavailable in the application pack; contact the project coordinator')
+    except ValueError as error:
+        result['errors'].append(str(error))
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('snapshot', type=Path)
+    parser.add_argument('snapshot', nargs='?', type=Path, help='Private operator snapshot JSON')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--factory', action='store_true', help='Use the central Factory registry (default)')
+    mode.add_argument('--target', type=Path, help='Resolve only the app pack at this checkout root')
+    parser.add_argument('--inspect-role', help='Inspect an app role locally without a snapshot or a handoff')
     parser.add_argument('--format', choices=('json', 'text'), default='json')
     args = parser.parse_args()
+    mode_name = 'factory' if args.target is None else 'application'
     try:
-        result = propose(read_evidence_json(args.snapshot))
+        if args.target is not None and args.inspect_role is not None and args.snapshot is None:
+            result = inspect(args.target, args.inspect_role)
+        elif args.snapshot is not None and args.inspect_role is None:
+            result = propose(read_evidence_json(args.snapshot), target=args.target)
+        else:
+            result = _result(mode_name)
+            result['errors'].append('provide a snapshot for a proposal or --target with --inspect-role for local inspection')
     except DuplicateEvidenceField as error:
-        result = {'dispatch': False, 'remote_write': False, 'errors': [str(error)]}
+        result = _result(mode_name)
+        result['errors'].append(str(error))
     except (OSError, ValueError, KeyError, TypeError, RecursionError):
-        result = {'dispatch': False, 'remote_write': False, 'errors': ['Snapshot or registry unavailable; no handoff proposed']}
+        result = _result(mode_name)
+        result['errors'].append('Snapshot or registry unavailable; no handoff proposed')
     print_result(result, args.format)
+    if args.format == 'text':
+        for key in ('target_mode', 'prompt', 'skill', 'shared_contract', 'factory_version',
+                    'registry_sha256', 'instruction_sha256', 'next_step'):
+            if result.get(key) is not None:
+                print(f'{key}: {json.dumps(result[key])}')
     return int(bool(result['errors']))
 
 

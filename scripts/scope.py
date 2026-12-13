@@ -296,7 +296,8 @@ def _validate_digest(digest):
         raise ScopeError("Scope hash must be a lowercase SHA-256 digest")
 
 
-def _validate_target(target):
+def validate_target(target):
+    """Validate the stable GitHub and Linear target shared by scope and handoff."""
     _check_fields(target, _TARGET_FIELDS, "Scope target")
     if type(target["repo_id"]) is not int or target["repo_id"] <= 0:
         raise ScopeError("Scope target requires a positive GitHub repository ID")
@@ -320,9 +321,9 @@ def validate_scope_approval(scope, actual_target, trusted_approval):
     neither authenticates the owner nor authorizes external operations.
     """
     digest = scope_digest(scope)
-    _validate_target(actual_target)
+    validate_target(actual_target)
     _check_fields(trusted_approval, _APPROVAL_FIELDS, "Scope approval")
-    _validate_target(trusted_approval["target"])
+    validate_target(trusted_approval["target"])
     _validate_digest(trusted_approval["scope_digest"])
     _text(trusted_approval["evidence_ref"], "evidence_ref")
     approved_at = _text(trusted_approval["approved_at"], "approved_at")

@@ -14,6 +14,31 @@ Feature/Bug labels satisfy feature/bug semantics; do not duplicate them only for
 letter case. Real pilot: ENG-2; child/dependency: ENG-3, both Blocked. Read existing entities
 and reuse IDs before adding. See [observed receipt](evidence/linear-verification.json).
 
+## Project configuration and application bindings
+
+The `projects` list names the projects covered by the configuration. Use
+distinct display names. An additional configured project needs no Python
+change. The common state categories and permitted transitions are checked
+independently of that list.
+
+The offline [handoff target helper](../scripts/handoff_target.py) supports two
+separate operations. `inspect_application` reads only the installed role pack
+for local inspection. `resolve_verified_application` also compares a private
+operator-approved binding with the exact checkout, its effective GitHub fetch
+and push origin, independently observed target IDs, the issue's observed Linear
+membership, and the approved manifest digest. Both operations resolve the
+application registry and selected instruction pins. The operator verifies
+provenance and supplies the binding separately from ticket text.
+
+The approved binding has `checkout_id` from local inspection, `origin` as a
+credential-free GitHub remote, `target` with the
+[Scope v1 target fields](SDLC.md#structured-scope-evidence), and
+`manifest_sha256` for the exact approved manifest bytes. The separately
+observed record has `target` and `issue_membership`, with the latter containing
+the issue, workspace, team and project UUID fields from the actual issue
+observation. Keep real bindings private. Both operations return role and pin
+data without dispatching a worker or writing remote state.
+
 ## States and categories
 
 | State | Linear category |

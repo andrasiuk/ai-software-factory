@@ -72,8 +72,11 @@ def linear_errors(document):
     errors = []
     if document.get("schema_version") != 1 or document.get("team") != {"name": "Engineering", "identifier": "ENG"}:
         errors.append("Linear schema/team mismatch")
-    if document.get("projects") != ["AI Software Factory", "Factory Pilot"]:
-        errors.append("both factory projects required")
+    projects = document.get("projects")
+    if (not isinstance(projects, list) or not projects or
+            not all(isinstance(name, str) and name.isprintable() and name == name.strip() for name in projects) or
+            len({name.casefold() for name in projects}) != len(projects)):
+        errors.append("project configuration requires distinct nonempty names")
     states = document.get("states", [])
     if not isinstance(states, list) or len(states) != len(expected) or not all(isinstance(s, dict) for s in states):
         errors.append("twelve state objects required")
