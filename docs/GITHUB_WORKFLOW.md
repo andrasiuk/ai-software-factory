@@ -69,6 +69,98 @@ To amend a rule, open the repository's Settings → Branches → main → Edit, 
 the concrete change, save and read it back. Reducing protection requires separate
 owner approval. Future projects need their own configured rule after first CI.
 
+## Bind CI to the current PR
+
+Use the approved issue's GitHub attachment and the live Factory target before
+collecting evidence. Keep the private operator context outside the checkout.
+The collector is an operator procedure. The offline verifier authenticates no
+provider and writes nothing to GitHub or Linear.
+
+1. Re-read the issue attachment, GitHub repository, the open PR, its base
+   branch, its current head and the temporary test-merge commit. Record the
+   numeric repository and PR IDs. Use the independent branch tip for the
+   current base SHA. On a closed PR, the REST PR merge field can describe the
+   actual merge. Preserve those closing observations as history.
+2. Read the enabled workflow by its approved path and confirm its provider ID.
+   Inspect the workflow and runner source in the exact tested checkout and
+   match it to the approved validation contract. Validate the existing job
+   and required checkout/test invocation. A run label or a pasted log alone
+   cannot establish source provenance.
+3. Identify the latest applicable run for this workflow and PR revision.
+   Re-read that run and its latest attempt. Use the API for **jobs in a
+   specific attempt**, then read the exact job's full log. The connector
+   provides both reads. Refuse ambiguous applicable runs or attempts. Match the
+   successful `validate` job and its successful opt-in, checkout and
+   `Validate offline` steps. Extract exactly one bounded record from the
+   last step using its provider timestamp interval and the runner's command
+   group. No raw log is included in the decision or in the PR.
+4. Read the exact checkout commit from the same GitHub repository. For a
+   `pull_request` run, verify the ordered parents against the current base
+   and PR head and compare the checkout SHA to the live temporary merge.
+   Missing direct PR associations in the run response can be corroborated
+   by the independently read PR, its live test merge and parent tuple, and
+   the trusted step's event, repository, PR and attempt fields. If their
+   relation cannot be established, leave the result `unknown`.
+5. Check the prepared offline context. Re-read before an authorized PR
+   edit. Use the current body containing one marker pair. Compare the
+   produced body against the previously read revision, update only the
+   proposed text through the connector, and re-read. On a concurrent body,
+   scope, repo, PR, head or base change, refresh that observation. Ownership
+   and permission to merge are separate decisions.
+
+The operator keeps a current `scope_context.pr_evidence` mapping alongside the
+approved scope and task reference. Copy only the allowlisted fields below.
+Names in backticks are the normalized keys, and provider fields may be nested.
+
+| Object | Populate from the independent observation |
+| --- | --- |
+| Root | `linked_pr_number` from the exact issue attachment, `current_base_sha` from the live base ref |
+| `pr` | `number`, `state` (open), `base_ref`, `base_sha`, `head_sha`, numeric `base_repository_id` and `head_repository_id`, and `test_merge_sha` from the **open** PR's merge field |
+| `workflow` | `id`, `repository_id`, `path`, and `source_verified: true` only after inspection of the tested workflow and check code |
+| `run` | `id`, `repository_id`, `head_repository_id`, `workflow_id`, `path`, `event`, `head_sha`, `status`, `conclusion`, `attempt` from the observed run, and the separately confirmed `latest_applicable_id` and `latest_attempt`. If present, normalize native PR associations to `pull_request_numbers`; the empty list does not identify a PR |
+| `attempt` | `run_id` and `number` from the exact attempt resource used for the job lookup, plus the single `job` object named `validate`. Include job `id`, `run_id`, `name`, `status`, `conclusion`, and observed `steps` with `name`, `number`, `status`, `conclusion`, `started_at`, `completed_at` |
+| `checkout` | `sha`, `repository_id` from the checked Git object origin and ordered commit `parents` (SHA strings) |
+| `capture` | `job_id`, `step_number`, and allowlisted `record` from the `capture` subcommand |
+| Optional `history`, `versions` | Previously verified same-PR `history` rows with `run_id`, `attempt`, `repository_id`, `pr_number`, `head_sha`, `base_sha`. Separate observed `versions.main_sha`, `versions.actual_merge_sha`, and `versions.installed_pack` with `version` and `sha256` |
+
+The runner writes one `FACTORY_CI_EVIDENCE_V1 ` JSON line of at most 2 KiB,
+after successful actual tests and a recheck of the Git HEAD captured before
+validation. It binds the execution count to the checkout, run, attempt,
+repository and PR event when applicable. Skips and expected failures do
+not increase the count, including skips reported by fixtures or subtests.
+The check scripts keep ordinary local output.
+`workflow_dispatch` records carry the dispatched checkout and cannot qualify
+the `pull_request` evidence gate. PR head, base, test-merge checkout, and
+actual merge SHA are distinct facts, even if some provider fields differ by
+event. No additional job, write scope, artifact or cache is required.
+
+Use private files for the exact attempt job object, job log, v2 evidence,
+operator context, and read-back body. Set the record's `tests.evidence` to the
+verified run's canonical `https://github.com/<owner>/<repo>/actions/runs/<id>`.
+The private `capture` output fits directly under `pr_evidence.capture`.
+
+```bash
+python3 scripts/pr_evidence.py capture private-job.json private-job.log
+python3 scripts/pr_evidence.py verify current-evidence.json --context current-context.json
+python3 scripts/pr_evidence.py render current-evidence.json --context current-context.json --body current-pr.md
+```
+
+The verify command checks current CI before review. Separate gate commands
+still assess the independent Code Review and QA attestations against the head,
+target and approved scope. Rendering fails on missing, duplicate or malformed
+section markers. It preserves outside text and emits only controlled statuses,
+hashes, safe links and criterion IDs. The displayed IDs use UTF-8 percent
+encoding where needed, while their evidence remains keyed to the approved
+normalized IDs. The renderer refuses an updated body over the same byte
+limit as the input. When the observed head or base changes,
+supply old links as history and collect fresh current proof. Missing live
+links remain `unknown` and can be tracked for the integrated F15 scenario.
+
+Rollback is a reviewed change restoring the prior workflow commands and
+validator together while retaining the existing `validate` job and read-only
+permissions. A prior workflow cannot produce F06 evidence. Keep the new
+readiness decision pending if a rollback leaves the link unverified.
+
 ## Publication safety
 
 Follow [the security policy](SECURITY.md#before-every-publication-including-connector-writes)

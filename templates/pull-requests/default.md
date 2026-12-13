@@ -25,3 +25,8 @@ Record the exact-tree/history publication scan and any unresolved findings.
 Confirm source, PR text and attachments contain no private runtime data.
 Use English for newly authored code and engineering prose. Do not include raw
 logs, credentials or personal absolute paths. CI cannot retract public content.
+
+<!-- factory:pr-evidence:start -->
+## Factory PR evidence
+Current PR evidence pending.
+<!-- factory:pr-evidence:end -->

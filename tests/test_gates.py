@@ -14,6 +14,47 @@ from scope import SCOPE_FENCE, scope_digest
 HEAD = "a" * 40
 
 
+BASE = "b" * 40
+CHECKOUT = "c" * 40
+MERGE = "d" * 40
+RUN = 841500
+ATTEMPT = 2
+JOB = 841501
+REPO_ID = 75001
+
+
+def pr_observation(head=HEAD, base=BASE, repo_id=REPO_ID):
+    steps = [
+        {"name": name, "number": number, "status": "completed", "conclusion": "success"}
+        for number, name in enumerate(
+            ("Require approved CI execution", "Checkout reviewed revision", "Validate offline"), start=2
+        )
+    ]
+    workflow = ".github/workflows/validate.yml"
+    pr_number = 1
+    return {
+        "linked_pr_number": pr_number, "current_base_sha": base,
+        "pr": {"number": pr_number, "base_repository_id": repo_id, "head_repository_id": repo_id,
+               "base_ref": "main", "head_sha": head, "base_sha": base, "test_merge_sha": CHECKOUT, "state": "open"},
+        "workflow": {"repository_id": repo_id, "id": 384, "path": workflow, "source_verified": True},
+        "run": {"id": RUN, "latest_applicable_id": RUN, "attempt": ATTEMPT, "latest_attempt": ATTEMPT,
+                "repository_id": repo_id, "head_repository_id": repo_id, "workflow_id": 384, "path": workflow,
+                "head_sha": head, "event": "pull_request", "status": "completed", "conclusion": "success",
+                "pull_request_numbers": []},
+        "attempt": {"run_id": RUN, "number": ATTEMPT,
+                    "job": {"id": JOB, "run_id": RUN, "name": "validate", "status": "completed",
+                            "conclusion": "success", "steps": steps}},
+        "checkout": {"repository_id": repo_id, "sha": CHECKOUT, "parents": [base, head]},
+        "capture": {"job_id": JOB, "step_number": 4,
+                    "record": {"event": "pull_request", "repository_id": repo_id, "pr_number": pr_number,
+                               "head_repository_id": repo_id, "base_repository_id": repo_id,
+                               "run_id": RUN, "run_attempt": ATTEMPT, "head_sha": head, "base_sha": base,
+                               "checkout_sha": CHECKOUT, "tests_executed": 82}},
+        "versions": {"main_sha": base, "actual_merge_sha": MERGE,
+                     "installed_pack": {"version": "1.0.0-pre.5", "sha256": "e" * 64}},
+    }
+
+
 def approved_scope():
     return {
         "objective": "Test a bounded change",
@@ -49,6 +90,7 @@ def scope_context():
             "issue_revision": "fixture-revision-1",
         },
         "head_sha": HEAD,
+        "pr_evidence": pr_observation(),
         "scope_description": description(approved_scope()),
         "trusted_approval": {
             "target": copy.deepcopy(target),
@@ -73,10 +115,10 @@ def ready_record():
 def completed_record():
     record = ready_record()
     binding = {"target": record["target"], "scope_digest": record["scope_digest"]}
-    record.update(pr_url="https://example.test/pr/1", implementation_worker="developer",
+    record.update(pr_url="https://github.com/test/fixture/pull/1", implementation_worker="developer",
                   implementation_session="implementation-session",
                   unresolved_findings=[], documentation_updated=True,
-                  tests={"passed": True, "head_sha": HEAD, "evidence": "fixture: test report"},
+                  tests={"passed": True, "head_sha": HEAD, "evidence": f"https://github.com/test/fixture/actions/runs/{RUN}"},
                   review={"passed": True, "head_sha": HEAD, "evidence": "fixture: review",
                           "worker": "reviewer", "session": "review-session", **copy.deepcopy(binding)},
                   qa={"passed": True, "head_sha": HEAD, "evidence": "fixture: QA",
@@ -110,7 +152,7 @@ class GateTests(unittest.TestCase):
         record = ready_record()
         record["scope_context"] = scope_context()
         self.assertTrue(evaluate(record, "ready"))
-        for key in scope_context():
+        for key in scope_context().keys() - {"pr_evidence"}:
             with self.subTest(key=key):
                 context = scope_context()
                 del context[key]

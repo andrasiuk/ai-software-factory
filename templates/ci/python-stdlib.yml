@@ -36,6 +36,9 @@
         },
         {
           "name": "Validate offline",
+          "env": {
+            "FACTORY_CI_EVIDENCE": "1"
+          },
           "run": "python3 scripts/check.py"
         }
       ]

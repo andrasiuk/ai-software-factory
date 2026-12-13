@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+from pr_evidence import correlate, run_url
 from scope import ScopeError, compare_scopes, parse_scope, scope_digest, validate_scope_approval
 
 
@@ -220,6 +221,18 @@ def assess(record, gate, context=None):
         errors.append("implementation: worker and session required")
     for kind in _QUALITY_REQUIRED[gate]:
         errors.extend(_quality_errors(record, kind))
+    if gate in {"review", "qa", "merge"}:
+        target = context["verified_target"]
+        ci = correlate(
+            context.get("pr_evidence"), repository=context["task_reference"]["repository"],
+            repository_id=target["repo_id"], base_ref=target["base_ref"],
+            head_sha=context["head_sha"], pr_url=record.get("pr_url"),
+        )
+        result["pr_evidence"] = ci
+        if ci["status"] != "pass":
+            errors.append(f"pr_evidence: {ci['status']}; verified current pull-request CI required")
+        elif isinstance(record.get("tests"), dict) and record["tests"].get("evidence") != run_url(ci):
+            errors.append("tests: evidence reference differs from the verified CI run")
     if gate in {"qa", "merge", "done"} and record.get("unresolved_findings") != []:
         errors.append("unresolved_findings: explicit empty list required")
     if gate in {"merge", "done"}:
@@ -269,6 +282,12 @@ def print_result(result, output_format):
                 "historical", "transition_allowed", "criterion_count", "reported_criteria_checked"):
         if key in result:
             print(f"{key}: {result[key]}")
+    if "pr_evidence" in result:
+        ci = result["pr_evidence"]
+        print(f"pr_evidence: {ci['status']}")
+        for key in ("missing", "conflicts"):
+            for reason in ci[key]:
+                print(f"pr_evidence_{key}: {reason}")
     for error in result["errors"]:
         print(f"error: {error}")
     for field, values in result.get("scope_changes", {}).items():

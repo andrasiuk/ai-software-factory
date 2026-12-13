@@ -153,6 +153,15 @@ The old count cannot establish merge readiness.
 
 ## Review and QA
 
+For Review, QA and Ready to Merge, the operator supplies live PR and
+attempt-specific CI observations under `pr_evidence` in the same private
+context. The running job, its validation step and its actual checkout must
+match the current verified head/base and stable target. A bare green badge,
+stale attempt, missing link or manual dispatch cannot open these gates.
+Follow the [PR evidence runbook](GITHUB_WORKFLOW.md#bind-ci-to-the-current-pr).
+Readiness before a PR and post-merge reconciliation keep their existing
+contracts.
+
 The implementer submits a PR, test output and exact head commit. A different
 session/worker performs review, with findings tied to that head. QA independently
 uses a worker identity different from the implementer and maps each acceptance criterion to pass/fail/not-run evidence. Any mandatory
