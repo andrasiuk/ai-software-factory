@@ -93,13 +93,63 @@ using synthetic identifiers and a placeholder hash.
 ```
 
 On an absent block, legacy prose may seed a draft for explicit approval. Keep
-existing records and historical approvals readable, including records that
-use unsupported versions. An unsupported version, revoked approval or
-mismatch requires a new review. The optional `scope_observation` field in
-[gate evidence v1](../templates/reports/gate-evidence.json) may hold the current
-versioned digest. Use `null` or omit it when unobserved. Continue using the
-existing v1 gates while observing this data. If scope observations are
-withdrawn, retain the approved snapshots and compare requirements manually.
+existing records and historical approvals readable. Unsupported versions,
+revocation and mismatches require a new review.
+
+## Evidence v2 and historical inspection
+
+Use [evidence v2](../templates/reports/gate-evidence.json) for new engineering
+transitions. Record the approved five-field Scope v1 snapshot in
+`approved_scope`, its versioned `scope_digest`, the stable `target`, and the
+current `head_sha`. Set `requirements_approval` to the verified approval record's
+`evidence_ref`. Evidence schema `2` and Scope schema `1` are separate versions.
+
+Prepare an operator-verified context with `verified_target`, `task_reference`,
+`head_sha`, a fresh `scope_description` from Linear, and `trusted_approval`
+supplied separately from the ticket description. The `task_reference` contains
+`repository`, `issue_id`, `issue_url` and `issue_revision`. Take all four values
+from the same independent task observation used to establish the stable target.
+The gate checks that the evidence repository and issue match this reference.
+The coordinator also checks the snapshot URL and revision before proposing an
+engineering handoff. Place that context in `scope_context` of a coordinator
+snapshot or in a separate context file for the gate CLI. Use the actual target
+and head from independent observations. Keep both files outside the public
+working tree. The CLIs reject duplicate JSON fields at any nesting level.
+
+```bash
+python3 scripts/gates.py ready current-evidence.json --context current-context.json
+python3 scripts/gates.py merge current-evidence.json --context current-context.json --format text
+python3 scripts/gates.py history archived-v1.json
+```
+
+The `review` and `qa` gates validate entry into Code Review and QA Testing.
+Each new engineering decision validates the approved snapshot against trusted
+approval, then recomputes the digest from the current description. A valid
+but changed scope yields `scope_changed`. JSON and text output include added,
+removed or modified criterion IDs and changed non-criterion fields. An invalid
+scope or unverified approval also blocks the decision.
+
+Put the implementer's worker and session identities in `implementation_worker`
+and `implementation_session`. Review and QA each record `worker`, `session`,
+`target`, `scope_digest`, `head_sha`, a verifiable evidence reference, and their
+attested result. Trim identities for collision checks. Each of the three workers
+and sessions must be distinct. A changed head invalidates prior test, Review and
+QA evidence. These records are offline attestations. The helper does not retrieve
+provider facts or authenticate identities.
+
+QA supplies exactly one object per approved criterion in `qa.criteria`. Set
+`id` and `status` to the approved criterion ID and `pass`, `fail` or `not_run`.
+Include `evidence` for a pass and `reason` for `not_run`. Every required
+criterion must pass. Optional skips and their reasons appear in the report.
+`criteria_checked` is derived from valid results that ran. A submitted count
+cannot establish coverage. Open blocking findings prevent progression regardless
+of criterion optionality.
+
+The `history` command describes a v1 record without evaluating a transition.
+Its output labels the old count as reported and lacks a new gate verdict.
+Preserve archived records, including optional historical scope observations.
+If v2 is unavailable, compare current scope and verify each criterion manually.
+The old count cannot establish merge readiness.
 
 ## Review and QA
 

@@ -1,11 +1,13 @@
 # Review report
 
-Implementation worker and independent review worker/session; PR/base/head.
+Verified target, approved Scope v1 digest, PR, base and exact head. Record the
+implementation and independent review workers and sessions.
 
-For each finding: severity, file/line, reproduction/evidence, impact and fix
-expectation. Conclude pass/changes requested with coverage limits. No self-review
-may be called independent. Record current head; do not merge.
+For each finding record severity, file and line, reproduction or evidence,
+impact and fix expectation. Conclude pass or changes requested with coverage
+limits. Track all open blocking findings. Identify independent review separately
+from implementation self-checks. Obtain separate owner approval before merge.
 
-Record changed security boundaries inspected, applicable criterion coverage,
-exceptions reviewed and missing evidence. Distinguish source/configuration review
-from runtime observations. Do not report a general security certification.
+Record the changed security boundaries inspected, applicable criterion coverage,
+exceptions reviewed and missing evidence. Distinguish source and configuration
+review from runtime observations. Limit conclusions to the controls actually reviewed.

@@ -5,11 +5,24 @@
   "observed_at": "",
   "repository": "",
   "worker": "",
+  "session": "",
   "active_claim": null,
   "state": "Ready for Development",
   "dependencies_clear": false,
   "branch": "",
   "head_sha": "",
   "implementation_role": "",
+  "scope_context": {
+    "verified_target": null,
+    "task_reference": {
+      "repository": "",
+      "issue_id": "",
+      "issue_url": "",
+      "issue_revision": ""
+    },
+    "head_sha": "",
+    "scope_description": "",
+    "trusted_approval": null
+  },
   "evidence": {}
 }

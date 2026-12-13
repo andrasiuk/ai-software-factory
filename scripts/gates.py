@@ -1,9 +1,40 @@
 #!/usr/bin/env python3
-"""Fail-closed preflight for attested evidence; not a remote policy enforcer."""
+"""Check offline delivery evidence for a verified current scope and target."""
 import argparse
 import json
-import re
 from pathlib import Path
+import re
+
+from scope import ScopeError, compare_scopes, parse_scope, scope_digest, validate_scope_approval
+
+
+TASK_REFERENCE_FIELDS = ("repository", "issue_id", "issue_url", "issue_revision")
+
+_QUALITY_REQUIRED = {
+    "ready": (),
+    "review": ("tests",),
+    "qa": ("tests", "review"),
+    "merge": ("tests", "review", "qa"),
+    "done": ("tests", "review", "qa"),
+}
+
+
+class DuplicateEvidenceField(ValueError):
+    """An evidence input contains two values for the same JSON field."""
+
+
+def _unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DuplicateEvidenceField("Duplicate JSON field in evidence input")
+        result[key] = value
+    return result
+
+
+def read_evidence_json(path):
+    """Read an evidence file without silently overwriting repeated fields."""
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
 
 
 def worker_identity(value):
@@ -11,8 +42,81 @@ def worker_identity(value):
     return value.strip() if isinstance(value, str) else ""
 
 
-def evidence_errors(record, kind):
-    """Validate one quality attestation consistently at every workflow stage."""
+def _reference(value):
+    return isinstance(value, str) and bool(value.strip()) and not value.lstrip().startswith("<")
+
+
+def _git_head(value):
+    return isinstance(value, str) and bool(re.fullmatch(r"[0-9a-f]{40}", value))
+
+
+def _same_binding(actual, verified, integer_key):
+    return isinstance(actual, dict) and type(actual.get(integer_key)) is int and actual == verified
+
+
+def _identity(worker, session):
+    return worker_identity(worker), worker_identity(session)
+
+
+def independent_worker(worker, session, record, *, after_review=False):
+    """Check that an actor adds no worker or session collision to the record."""
+    identity = _identity(worker, session)
+    previous = [_identity(record.get("implementation_worker"), record.get("implementation_session"))]
+    if after_review:
+        review = record.get("review")
+        if not isinstance(review, dict):
+            return False
+        previous.append(_identity(review.get("worker"), review.get("session")))
+    return all(identity) and all(
+        all(prior) and all(current != other for current, other in zip(identity, prior))
+        for prior in previous
+    )
+
+
+def _scope_for_decision(record, context, result):
+    errors = result["errors"]
+    if not isinstance(context, dict):
+        errors.append("scope_context: verified operator context required")
+        return None
+    task_reference = context.get("task_reference")
+    if not isinstance(task_reference, dict) or set(task_reference) != set(TASK_REFERENCE_FIELDS) or not all(
+        _reference(task_reference[field]) for field in TASK_REFERENCE_FIELDS
+    ):
+        errors.append("task_reference: verified repository, issue ID, URL and revision required")
+        return None
+    for field in ("repository", "issue_id"):
+        if record.get(field) != task_reference[field]:
+            errors.append(f"{field}: evidence differs from the verified task reference")
+    target = context.get("verified_target")
+    approval = context.get("trusted_approval")
+    approved_scope = record.get("approved_scope")
+    try:
+        validate_scope_approval(approved_scope, target, approval)
+        approved_digest = scope_digest(approved_scope)
+    except ScopeError as error:
+        errors.append(f"approved_scope: {error}")
+        return None
+    if not _same_binding(record.get("target"), target, "repo_id"):
+        errors.append("target: evidence differs from the verified task target")
+    if not _same_binding(record.get("scope_digest"), approved_digest, "schema_version"):
+        errors.append("scope_digest: evidence differs from the verified approval")
+    if record.get("requirements_approval") != approval["evidence_ref"]:
+        errors.append("requirements_approval: reference differs from verified approval evidence")
+    if not _git_head(context.get("head_sha")) or record.get("head_sha") != context["head_sha"]:
+        errors.append("head_sha: current verified Git head required")
+    try:
+        current = parse_scope(context.get("scope_description"))
+    except ScopeError as error:
+        errors.append(f"current_scope: {error}")
+        return None
+    if scope_digest(current) != approved_digest:
+        result["code"] = "scope_changed"
+        result["scope_changes"] = compare_scopes(approved_scope, current)
+        errors.append("scope_changed: current requirements differ from the approved scope")
+    return current
+
+
+def _quality_errors(record, kind):
     evidence = record.get(kind)
     if not isinstance(evidence, dict):
         return [f"{kind}: evidence object required"]
@@ -21,33 +125,78 @@ def evidence_errors(record, kind):
         errors.append(f"{kind}: passing result required")
     if evidence.get("head_sha") != record.get("head_sha"):
         errors.append(f"{kind}: stale commit evidence")
-    reference = evidence.get("evidence")
-    if not isinstance(reference, str) or not reference.strip():
+    if not _reference(evidence.get("evidence")):
         errors.append(f"{kind}: evidence reference required")
     if kind in {"review", "qa"}:
-        worker = worker_identity(evidence.get("worker"))
-        implementer = worker_identity(record.get("implementation_worker"))
-        if not worker or not implementer or worker == implementer:
-            errors.append(f"{kind}: independent worker required")
-    if kind == "qa":
-        criteria = record.get("acceptance_criteria")
-        if not isinstance(criteria, list) or type(evidence.get("criteria_checked")) is not int or evidence["criteria_checked"] != len(criteria):
-            errors.append("qa: all acceptance criteria must be checked")
+        if not _same_binding(evidence.get("target"), record.get("target"), "repo_id"):
+            errors.append(f"{kind}: target binding differs from the current change")
+        if not _same_binding(evidence.get("scope_digest"), record.get("scope_digest"), "schema_version"):
+            errors.append(f"{kind}: scope binding differs from the current change")
+        if not independent_worker(evidence.get("worker"), evidence.get("session"), record, after_review=kind == "qa"):
+            errors.append(f"{kind}: independent worker and session required")
     return errors
 
 
-def evaluate(record, gate):
-    errors = []
+def _criteria_evidence(qa, criteria, result):
+    errors = result["errors"]
+    if not isinstance(qa, dict) or not isinstance(qa.get("criteria"), list):
+        errors.append("qa: criterion results array required")
+        return
+    required = {item["id"]: item["required"] for item in criteria}
+    seen = set()
+    valid = []
+    for item in qa["criteria"]:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str) or item["id"] not in required:
+            errors.append("qa: unknown or malformed criterion ID")
+            continue
+        criterion = item["id"]
+        label = f"qa criterion {json.dumps(criterion)}"
+        if criterion in seen:
+            errors.append(f"{label}: duplicate result")
+            continue
+        seen.add(criterion)
+        status = item.get("status")
+        if status not in ("pass", "fail", "not_run"):
+            errors.append(f"{label}: status must be pass, fail or not_run")
+            continue
+        if status == "pass" and not _reference(item.get("evidence")):
+            errors.append(f"{label}: pass requires an evidence reference")
+            continue
+        reason = item.get("reason")
+        if status == "not_run" and not worker_identity(reason):
+            errors.append(f"{label}: not_run requires a reason")
+            continue
+        if required[criterion] and status != "pass":
+            errors.append(f"{label}: required criterion must pass")
+        row = {"id": criterion, "status": status}
+        if status == "not_run":
+            row["reason"] = reason
+        valid.append(row)
+    for criterion in sorted(required.keys() - seen):
+        errors.append(f"qa criterion {json.dumps(criterion)}: missing result")
+    result["qa"] = {
+        "criteria_checked": sum(row["status"] != "not_run" for row in valid),
+        "criteria": sorted(valid, key=lambda row: row["id"]),
+    }
+
+
+def assess(record, gate, context=None):
+    """Report validation errors and safe details for an operative v2 decision."""
+    result = {"errors": []}
+    errors = result["errors"]
     if not isinstance(record, dict):
-        return ["record must be an object"]
-    if type(record.get("schema_version")) is not int or record.get("schema_version") != 1:
-        errors.append("schema_version must be 1")
-    if gate not in {"ready", "merge", "done"}:
-        return ["unknown gate"]
+        errors.append("record must be an object")
+        return result
+    version = record.get("schema_version")
+    if type(version) is not int or version != 2:
+        errors.append("schema_version must be 2 for a new decision; use history for v1")
+        return result
+    if not isinstance(gate, str) or gate not in _QUALITY_REQUIRED:
+        errors.append("unknown gate")
+        return result
 
     def text(key):
-        value = record.get(key)
-        if not isinstance(value, str) or not value.strip() or value.startswith("<"):
+        if not _reference(record.get(key)):
             errors.append(f"{key}: nonempty evidence/value required")
 
     def yes(key):
@@ -56,56 +205,103 @@ def evaluate(record, gate):
 
     for key in ("issue_id", "objective", "repository", "test_plan", "requirements_approval"):
         text(key)
-    criteria = record.get("acceptance_criteria")
-    if not isinstance(criteria, list) or not criteria or not all(isinstance(v, str) and v.strip() for v in criteria):
-        errors.append("acceptance_criteria: nonempty strings required")
-        criteria = []
     for key in ("dependencies_clear", "architecture_ready"):
         yes(key)
     if record.get("blockers") != []:
         errors.append("blockers: explicit empty list required")
     if record.get("claim_conflict") is not False:
         errors.append("claim_conflict: must be false")
-    if gate == "ready":
-        return errors
+    scope = _scope_for_decision(record, context, result)
+    if scope is None or "code" in result:
+        return result
 
-    head = record.get("head_sha")
-    if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}", head):
-        errors.append("head_sha: full Git commit required")
-    for key in ("pr_url", "implementation_worker"):
-        text(key)
-    if record.get("unresolved_findings") != []:
+    implementation = _identity(record.get("implementation_worker"), record.get("implementation_session"))
+    if gate != "ready" and not all(implementation):
+        errors.append("implementation: worker and session required")
+    for kind in _QUALITY_REQUIRED[gate]:
+        errors.extend(_quality_errors(record, kind))
+    if gate in {"qa", "merge", "done"} and record.get("unresolved_findings") != []:
         errors.append("unresolved_findings: explicit empty list required")
-    yes("documentation_updated")
-    for kind in ("tests", "review", "qa"):
-        errors.extend(evidence_errors(record, kind))
-    if gate == "merge":
-        return errors
-    approval = record.get("merge_approval", {})
-    if not isinstance(approval, dict) or approval.get("head_sha") != head or not isinstance(approval.get("evidence"), str) or not approval.get("evidence", "").strip():
-        errors.append("merge_approval: owner evidence for current head required")
-    for key in ("merged", "linear_reconciled"):
-        yes(key)
-    for key in ("merge_evidence", "linear_evidence"):
-        text(key)
-    if record.get("target_branch") != "main":
-        errors.append("target_branch: main required by factory policy")
-    if record.get("linear_status") != "Done":
-        errors.append("linear_status: Done required")
-    return errors
+    if gate in {"merge", "done"}:
+        text("pr_url")
+        yes("documentation_updated")
+        _criteria_evidence(record.get("qa"), scope["criteria"], result)
+    if gate == "done":
+        approval = record.get("merge_approval")
+        if not isinstance(approval, dict) or approval.get("head_sha") != record.get("head_sha") or not _reference(approval.get("evidence")):
+            errors.append("merge_approval: owner evidence for current head required")
+        for key in ("merged", "linear_reconciled"):
+            yes(key)
+        for key in ("merge_evidence", "linear_evidence"):
+            text(key)
+        if record.get("target_branch") != "main" or record.get("target_branch") != context["verified_target"]["base_ref"]:
+            errors.append("target_branch: verified main required by factory policy")
+        if record.get("linear_status") != "Done":
+            errors.append("linear_status: Done required")
+    return result
+
+
+def evaluate(record, gate, context=None):
+    """Return the validation-error list for a new evidence decision."""
+    return assess(record, gate, context)["errors"]
+
+
+def inspect_history(record):
+    """Describe a v1 archive without evaluating a transition or trusting its count."""
+    result = {"historical": True, "transition_allowed": False, "errors": []}
+    if not isinstance(record, dict) or type(record.get("schema_version")) is not int or record["schema_version"] != 1:
+        result["errors"].append("history requires a v1 evidence record")
+        return result
+    criteria = record.get("acceptance_criteria")
+    qa = record.get("qa")
+    count = qa.get("criteria_checked") if isinstance(qa, dict) else None
+    result.update(schema_version=1,
+                  criterion_count=len(criteria) if isinstance(criteria, list) else None,
+                  reported_criteria_checked=count if type(count) is int and count >= 0 else None)
+    return result
+
+
+def print_result(result, output_format):
+    if output_format == "json":
+        print(json.dumps(result, indent=2))
+        return
+    for key in ("gate", "passed", "action", "role", "role_version", "dispatch", "remote_write",
+                "historical", "transition_allowed", "criterion_count", "reported_criteria_checked"):
+        if key in result:
+            print(f"{key}: {result[key]}")
+    for error in result["errors"]:
+        print(f"error: {error}")
+    for field, values in result.get("scope_changes", {}).items():
+        print(f"{field}: {json.dumps(values)}")
+    if "qa" in result:
+        print(f"criteria_checked: {result['qa']['criteria_checked']}")
+        for criterion in result["qa"]["criteria"]:
+            print(f"criterion: {json.dumps(criterion)}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("gate", choices=["ready", "merge", "done"])
+    parser.add_argument("gate", choices=(*_QUALITY_REQUIRED, "history"))
     parser.add_argument("record", type=Path)
+    parser.add_argument("--context", type=Path, help="Current operator-verified evidence context")
+    parser.add_argument("--format", choices=("json", "text"), default="json")
     args = parser.parse_args()
     try:
-        errors = evaluate(json.loads(args.record.read_text()), args.gate)
-    except (OSError, ValueError) as exc:
-        errors = [str(exc)]
-    print(json.dumps({"gate": args.gate, "passed": not errors, "errors": errors}, indent=2))
-    return int(bool(errors))
+        record = read_evidence_json(args.record)
+        if args.gate == "history":
+            result = inspect_history(record)
+        else:
+            context = read_evidence_json(args.context) if args.context else None
+            result = assess(record, args.gate, context)
+    except DuplicateEvidenceField as error:
+        result = {"errors": [str(error)]}
+    except (OSError, ValueError, RecursionError):
+        result = {"errors": ["Evidence record or context could not be read as JSON"]}
+    result["gate"] = args.gate
+    if args.gate != "history":
+        result["passed"] = not result["errors"]
+    print_result(result, args.format)
+    return int(bool(result["errors"]))
 
 
 if __name__ == "__main__":
