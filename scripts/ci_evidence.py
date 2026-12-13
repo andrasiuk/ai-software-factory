@@ -124,15 +124,21 @@ def capture(root, env=None):
     return Capture(root, fields)
 
 
-def passing_count(result):
-    return result.testsRun - len(result.skipped) - len(result.expectedFailures)
+class _CountingTestResult(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.passing_count = 0
+
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.passing_count += 1
 
 
 def run_tests(suite, observed, empty_message):
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    result = unittest.TextTestRunner(verbosity=2, resultclass=_CountingTestResult).run(suite)
     if not result.wasSuccessful():
         return 1
-    count = passing_count(result)
+    count = result.passing_count
     if count <= 0:
         print(empty_message)
         return 1

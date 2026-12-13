@@ -127,7 +127,8 @@ The runner writes one `FACTORY_CI_EVIDENCE_V1 ` JSON line of at most 2 KiB,
 after successful actual tests and a recheck of the Git HEAD captured before
 validation. It binds the execution count to the checkout, run, attempt,
 repository and PR event when applicable. Skips and expected failures do
-not increase the count. The check scripts keep ordinary local output.
+not increase the count, including skips reported by fixtures or subtests.
+The check scripts keep ordinary local output.
 `workflow_dispatch` records carry the dispatched checkout and cannot qualify
 the `pull_request` evidence gate. PR head, base, test-merge checkout, and
 actual merge SHA are distinct facts, even if some provider fields differ by
@@ -148,7 +149,10 @@ The verify command checks current CI before review. Separate gate commands
 still assess the independent Code Review and QA attestations against the head,
 target and approved scope. Rendering fails on missing, duplicate or malformed
 section markers. It preserves outside text and emits only controlled statuses,
-hashes, safe links and criterion IDs. When the observed head or base changes,
+hashes, safe links and criterion IDs. The displayed IDs use UTF-8 percent
+encoding where needed, while their evidence remains keyed to the approved
+normalized IDs. The renderer refuses an updated body over the same byte
+limit as the input. When the observed head or base changes,
 supply old links as history and collect fresh current proof. Missing live
 links remain `unknown` and can be tracked for the integrated F15 scenario.
 

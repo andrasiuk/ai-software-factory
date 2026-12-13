@@ -6,8 +6,10 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import quote
 
 from ci_evidence import MARKER, MAX_MARKER_BYTES, full_sha, positive_int, valid_record
+from scope import parse_scope
 
 WORKFLOW = ".github/workflows/validate.yml"
 VALIDATE_STEP = "Validate offline"
@@ -400,13 +402,12 @@ def render_section(record, context, *, previous=""):
     # reasons, issue details, worker names, and evidence references are private.
     qa_url = _safe_issue_reference(qa.get("evidence"), issue_url)
     lines.append("- Independent QA:" + (f" [evidence]({qa_url})" if qa_url and current_qa else ""))
-    for item in sorted(candidate["approved_scope"]["criteria"], key=lambda row: row["id"]):
+    for item in parse_scope(observed["scope_description"])["criteria"]:
         criterion = item["id"]
-        # The scope accepts human identifiers. This projection can only emit
-        # Markdown-safe identifiers.
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", criterion):
-            raise ValueError("Public QA criterion IDs must be Markdown-safe")
-        lines.append(f"  - `{criterion}`: {criterion_status.get(criterion, 'pending')}")
+        # Reversible UTF-8 percent encoding keeps the display on one Markdown
+        # line even when an approved ID contains Unicode, delimiters or spacing.
+        label = quote(criterion, safe="")
+        lines.append(f"  - `{label}`: {criterion_status.get(criterion, 'pending')}")
     findings = candidate.get("unresolved_findings")
     lines.append(f"- Open findings: {len(findings) if isinstance(findings, list) else 'unknown'}")
     lines.append("- Pending decision: owner merge decision" if not merge["errors"]
@@ -448,7 +449,10 @@ def replace_section(body, section):
     """Replace exactly one line-delimited section and preserve all outside bytes."""
     start, stop = _section_span(body)
     sep = "\r\n" if body[start + len(BEGIN):].startswith("\r\n") else "\n"
-    return body[:start] + section.replace("\n", sep) + body[stop:]
+    updated = body[:start] + section.replace("\n", sep) + body[stop:]
+    if len(updated) > MAX_BODY_BYTES or len(updated.encode("utf-8")) > MAX_BODY_BYTES:
+        raise ValueError("Rendered PR body exceeds its byte limit")
+    return updated
 
 
 def render_body(record, context, body):

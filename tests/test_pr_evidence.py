@@ -1,5 +1,7 @@
 """Regression cases for normalized GitHub observations and bounded public rendering."""
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -7,13 +9,18 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock
+from urllib.parse import unquote
 
 from test_gates import ATTEMPT, BASE, CHECKOUT, HEAD, JOB, MERGE, REPO_ID, RUN
-from test_gates import completed_record, pr_observation, scope_context
+from test_gates import completed_record, description, pr_observation, scope_context
 
-from ci_evidence import MARKER, capture
+from ci_evidence import MARKER, capture, run_tests
 from gates import assess
-from pr_evidence import BEGIN, END, capture_job_log, correlate, render_body, render_section, replace_section
+from pr_evidence import (
+    BEGIN, END, MAX_BODY_BYTES, capture_job_log, correlate, render_body, render_section, replace_section,
+)
+from scope import scope_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -173,6 +180,48 @@ class SummaryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replace_section(malformed, section)
 
+    def test_render_preserves_normalized_ids_without_markdown_controls(self):
+        data, context = self.data()
+        criteria = data["approved_scope"]["criteria"]
+        criteria[0]["id"] = "AC-Re\u0301sume\u0301"
+        criteria[1]["id"] = "AC-`<TAG>\n%[next](#)"
+        context["scope_description"] = description(data["approved_scope"])
+        digest = scope_digest(data["approved_scope"])
+        data["scope_digest"] = digest
+        context["trusted_approval"]["scope_digest"] = digest
+        for kind in ("review", "qa"):
+            data[kind]["scope_digest"] = digest
+        data["qa"]["criteria"][0]["id"] = "AC-Résumé"
+        data["qa"]["criteria"][1]["id"] = criteria[1]["id"]
+        self.assertFalse(assess(data, "merge", context)["errors"])
+
+        public = render_section(data, context)
+        rows = [line.strip().removeprefix("- `") for line in public.splitlines()
+                if line.startswith("  - `")]
+        decoded = {unquote(row.split("`: ", 1)[0]): row.split("`: ", 1)[1] for row in rows}
+        self.assertEqual(decoded, {"AC-Résumé": "pass", criteria[1]["id"]: "not_run"})
+        self.assertNotIn("<TAG>", public)
+        self.assertNotIn("[next](#)", public)
+        self.assertEqual(public, render_section(data, context))
+
+    def test_rendered_body_has_the_same_utf8_limit_as_its_input(self):
+        data, context = self.data()
+        stub = "\n" + BEGIN + "\nPending\n" + END + "\nAuthor tail\n"
+        rendered_stub = render_body(data, context, stub)
+        room = MAX_BODY_BYTES - len(rendered_stub.encode("utf-8"))
+        author = "é" * (room // 2) + "x" * (room % 2)
+        original = author + stub
+        rendered = render_body(data, context, original)
+        self.assertEqual(len(rendered.encode("utf-8")), MAX_BODY_BYTES)
+        self.assertTrue(rendered.startswith(author + "\n" + BEGIN))
+        self.assertTrue(rendered.endswith(END + "\nAuthor tail\n"))
+        self.assertEqual(rendered, render_body(data, context, rendered))
+        with self.assertRaisesRegex(ValueError, "Rendered PR body exceeds"):
+            render_body(data, context, "x" + original)
+        max_input = "x" * (MAX_BODY_BYTES - len(stub.encode("utf-8"))) + stub
+        with self.assertRaisesRegex(ValueError, "Rendered PR body exceeds"):
+            render_body(data, context, max_input)
+
     def test_new_hash_keeps_history(self):
         data, context = self.data()
         for field in ("head", "base"):
@@ -224,7 +273,14 @@ class SummaryTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue(result.stdout.startswith((prefix + BEGIN).encode()))
             self.assertTrue(result.stdout.endswith((END + suffix).encode()))
-            self.assertEqual(body.read_bytes(), (prefix + BEGIN + "\r\nPending\r\n" + END + suffix).encode())
+            original = (prefix + BEGIN + "\r\nPending\r\n" + END + suffix).encode()
+            self.assertEqual(body.read_bytes(), original)
+            maximum = b"x" * (MAX_BODY_BYTES - len(original)) + original
+            body.write_bytes(maximum)
+            refused = subprocess.run(command, cwd=ROOT, capture_output=True)
+            self.assertEqual(refused.returncode, 1)
+            self.assertEqual(refused.stdout, b"")
+            self.assertEqual(body.read_bytes(), maximum)
 
 
 class EmitterTests(unittest.TestCase):
@@ -262,6 +318,30 @@ class EmitterTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 capture_before.emit(1)
 
+    def test_all_skipped_or_failed_suites_never_emit_a_record(self):
+        class FixtureSkip(unittest.TestCase):
+            @classmethod
+            def setUpClass(cls):
+                raise unittest.SkipTest("optional fixture")
+
+            def test_not_executed(self):
+                self.fail("skipped fixture")
+
+        class FailingTests(unittest.TestCase):
+            def test_passes(self):
+                self.assertTrue(True)
+
+            def test_failure(self):
+                self.fail("observed test failure")
+
+        for test_class in (FixtureSkip, FailingTests):
+            with self.subTest(test_class=test_class.__name__):
+                suite = unittest.defaultTestLoader.loadTestsFromTestCase(test_class)
+                observation = Mock()
+                with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+                    self.assertEqual(run_tests(suite, observation, "No passing tests"), 1)
+                observation.emit.assert_not_called()
+
     def test_standalone_scaffold_emits_after_one_passing_test_only(self):
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "observed-scaffold"
@@ -275,6 +355,12 @@ class EmitterTests(unittest.TestCase):
                 "    def test_pass(self): self.assertTrue(True)\n"
                 "    @unittest.skip('fixture skip')\n    def test_skip(self): pass\n"
                 "    @unittest.expectedFailure\n    def test_expected(self): self.fail()\n"
+                "    def test_skip_subtest(self):\n"
+                "        with self.subTest(case='skipped'): self.skipTest('fixture subtest skip')\n"
+                "class TestOptional(unittest.TestCase):\n"
+                "    @classmethod\n"
+                "    def setUpClass(cls): raise unittest.SkipTest('optional fixture')\n"
+                "    def test_never_runs(self): self.fail()\n"
             )
             self.git(target, "init", "-q")
             self.git(target, "add", ".")
