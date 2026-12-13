@@ -23,7 +23,8 @@ The two failing methods at the baseline were
 `test_validator_reaches_templates_and_linear_configuration`.
 The ENG-28 candidate snapshots the Git file inventory before creating the
 fixture. It copies individual regular files, refuses unsafe sources, and
-validates each untouched fixture before changing it.
+omits files removed from the working tree. Each test validates its untouched
+fixture before changing it.
 
 ## Reproduce the historical probes
 
@@ -103,8 +104,8 @@ TMPDIR="$PWD/.factory-configuration-tmp" python3 scripts/check.py
 
 On the baseline the in-checkout command exposes the two errors above. For the
 ENG-28 candidate, both full-suite runs should exit 0. The focused suite also
-checks explicit refusal of a synthetic symlink source and reports when a
-private fixture directory cannot be allocated.
+checks that the fixture omits an unstaged deletion, refuses outside and
+dangling symlinks, and reports a private-directory allocation failure.
 
 For F01-AC04, parse the [role evaluation template](../../templates/reports/role-evaluation.json)
 and confirm that business decisions, technical hints, owner minutes, retries,
