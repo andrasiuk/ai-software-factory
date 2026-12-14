@@ -15,23 +15,27 @@ _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:+-]{0,127}")
 _REFERENCE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:+#-]{0,511}")
 _GIT_REF = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}")
 _ISSUE_KEY = re.compile(r"[A-Z][A-Z0-9_]*-[1-9][0-9]*")
+_WORKSPACE_URL = re.compile(r"https://linear\.app/[A-Za-z0-9_-]+")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
-_KINDS = {"create_issue", "create_pr", "create_comment"}
+_FINGERPRINT_FIELDS = {"create_issue": ("title", "description"), "create_comment": ("body",)}
+_KINDS = _FINGERPRINT_FIELDS.keys() | {"create_pr"}
 _OUTCOMES = {"intent", "unknown", "confirmed"}
 _BOUNDARY_FIELDS = {"run_id", "stop_at", "fix_cycles_used", "stopped"}
 _TARGET_FIELDS = {"repo_id", "linear_workspace_id", "linear_team_id", "linear_project_id", "issue_id", "base_ref"}
-_TASK_FIELDS = {"issue_key", "issue_url", "issue_revision", "phase"}
+_MEMBERSHIP_FIELDS = {"issue_id", "linear_workspace_id", "linear_team_id", "linear_project_id"}
+_TASK_FIELDS = {"issue_key", "issue_url", "issue_revision", "phase", "membership"}
 _PHASES = frozenset({"Backlog", "Analysis", "Requirements Review", "Ready for Development", "In Progress",
                     "Changes Requested", "Code Review", "QA Testing", "Ready to Merge", "Done", "Blocked", "Cancelled"})
 _WRITE_HOLDS = {"Done", "Blocked", "Cancelled", "Ready to Merge"}
 _PR_FIELDS = {"number", "issue_id", "base_repository_id", "head_repository_id", "base_ref", "branch", "head_sha",
               "base_sha", "test_merge_sha"}
-_RUN_FIELDS = {"schema_version", "run_id", "request_id", "repository", "target", "issue_key", "scope_hash", "pack",
+_RUN_FIELDS = {"schema_version", "run_id", "request_id", "repository", "target", "linear_workspace_url",
+               "issue_key", "scope_hash", "pack",
                "worker_ref", "branch", "base_sha", "head_sha", "pr_number", "operation", "last_verified",
                "stop_at", "fix_cycles_used", "stopped"}
-_OPERATION_FIELDS = {"kind", "sequence", "key", "outcome", "object_id", "parent_comment_id"}
+_OPERATION_FIELDS = {"kind", "sequence", "key", "outcome", "object_id", "parent_comment_id", "intent_fingerprint"}
 _AUTHORITY_FIELDS = {"target", "scope_hash", "pack", "branch", "base_sha", "head_sha", "operation_key",
-                     "parent_comment_id", "evidence_ref", "approved_at", "revoked"}
+                     "parent_comment_id", "intent_fingerprint", "evidence_ref", "approved_at", "revoked"}
 
 
 def _match(pattern, value):
@@ -80,6 +84,20 @@ def _time(value):
     return parsed if parsed.tzinfo is not None and parsed.utcoffset() == timedelta(0) else None
 
 
+def _digest(parts):
+    encoded = json.dumps(parts, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def request_fingerprint(kind, intent, private_nonce):
+    """Commit to normalized issue or comment intent without exposing content or a nonce."""
+    fields = _FINGERPRINT_FIELDS.get(kind) if isinstance(kind, str) else None
+    if (fields is None or not isinstance(intent, dict) or not _uuid(private_nonce)
+            or any(not isinstance(intent.get(field), str) for field in fields)):
+        raise ValueError("request fingerprints require a normalized issue or comment and a private nonce")
+    return _digest(["factory-request-v1", kind, private_nonce, intent])
+
+
 def operation_key(run, kind, sequence):
     """Derive a stable marker key without putting the private request ID in provider text."""
     target = run["target"]
@@ -90,8 +108,10 @@ def operation_key(run, kind, sequence):
         if request_id is None:
             return None
     parts = ["factory-operation-v1", run["run_id"], kind, sequence, target, request_id]
-    encoded = json.dumps(parts, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(encoded).hexdigest()
+    if kind in _FINGERPRINT_FIELDS:
+        operation = run["operation"]
+        parts.extend((operation["intent_fingerprint"], operation["parent_comment_id"]))
+    return _digest(parts)
 
 
 def _operation_valid(run):
@@ -105,6 +125,12 @@ def _operation_valid(run):
     if (not isinstance(kind, str) or kind not in _KINDS or not isinstance(outcome, str)
             or outcome not in _OUTCOMES or not positive_int(sequence)
             or (not bound and kind != "create_issue") or (kind == "create_pr" and run["head_sha"] is None)):
+        return False
+    fingerprint = op["intent_fingerprint"]
+    if kind in _FINGERPRINT_FIELDS:
+        if not _match(_SHA256, fingerprint):
+            return False
+    elif fingerprint is not None:
         return False
     object_id = op["object_id"]
     if outcome == "confirmed":
@@ -131,6 +157,7 @@ def _validate_run(run):
     if not (_match(_TOKEN, run["run_id"])
             and (run["request_id"] is None or (not bound and _uuid(run["request_id"])))
             and _match(REPOSITORY, run["repository"]) and not run["repository"].endswith((".", ".git"))
+            and _match(_WORKSPACE_URL, run["linear_workspace_url"])
             and (_match(_ISSUE_KEY, run["issue_key"]) if bound else run["issue_key"] is None)
             and _match(_SHA256, run["scope_hash"]) and _pack(run["pack"])
             and (run["worker_ref"] is None or _match(_TOKEN, run["worker_ref"]))):
@@ -149,13 +176,16 @@ def _validate_run(run):
         raise ValueError("checkpoint limits or last verified observation are invalid")
 
 
-def _task(value, key):
+def _task(value, run):
+    key = run["issue_key"]
     if key is None:
         return value is None
+    workspace = re.escape(run["linear_workspace_url"])
+    expected_membership = {field: run["target"][field] for field in _MEMBERSHIP_FIELDS}
     return (_fields(value, _TASK_FIELDS) and value["issue_key"] == key and _match(_TOKEN, value["issue_revision"])
+            and value["membership"] == expected_membership
             and isinstance(value["phase"], str) and value["phase"] in _PHASES
-            and _match(re.compile(rf"https://linear\.app/[A-Za-z0-9_-]+/issue/{key}(?:/[A-Za-z0-9_-]+)?"),
-                       value["issue_url"]))
+            and _match(re.compile(rf"{workspace}/issue/{key}(?:/[A-Za-z0-9_-]+)?"), value["issue_url"]))
 
 
 def _pr(value, run):
@@ -178,12 +208,15 @@ def _current_context(run, live, now):
     if read_at is None or not timedelta(0) <= now - read_at <= _MAX_AGE or read_at < checkpoint_at:
         return "provider_unknown"
     target = live.get("target")
-    if not _target(target) or not _match(REPOSITORY, live.get("repository")):
+    workspace = live.get("linear_workspace_url")
+    if not _target(target) or not _match(REPOSITORY, live.get("repository")) or not _match(_WORKSPACE_URL, workspace):
         return "provider_unknown"
-    if target != run["target"] or live["repository"] != run["repository"]:
+    if target != run["target"] or live["repository"] != run["repository"] or workspace != run["linear_workspace_url"]:
         return "target_changed"
-    if "task" not in live or not _task(live["task"], run["issue_key"]):
+    if "task" not in live or (live["task"] is None and run["issue_key"] is not None):
         return "provider_unknown"
+    if not _task(live["task"], run):
+        return "task_conflict"
     boundary = live.get("boundary")
     if (not _fields(boundary, _BOUNDARY_FIELDS) or not _match(_TOKEN, boundary["run_id"])
             or not _match(_TOKEN, boundary["stop_at"]) or type(boundary["stopped"]) is not bool
@@ -229,7 +262,8 @@ def _current_context(run, live, now):
 
 def _found_object(candidate, run, marker):
     op = run["operation"]
-    if not (_fields(candidate, {"kind", "marker", "target", "object"}) and candidate["kind"] == op["kind"]
+    if not (_fields(candidate, {"kind", "marker", "target", "object", "intent_fingerprint"})
+            and candidate["kind"] == op["kind"] and candidate["intent_fingerprint"] == op["intent_fingerprint"]
             and candidate["marker"] == marker and _target(candidate["target"])):
         return None
     target, payload = candidate["target"], candidate["object"]
@@ -285,7 +319,7 @@ def _approved(run, live, key):
     approved = _time(auth["approved_at"])
     return (approved is not None and approved <= _time(live["observed_at"])
             and _match(_REFERENCE, auth["evidence_ref"]) and auth["operation_key"] == key
-            and auth["parent_comment_id"] == run["operation"]["parent_comment_id"]
+            and all(auth[field] == run["operation"][field] for field in ("parent_comment_id", "intent_fingerprint"))
             and _target(auth["target"]) and all(auth[field] == run[field] for field in (
                 "target", "scope_hash", "pack", "branch", "base_sha", "head_sha")))
 
@@ -345,7 +379,8 @@ def recover(checkpoint, observations, *, mode="status", now=None):
             result.update(status="stopped", stopped=True)
         return result
     result.update(task=live["task"], observed_at=live["observed_at"], repository=run["repository"],
-                  target=run["target"], scope_hash=run["scope_hash"], pack=run["pack"],
+                  target=run["target"], linear_workspace_url=run["linear_workspace_url"],
+                  scope_hash=run["scope_hash"], pack=run["pack"],
                   active_claim=live["active_claim"], branch=run["branch"], base_sha=run["base_sha"])
     pr = live["pr"]
     if pr is not None:

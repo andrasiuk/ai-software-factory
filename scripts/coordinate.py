@@ -335,8 +335,8 @@ def main():
                 result = reconcile(snapshot, read_evidence_json(args.reconcile_merge))
             elif args.recover_run is not None:
                 try:
-                    observations = read_evidence_json(args.recover_run)
-                except OSError:
+                    observations = read_evidence_json(args.recover_run, strict=True)
+                except (OSError, ValueError, RecursionError):
                     observations = None
                 result = recover(snapshot, observations, mode=args.recovery_mode or 'status')
             elif args.authorize_merge:
@@ -356,7 +356,7 @@ def main():
     if args.format == 'text':
         for key in ('target_mode', 'prompt', 'skill', 'shared_contract', 'factory_version',
                     'registry_sha256', 'instruction_sha256', 'next_step', 'mode', 'status', 'reason',
-                    'run_id', 'last_verified_at', 'observed_at', 'repository', 'target', 'scope_hash',
+                    'run_id', 'last_verified_at', 'observed_at', 'repository', 'target', 'linear_workspace_url', 'scope_hash',
                     'pack', 'active_claim', 'task', 'branch', 'base_sha', 'pr_number', 'head_sha', 'checks',
                     'operation_key', 'operation_outcome', 'operation_object', 'stopped', 'stop_at', 'fix_cycles_used'):
             if result.get(key) is not None:

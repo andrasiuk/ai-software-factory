@@ -11,6 +11,7 @@
     "issue_id": "00000000-0000-4000-8000-000000000004",
     "base_ref": "main"
   },
+  "linear_workspace_url": "https://linear.app/example",
   "issue_key": "DEMO-42",
   "scope_hash": "8bb9ea099efb00d632920713d77e36a67daadf8198a8828bfc46c5f1ce460966",
   "pack": {
@@ -28,7 +29,8 @@
     "key": "6438f1f5e372609a93896960896c80343b525a52aca7c1da94e4aa1647297359",
     "outcome": "unknown",
     "object_id": null,
-    "parent_comment_id": null
+    "parent_comment_id": null,
+    "intent_fingerprint": null
   },
   "last_verified": {
     "evidence_ref": "fixture:demo-42-branch-readback",

@@ -10,7 +10,7 @@ import unittest
 
 from test_gates import BASE, CHECKOUT, HEAD, REPO_ID, approved_scope, completed_record, description, pr_observation
 from test_gates import scope_context
-from run_recovery import operation_key, recover
+from run_recovery import operation_key, recover, request_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 12, 14, 8, 0, tzinfo=timezone.utc)
@@ -18,19 +18,39 @@ ISSUE_ID = "00000000-0000-4000-8000-000000000004"
 COMMENT_ID = "00000000-0000-4000-8000-000000000005"
 REQUEST_ID = "00000000-0000-4000-8000-000000000006"
 PARENT_ID = "00000000-0000-4000-8000-000000000007"
+COMMENT_NONCE = "00000000-0000-4000-8000-000000000008"
+
+
+def _intent(kind, content="Example private message"):
+    if kind == "create_issue":
+        return {"title": "Approved fixture issue", "description": content}
+    return {"body": content}
+
+
+def _fingerprint(kind, content="Example private message"):
+    if kind == "create_pr":
+        return None
+    nonce = REQUEST_ID if kind == "create_issue" else COMMENT_NONCE
+    return request_fingerprint(kind, _intent(kind, content), nonce)
+
+
+def _task(target, revision="fixture-revision-2"):
+    return {"issue_key": "TEST-1", "issue_url": "https://linear.app/fixture/issue/TEST-1", "phase": "In Progress",
+            "issue_revision": revision, "membership": {key: value for key, value in target.items()
+                                                       if key not in ("repo_id", "base_ref")}}
 
 
 def fixture(kind="create_pr", *, now=NOW, profile="managed"):
     scope = scope_context()
     run = json.loads((ROOT / "templates/reports/run-checkpoint.json").read_text())
     run.update(repository="test/fixture", target=scope["verified_target"], issue_key="TEST-1",
+               linear_workspace_url="https://linear.app/fixture",
                scope_hash=scope["trusted_approval"]["scope_digest"]["scope_hash"], base_sha=BASE, head_sha=HEAD)
     run["pack"]["profile"] = profile
     run["last_verified"]["observed_at"] = (now - timedelta(minutes=10)).isoformat()
     op = run["operation"]
-    op.update(kind=kind, parent_comment_id=None, outcome="intent")
-    task = {"issue_key": "TEST-1", "issue_url": "https://linear.app/fixture/issue/TEST-1",
-            "issue_revision": "fixture-revision-2", "phase": "In Progress"}
+    op.update(kind=kind, parent_comment_id=None, outcome="intent", intent_fingerprint=_fingerprint(kind))
+    task = _task(run["target"])
     if kind == "create_issue":
         run.update(issue_key=None, request_id=REQUEST_ID, branch=None, head_sha=None)
         run["target"]["issue_id"] = None
@@ -38,7 +58,8 @@ def fixture(kind="create_pr", *, now=NOW, profile="managed"):
     if kind == "create_comment":
         op["parent_comment_id"] = PARENT_ID
     op["key"] = operation_key(run, kind, op["sequence"])
-    live = {key: deepcopy(run[key]) for key in ("repository", "target", "pack", "branch", "head_sha", "base_sha")}
+    live = {key: deepcopy(run[key]) for key in ("repository", "target", "linear_workspace_url", "pack", "branch",
+                                               "head_sha", "base_sha")}
     live.update(schema_version=1, providers_verified=True, observed_at=now.isoformat(), task=task,
                 boundary={key: run[key] for key in ("run_id", "stop_at", "fix_cycles_used", "stopped")},
                 scope_description=scope["scope_description"], active_claim=None, pr=None,
@@ -50,6 +71,7 @@ def fixture(kind="create_pr", *, now=NOW, profile="managed"):
 def _authorization(run, now):
     receipt = {key: deepcopy(run[key]) for key in ("target", "pack", "branch", "base_sha", "head_sha", "scope_hash")}
     receipt.update(operation_key=run["operation"]["key"], parent_comment_id=run["operation"]["parent_comment_id"],
+                   intent_fingerprint=run["operation"]["intent_fingerprint"],
                    evidence_ref="fixture:owner-authority", approved_at=(now - timedelta(minutes=1)).isoformat(),
                    revoked=False)
     return receipt
@@ -61,7 +83,7 @@ def _pr(run):
             "branch": run["branch"], "head_sha": HEAD, "base_sha": BASE, "test_merge_sha": CHECKOUT}
 
 
-def _candidate(run):
+def _candidate(run, *, content="Example private message"):
     op = run["operation"]
     kind = op["kind"]
     target = deepcopy(run["target"])
@@ -72,7 +94,8 @@ def _candidate(run):
         payload = _pr(run)
     else:
         payload = {"comment_id": COMMENT_ID, "parent_comment_id": op["parent_comment_id"]}
-    return {"kind": kind, "marker": f"factory-operation-v1:{op['key']}", "target": target, "object": payload}
+    return {"kind": kind, "marker": f"factory-operation-v1:{op['key']}", "target": target, "object": payload,
+            "intent_fingerprint": _fingerprint(kind, content)}
 
 
 class FakeProvider:
@@ -128,10 +151,31 @@ class RecoveryTests(unittest.TestCase):
         stale["pr_evidence"]["pr"]["test_merge_sha"] = "d" * 40
         self.assertEqual(recover(run, stale, now=now)["checks"]["ci"], "unverified")
 
+    def test_ac01_foreign_task_membership_or_workspace_url_cannot_recover_quality(self):
+        run, live = fixture()
+        run.update(pr_number=1, operation=None)
+        live.update(pr=_pr(run), pr_evidence=pr_observation(), quality_evidence=completed_record(),
+                    trusted_scope_approval=scope_context()["trusted_approval"])
+        self.assertEqual(recover(run, live, now=NOW)["checks"]["ci"], "pass")
+        task = live["task"]
+        foreign_url = {**task, "issue_url": "https://linear.app/another-workspace/issue/TEST-1"}
+        wrong_members = [{**task, "membership": {**task["membership"], field: COMMENT_ID}}
+                         for field in task["membership"]]
+        for conflict in [foreign_url, *wrong_members]:
+            with self.subTest(conflict=conflict):
+                result = recover(run, {**live, "task": conflict}, mode="resume", now=NOW)
+                self.assert_read_only(result)
+                self.assertEqual((result["action"], result["reason"]), ("hold", "task_conflict"))
+                self.assertNotIn("checks", result)
+        result = recover(run, {**live, "linear_workspace_url": "https://linear.app/another-workspace"}, now=NOW)
+        self.assertEqual(result["reason"], "target_changed")
+        self.assertNotIn("checks", result)
+
     def test_ac01_resume_holds_until_exact_independent_authority_is_verified(self):
         run, live = fixture("create_comment")
         self.assertEqual(recover(run, live, mode="resume", now=NOW)["action"], "prepare_operator_recheck")
         for change in ({"revoked": True}, {"operation_key": "d" * 64}, {"parent_comment_id": None},
+                       {"intent_fingerprint": "d" * 64},
                        {"approved_at": (NOW + timedelta(seconds=1)).isoformat()}, {"base_sha": "d" * 40},
                        {"target": {**run["target"], "repo_id": REPO_ID + 1}}):
             with self.subTest(change=change):
@@ -208,6 +252,30 @@ class RecoveryTests(unittest.TestCase):
         live["lookup"].update(key="d" * 64, candidates=[])
         self.assertEqual(recover(run, live, now=NOW)["reason"], "operation_unknown")
 
+    def test_ac02_copied_marker_cannot_replace_issue_or_comment_intent(self):
+        for kind in ("create_issue", "create_comment"):
+            with self.subTest(kind=kind):
+                run, live = fixture(kind)
+                run["operation"]["outcome"] = "unknown"
+                observed = _candidate(run)
+                same_marker_other_intent = _candidate(run, content="Unrelated private message")
+                self.assertEqual(same_marker_other_intent["marker"], observed["marker"])
+                self.assertEqual(same_marker_other_intent["target"], observed["target"])
+                self.assertNotEqual(same_marker_other_intent["intent_fingerprint"], observed["intent_fingerprint"])
+                for candidate in (same_marker_other_intent, {**observed, "intent_fingerprint": None}):
+                    live["lookup"]["candidates"] = [candidate]
+                    result = recover(run, live, mode="resume", now=NOW)
+                    self.assert_read_only(result)
+                    self.assertEqual((result["action"], result["reason"]), ("hold", "operation_conflict"))
+                    self.assertNotIn("operation_object", result)
+                live["lookup"]["candidates"] = [observed]
+                result = recover(run, live, mode="resume", now=NOW)
+                self.assertEqual(result["operation_outcome"], "confirmed")
+                evidence = json.dumps({"candidate": observed, "result": result})
+                self.assertNotIn("Example private message", evidence)
+                self.assertNotIn(REQUEST_ID, evidence)
+                self.assertNotIn(COMMENT_NONCE, evidence)
+
     def test_ac02_missing_private_request_and_existing_pr_cannot_offer_a_duplicate(self):
         run, live = fixture("create_issue")
         run["request_id"] = None
@@ -230,8 +298,7 @@ class RecoveryTests(unittest.TestCase):
         run.update(request_id=None, issue_key="TEST-1", target=candidate["target"])
         run["operation"].update(outcome="confirmed", object_id=ISSUE_ID)
         live["target"] = candidate["target"]
-        live["task"] = {"issue_key": "TEST-1", "issue_url": "https://linear.app/fixture/issue/TEST-1",
-                        "issue_revision": "fixture-version-3", "phase": "In Progress"}
+        live["task"] = _task(candidate["target"], "fixture-version-3")
         live["lookup"]["candidates"] = [candidate]
         self.assertEqual(recover(run, live, now=NOW)["operation_object"]["id"], ISSUE_ID)
 
@@ -277,6 +344,28 @@ class RecoveryTests(unittest.TestCase):
         live["lookup"]["candidates"] = []
         live["task"]["phase"] = "Done"
         self.assertEqual(recover(run, live, mode="resume", now=NOW)["reason"], "phase_hold")
+
+    def test_ac03_unusable_provider_json_preserves_unknown_and_sticky_stop_in_cli(self):
+        run, _ = fixture()
+        run.update(stopped=True, fix_cycles_used=2)
+        with tempfile.TemporaryDirectory() as clean:
+            checkpoint, observations = Path(clean) / "run.json", Path(clean) / "provider-read.json"
+            checkpoint.write_text(json.dumps(run))
+            command = [sys.executable, str(ROOT / "scripts/coordinate.py"), str(checkpoint), "--recover-run",
+                       str(observations), "--recovery-mode", "resume"]
+            for provider_bytes in (None, b'{malformed', b'{"schema_version":1,"schema_version":1}',
+                                   b'\xff', b'{"not_json":NaN}'):
+                with self.subTest(provider_bytes=provider_bytes):
+                    if provider_bytes is not None:
+                        observations.write_bytes(provider_bytes)
+                    result = json.loads(subprocess.run(command, cwd=clean, text=True, capture_output=True,
+                                                        check=True).stdout)
+                    self.assert_read_only(result)
+                    self.assertEqual((result["status"], result["reason"], result["action"]),
+                                     ("unknown", "provider_unknown", "hold"))
+                    self.assertEqual(result["last_verified_at"], run["last_verified"]["observed_at"])
+                    self.assertIs(result["stopped"], True)
+                    self.assertEqual(result["fix_cycles_used"], 2)
 
     def test_invalid_operation_cannot_change_identity_or_promote_without_object_id(self):
         run, live = fixture()
