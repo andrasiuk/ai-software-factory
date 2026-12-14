@@ -35,9 +35,14 @@ def _unique_fields(pairs):
     return result
 
 
-def read_evidence_json(path):
-    """Read an evidence file without silently overwriting repeated fields."""
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
+def _reject_json_constant(_value):
+    raise ValueError("Non-JSON numeric constant in evidence input")
+
+
+def read_evidence_json(path, *, strict=False):
+    """Read evidence without overwriting duplicate fields or accepting strict-mode constants."""
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields,
+                      parse_constant=_reject_json_constant if strict else None)
 
 
 def worker_identity(value):

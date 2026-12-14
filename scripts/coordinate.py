@@ -18,6 +18,7 @@ from gates import (
 from handoff_target import inspect_application, resolve_verified_application
 from merge_authorization import AUTHORIZE_MERGE, READY_TO_REQUEST_MERGE
 from merge_reconciliation import RECONCILE_MERGE
+from run_recovery import recover
 from scope import validate_target
 from select_role import RoleUnavailable, load_registry, resolve
 
@@ -301,6 +302,8 @@ def main():
     mode.add_argument('--factory', action='store_true', help='Use the central Factory registry (default)')
     mode.add_argument('--target', type=Path, help='Resolve only the app pack at this checkout root')
     mode.add_argument('--reconcile-merge', type=Path, help='Private retained and post-merge observations')
+    mode.add_argument('--recover-run', type=Path, help='Private fresh observations for Run v1 recovery')
+    parser.add_argument('--recovery-mode', choices=('status', 'resume'), help='Run recovery defaults to status')
     parser.add_argument('--inspect-role', help='Inspect an app role locally without a snapshot or a handoff')
     parser.add_argument('--authorize-merge', action='store_true', help='Validate a separate owner merge receipt')
     parser.add_argument('--merge-approval', type=Path, help='Private owner receipt for --authorize-merge')
@@ -313,7 +316,14 @@ def main():
     if args.reconcile_merge is not None and (args.snapshot is None or args.inspect_role is not None
                                              or args.authorize_merge):
         parser.error('--reconcile-merge requires a retained snapshot and only reconciliation observations')
+    if args.recover_run is not None and (args.snapshot is None or args.inspect_role is not None
+                                         or args.authorize_merge):
+        parser.error('--recover-run requires a Run v1 checkpoint and only recovery observations')
+    if args.recovery_mode is not None and args.recover_run is None:
+        parser.error('--recovery-mode requires --recover-run')
     mode_name = 'factory' if args.target is None else 'application'
+    if args.recover_run is not None:
+        mode_name = 'run_recovery'
     if args.reconcile_merge is not None:
         mode_name = 'post_merge'
     try:
@@ -323,6 +333,12 @@ def main():
             snapshot = read_evidence_json(args.snapshot)
             if args.reconcile_merge is not None:
                 result = reconcile(snapshot, read_evidence_json(args.reconcile_merge))
+            elif args.recover_run is not None:
+                try:
+                    observations = read_evidence_json(args.recover_run, strict=True)
+                except (OSError, ValueError, RecursionError):
+                    observations = None
+                result = recover(snapshot, observations, mode=args.recovery_mode or 'status')
             elif args.authorize_merge:
                 result = authorize(snapshot, read_evidence_json(args.merge_approval), target=args.target)
             else:
@@ -339,7 +355,10 @@ def main():
     print_result(result, args.format)
     if args.format == 'text':
         for key in ('target_mode', 'prompt', 'skill', 'shared_contract', 'factory_version',
-                    'registry_sha256', 'instruction_sha256', 'next_step'):
+                    'registry_sha256', 'instruction_sha256', 'next_step', 'mode', 'status', 'reason',
+                    'run_id', 'last_verified_at', 'observed_at', 'repository', 'target', 'linear_workspace_url', 'scope_hash',
+                    'pack', 'active_claim', 'task', 'branch', 'base_sha', 'pr_number', 'head_sha', 'checks',
+                    'operation_key', 'operation_outcome', 'operation_object', 'stopped', 'stop_at', 'fix_cycles_used'):
             if result.get(key) is not None:
                 print(f'{key}: {json.dumps(result[key])}')
     return int(bool(result['errors']))
