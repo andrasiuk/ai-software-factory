@@ -46,7 +46,9 @@
     },
     "scope_description": "<actual current Linear issue description>",
     "status": "<actual current Linear issue status>",
+    "completed_at": null,
+    "done_transition_at": null,
     "claim_conflict": true,
-    "previous_write_unknown": false
+    "previous_write_unknown": null
   }
 }

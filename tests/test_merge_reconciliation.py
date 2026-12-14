@@ -43,6 +43,7 @@ def recovery_inputs(now=RECOVERY):
             "observed_at": now.isoformat(), "target": copy.deepcopy(context["verified_target"]),
             "task_reference": {**context["task_reference"], "issue_revision": "linear-after-merge"},
             "status": "Ready to Merge", "claim_conflict": False, "scope_description": context["scope_description"],
+            "previous_write_unknown": False,
         },
     }
     return record, context, packet
@@ -76,6 +77,7 @@ class FakeRecoveryTransport:
         self.writes["linear"] += 1
         assert self.packet["linear"]["status"] == plan["from_status"]
         self.packet["linear"]["status"] = plan["to_status"]
+        self.packet["linear"]["completed_at"] = self.packet["linear"]["observed_at"]
         self.packet["linear"]["task_reference"]["issue_revision"] = "linear-done"
         if lost_response:
             self.previous_write_unknown = True
@@ -150,6 +152,50 @@ class MergeReconciliationTests(unittest.TestCase):
         self.assertNotIn("linear_status", result)
         self.assertEqual(transport.reads, {"github": 2, "linear": 2})
         self.assertEqual(transport.writes, {"merge": 0, "linear": 0})
+
+    def test_absent_or_nonfalse_write_certainty_never_proposes_a_write(self):
+        for label, value in [("missing", None), ("null", None), ("unknown", "unknown"),
+                             ("true", True), ("integer", 0)]:
+            with self.subTest(label=label):
+                record, context, packet = recovery_inputs()
+                if label == "missing":
+                    del packet["linear"]["previous_write_unknown"]
+                else:
+                    packet["linear"]["previous_write_unknown"] = value
+                result = decision(record, context, packet)
+                self.assert_no_transition(result, "outcome is unknown")
+                self.assertEqual(result["reconciliation_status"], "reconciliation_pending")
+                self.assertIn("merge_receipt", result)
+
+    def test_done_completion_must_be_verified_in_the_merge_to_read_window(self):
+        record, context, packet = recovery_inputs()
+        linear = packet["linear"]
+        linear.update(status="Done", previous_write_unknown=True)
+        for label, observed in [
+            ("missing", {}),
+            ("null", {"completed_at": None, "done_transition_at": None}),
+            ("premature", {"completed_at": NOW.isoformat()}),
+            ("future", {"done_transition_at": (RECOVERY + timedelta(seconds=1)).isoformat()}),
+            ("invalid", {"completed_at": "unknown"}),
+            ("conflicting", {"completed_at": packet["github"]["merged_at"],
+                             "done_transition_at": RECOVERY.isoformat()}),
+        ]:
+            with self.subTest(label=label):
+                result = decision(record, context, {**packet, "linear": {**linear, **observed}})
+                self.assert_no_transition(result, "completion timestamp")
+                expected = "reconciliation_pending" if label in ("missing", "null") else "discrepancy"
+                self.assertEqual(result["reconciliation_status"], expected)
+                self.assertIn("merge_receipt", result)
+        del linear["previous_write_unknown"]
+        for observed in [{"completed_at": packet["github"]["merged_at"]},
+                         {"done_transition_at": RECOVERY.isoformat()},
+                         {"completed_at": RECOVERY.isoformat(),
+                          "done_transition_at": RECOVERY.astimezone(timezone(timedelta(hours=1))).isoformat()}]:
+            with self.subTest(observed=observed):
+                result = decision(record, context, {**packet, "linear": {**linear, **observed}})
+                self.assertEqual(result["action"], "no_op")
+                self.assertEqual(result["reconciliation_status"], "reconciled")
+                self.assertNotIn("linear_update", result)
 
     def test_recover_without_a_task_branch_through_both_offline_entrypoints(self):
         record, context, packet = recovery_inputs()

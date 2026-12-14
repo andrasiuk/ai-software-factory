@@ -231,7 +231,10 @@ alone cannot establish method-specific proof.
 
 The reconciliation result is an advisory `propose_linear_update` or `no_op`
 when all evidence agrees, `reconciliation_pending` when an observation is
-unavailable, or a discrepancy requiring investigation. Use the
+unavailable, or a discrepancy requiring investigation. A verified Done requires
+its observed completion time to fall between the merge and the Linear read.
+A proposed Linear update requires an explicit observation that no previous
+update outcome remains unresolved. Use the
 [Linear runbook](LINEAR_WORKFLOW.md#reconcile-an-observed-merge) for the operator
 read-back and permitted transition. Keep native automatic Done disabled if it
 cannot verify these conditions. The legacy `done` gate remains for existing

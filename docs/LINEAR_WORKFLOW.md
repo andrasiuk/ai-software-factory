@@ -106,19 +106,27 @@ this read-back sequence:
    Use an absent proof field if the provider cannot establish it.
 3. Independently read the linked Linear issue, stable workspace/team/project
    and issue IDs, reference with revision, current scope, state and claim.
-   Record the time of each provider read. If Linear is unavailable, supply
-   `linear: null`; `reconciliation_pending` retains any verified MergeReceipt
-   without asserting an issue state.
+   Record the time of each provider read. For Done, supply Linear's observed
+   completion time as `completed_at` or the time of the currently effective
+   Done transition as `done_transition_at`. An observation or issue update
+   timestamp alone cannot establish when Done took effect. If both completion
+   fields are supplied, they must identify the same moment. If Linear is
+   unavailable, supply `linear: null`. The `reconciliation_pending` result
+   retains any verified MergeReceipt without asserting an issue state.
 4. For a `linear_update` proposal, re-read the exact issue and confirm the
    proposed revision and `Ready to Merge` state immediately before the single
    authorized operator update. Read back the issue and rerun reconciliation.
-   A matching Done is a no-op. A Done with missing or contradictory proof is
-   a discrepancy. Keep the existing provider state while investigating.
+   A matching Done is a no-op when its completion time falls between the
+   verified merge and the Linear read, inclusive. Keep the existing state
+   pending if completion evidence is unavailable. A premature completion,
+   a completion after the read, or conflicting timestamps is a discrepancy.
 5. After a status-write timeout, read back before considering any additional
-   action. Supply `previous_write_unknown: true` while the outcome is
-   unsettled. An observed valid Done completes reconciliation. A continuing
-   unknown outcome stays pending without a write proposal. Recovery never
-   proposes another merge call.
+   action. A write proposal requires explicit `previous_write_unknown: false`
+   after establishing that no previous update outcome is unresolved. Use
+   `true` for an unsettled outcome. Missing or null values also stay pending.
+   An independently verified Done completes reconciliation without a write
+   even when the previous update outcome was unknown. Recovery never proposes
+   another merge call.
 
 The retained authorization uses the original F07 `merge_plan`, corresponding
 private owner approval and historical preflight timestamp. Keep those inputs

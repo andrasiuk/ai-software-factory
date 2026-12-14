@@ -167,10 +167,22 @@ def _merge_receipt(packet, quality, plan, verified_at, now):
     }
 
 
+def _validate_completion(linear, merged_at, observed_at):
+    timestamps = [_timestamp(linear[key]) for key in ("completed_at", "done_transition_at")
+                  if linear.get(key) is not None]
+    _require(timestamps, "Linear: current Done completion timestamp unavailable", _Pending)
+    _require(all(timestamp is not None for timestamp in timestamps),
+             "Linear: invalid Done completion timestamp")
+    _require(len(set(timestamps)) == 1, "Linear: conflicting Done completion timestamps")
+    _require(merged_at <= timestamps[0] <= observed_at,
+             "Linear: Done completion timestamp falls outside the observed merge-to-read window")
+
+
 def _linear_decision(output, linear, task, receipt, now):
     linear = _mapping(linear, "Linear", _Pending)
     observed_at = _observation_time(linear, "Linear", now)
-    _require(observed_at >= _timestamp(receipt["merged_at"]),
+    merged_at = _timestamp(receipt["merged_at"])
+    _require(observed_at >= merged_at,
              "Linear: re-read the issue after the observed merge",
              _Discrepancy if linear.get("status") == "Done" else _Pending)
     _require(_matches_target(linear.get("target"), receipt["target"]),
@@ -189,9 +201,10 @@ def _linear_decision(output, linear, task, receipt, now):
     _require(status in ("Ready to Merge", "Done"), "Linear: observed state cannot reconcile this merge")
     output["linear_status"] = status
     if status == "Done":
+        _validate_completion(linear, merged_at, observed_at)
         output.update(action="no_op", reconciliation_status="reconciled")
         return
-    _require(linear.get("previous_write_unknown", False) is False,
+    _require(linear.get("previous_write_unknown") is False,
              "Linear: previous update outcome is unknown; resolve it by read-back before another write", _Pending)
     output.update(action="propose_linear_update", reconciliation_status="linear_update_required",
                   linear_update={
