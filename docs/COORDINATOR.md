@@ -88,6 +88,10 @@ does not infer complexity, choose Architect/Tech Lead from ticket prose or judge
 security. Its Analysis route remains a BA handoff; PM must coordinate unresolved
 design/readiness work before supplying a ready implementation snapshot.
 
+The optional [adaptive routing advisory](implementation/ENG-45-adaptive-routing.md)
+can evaluate explicit task facts and a verified model, reasoning effort and
+profile policy before this handoff. Its output carries no execution authority.
+
 ## Read-only helper
 
 ```bash
