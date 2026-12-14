@@ -1,5 +1,6 @@
 """Synthetic telemetry only; no model, network, account or real log access."""
 import copy
+from itertools import permutations
 import json
 import os
 from pathlib import Path
@@ -147,6 +148,46 @@ class UsageTests(unittest.TestCase):
                     self.assertEqual(group['response_usage'][key]['known_sum'], value)
                 self.assertEqual(group['cached_subset_known_responses'], 1)
                 self.assertEqual(group['reasoning_subset_known_responses'], 1)
+
+    def test_session_fragments_resolve_all_responses_from_confirmed_metadata(self):
+        unknown = self.file([meta('shared', None), response('first')])
+        known = self.file([meta('shared', {'subagent': {'thread_spawn': {}}}),
+                           response('second', tokens(8, 0, 2, 0, 10))])
+        result = usage.summarize([unknown, known])
+        self.assertEqual(result, usage.summarize([known, unknown]))
+        self.assertEqual(result['by_actor']['worker']['response_usage']['total_tokens']['known_sum'], 130)
+        self.assertEqual(result['by_actor']['unknown']['responses'], 0)
+
+        guardian = self.file([meta('shared', None), response('approval', tokens(4, 0, 1, 0, 5),
+                                                            guardian={'incomplete_error': True})])
+        for paths in permutations((unknown, known, guardian)):
+            with self.subTest(paths=[path.name for path in paths]):
+                groups = usage.summarize(paths)['by_actor']
+                approval = groups['host_approval_review']
+                self.assertEqual(groups['worker']['response_usage']['total_tokens']['known_sum'], 130)
+                self.assertEqual(approval['response_usage']['total_tokens']['known_sum'], 5)
+                self.assertEqual(approval['incomplete_responses'], 1)
+                self.assertEqual(groups['unknown']['responses'], 0)
+
+    def test_later_session_metadata_exposes_cross_session_mirror_conflicts(self):
+        unknown = self.file([meta('shared', None), response()])
+        primary_mirror = self.file([meta('primary'), native_response()])
+        worker_confirmation = self.file([meta('shared', {'subagent': {'thread_spawn': {}}})])
+        expected = usage.summarize([worker_confirmation, unknown, primary_mirror])
+        for paths in permutations((unknown, primary_mirror, worker_confirmation)):
+            with self.subTest(paths=[path.name for path in paths]):
+                self.assertEqual(expected, usage.summarize(paths))
+        self.assertEqual(expected['coverage']['conflicting_responses'], 1)
+        self.assertEqual(expected['coverage']['duplicate_responses'], 0)
+        for group in expected['by_actor'].values():
+            self.assertEqual(group['responses'], 0)
+
+        contradictory_metadata = self.file([meta('shared', 'cli')])
+        for paths in ([worker_confirmation, contradictory_metadata], [contradictory_metadata, worker_confirmation]):
+            result = self.run_cli(*paths)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, '')
+            self.assertNotIn('shared', result.stderr)
 
     def test_conflicting_known_actors_and_usage_exclude_every_mirror(self):
         worker_source = {'subagent': {'thread_spawn': {}}}

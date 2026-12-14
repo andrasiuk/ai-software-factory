@@ -130,9 +130,11 @@ metric separately. Cached input belongs within input and reasoning within output
 where the provider explicitly confirms the subset relationship. Never add either
 subset again. Report the supplied `total_tokens` independently.
 
-Counts and per-metric coverage apply only to selected records. Group attribution
-uses metadata, and the parser does not verify installed client versions or infer
-unselected workers, nested tool calls or complete run usage. Completed-turn
+Counts and per-metric coverage apply only to selected records. The analyzer
+resolves actor evidence across fragments of an identified session before
+reconciling mirrored responses. An explicit guardian response retains its
+host-approval attribution. The parser does not verify installed client versions
+or infer unselected workers, nested tool calls or complete run usage. Completed-turn
 duration sums describe recorded work. The observed turn span uses its first and
 last clock readings and can include gaps. Record actual run wall time separately
 in the evaluation measurement.

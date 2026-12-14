@@ -294,7 +294,8 @@ class Summary:
     def response(self, sid, payload, api, usage_key='token_usage'):
         self.counts['response_records'] += 1
         self.response_sessions.add(sid)
-        if not self.session(sid)['identified']:
+        session = self.session(sid)
+        if not session['identified']:
             self.unscoped_response = True
         if api:
             self.formats['responses_api'] = True
@@ -306,16 +307,34 @@ class Summary:
         incomplete = guardian.get('incomplete_error', False)
         if type(incomplete) is not bool:
             raise InvalidInput()
-        actor = 'host_approval_review' if guardian else self.session(sid)['actor']
         if rid is None:
             self.counts['unidentified_responses'] += 1
             return
-        row = (actor, usage, cache_subset, reasoning_subset, incomplete)
-        previous, observations = self.responses.get(rid, (None, 0))
-        combined = row if not observations else None
-        if previous is not None:
-            combined = reconcile_response(previous, row)
-        self.responses[rid] = combined, observations + 1
+        actor_override = None if session['identified'] else session['actor']
+        if guardian:
+            actor_override = 'host_approval_review'
+        metrics = (usage, cache_subset, reasoning_subset, incomplete)
+        self.responses.setdefault(rid, []).append((sid, actor_override, metrics))
+
+    def resolved_responses(self):
+        resolved = []
+        conflicts = duplicates = 0
+        for observations in self.responses.values():
+            rows = ((actor_override or self.sessions[sid]['actor'], *metrics)
+                    for sid, actor_override, metrics in observations)
+            combined = next(rows)
+            for row in rows:
+                combined = reconcile_response(combined, row)
+                if combined is None:
+                    break
+            if combined is None:
+                conflicts += 1
+            else:
+                duplicates += len(observations) - 1
+                resolved.append(combined)
+        self.counts['conflicting_responses'] = conflicts
+        self.counts['duplicate_responses'] = duplicates
+        return resolved
 
     def counter(self, sid, payload, time):
         self.counts['cumulative_records'] += 1
@@ -346,12 +365,10 @@ class Summary:
                     'duplicate_activity', 'conflicting_activity')
 
     def result(self):
-        self.counts['conflicting_responses'] = sum(row is None for row, _ in self.responses.values())
-        self.counts['duplicate_responses'] = sum(observations - 1 for row, observations in self.responses.values()
-                                                 if row is not None)
+        responses = self.resolved_responses()
         groups = {}
         for actor in ACTORS:
-            rows = [row for row, _ in self.responses.values() if row is not None and row[0] == actor]
+            rows = [row for row in responses if row[0] == actor]
             groups[actor] = {
                 'responses': len(rows),
                 'response_usage': {name: metric([r[1][i] for r in rows]) for i, name in enumerate(METRICS)},
