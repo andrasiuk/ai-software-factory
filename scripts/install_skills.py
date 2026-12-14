@@ -3,9 +3,10 @@
 import argparse
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import subprocess
 
+from pack_transaction import MANIFEST, pack_writer, refuse_install_during_transaction, safe_path
 from select_role import (
     check_instruction_identity,
     check_pack_profile,
@@ -18,21 +19,6 @@ from select_role import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ".factory/manifest.json"
-
-
-def safe_path(root, relative):
-    path = PurePosixPath(relative)
-    if path.is_absolute() or ".." in path.parts or not path.parts:
-        raise ValueError(f"unsafe managed path: {relative}")
-    if not (relative.startswith(".factory/") or relative.startswith(".agents/skills/")):
-        raise ValueError(f"unexpected managed path: {relative}")
-    target = root.joinpath(*path.parts)
-    if root.is_symlink() or any(p.is_symlink() for p in (target, *target.parents)):
-        raise ValueError(f"symlink in target path: {relative}")
-    if any(p.exists() and not p.is_dir() for p in target.parents):
-        raise ValueError(f"non-directory parent in target path: {relative}")
-    return target
 
 
 def build_pack(roles, source=ROOT):
@@ -121,7 +107,12 @@ def install(target, roles, source=ROOT):
     target = Path(target).absolute()
     if not target.is_dir():
         raise ValueError("target must be an existing project directory")
-    source = Path(source).absolute()
+    with pack_writer(target):
+        return _install(target, roles, Path(source).absolute())
+
+
+def _install(target, roles, source):
+    refuse_install_during_transaction(target)
     files, version, materials = _build_pack(roles, source)
     manifest_path = safe_path(target, MANIFEST)
     previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else None

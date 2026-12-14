@@ -425,6 +425,37 @@ class InstallationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected installed Factory role"):
             verify_installed_pack(target)
 
+    def test_verify_pack_checks_excluded_operational_entries_and_strict_owner_only_paths(self):
+        target = bootstrap(self.root / "sample", "sample", ["qa-engineer"])
+        skill = target / ".agents/skills/factory-project-manager"
+        notes = skill / "notes"
+        notes.mkdir(parents=True)
+        (notes / "owner.txt").write_bytes(b"ordinary owner data")
+        self.assertEqual(verify_installed_pack(target)["integrity"], "verified")
+        prompt = target / ".factory/prompts/project-manager.md"
+        for entry in (skill / "SKILL.md", notes / "SKILL.md", notes / "Skill.md", prompt):
+            with self.subTest(entry=entry.name, parent=entry.parent.name):
+                entry.write_text("Unexpected installed instruction.")
+                with self.assertRaisesRegex(ValueError, "unexpected installed Factory role"):
+                    verify_installed_pack(target)
+                entry.unlink()
+        alias = notes / "alias.txt"
+        alias.symlink_to("absent.txt")
+        with self.assertRaisesRegex(ValueError, "unsafe residual Factory skill path"):
+            verify_installed_pack(target)
+        alias.unlink()
+        malformed = target / ".agents/skills/factory-backend-developer"
+        malformed.write_text("Expected a real directory.")
+        with self.assertRaisesRegex(ValueError, "unexpected installed Factory role"):
+            verify_installed_pack(target)
+        malformed.unlink()
+        owner_only = target / ".agents/skills/factory-ai-systems-architect"
+        owner_only.mkdir()
+        with self.assertRaisesRegex(ValueError, "unexpected installed Factory role"):
+            verify_installed_pack(target)
+        owner_only.rmdir()
+        self.assertEqual(verify_installed_pack(target)["integrity"], "verified")
+
     def test_named_profile_refuses_a_coherently_reduced_roster(self):
         target = bootstrap(self.root / "sample", "sample")
         manifest_path = target / ".factory/manifest.json"

@@ -35,28 +35,71 @@ Published at 11:03:41Z; GitHub readback confirmed `prerelease=true`,
 
 ## Upgrade an installed pack
 
-1. Read the target project's current ticket, claim, architecture and manifest.
-   Approve the bounded maintenance scope and use a task branch.
-2. Select a reviewed factory commit, not a moving branch. Record the repository,
-   exact commit, factory version, previous project commit and selected roles.
-3. From that factory checkout, run `python3 scripts/install_skills.py --target
-   "$PROJECT_ROOT" --roles ...` with the **same ordered role IDs** as the existing
-   manifest. The installer checks all old hashes before writing. A modified,
-   missing or unmanaged destination is a conflict to resolve explicitly; do not
-   overwrite it or regenerate its manifest to bypass the check.
-4. Review the complete diff and compare each new manifest hash and prompt to the
-   pinned source. A valid checksum establishes consistency, not source trust.
-   Changing the selected role set needs an explicit migration, not this update.
-5. Review project-owned tooling separately: publication scanner, hooks, check
-   runner, workflow and AGENTS policy. The role installer does not migrate them.
-6. Run project tests and publication scans, obtain independent current-head
-   review and QA, open the linked PR and verify actual hosted checks. Ask the
-   owner to approve that concrete PR/head before merge, then reconcile Linear.
+Use the exact task checkout for an authorized application. Verify the current
+pack, accepted Factory revision, dependency state and ownership first. Releasing
+Factory never schedules or applies a migration to an installed application.
+Project-owned files such as `AGENTS.md`, workflows, hooks and product checks need
+a separate reviewed diff. The migration plan lists that group without editing it.
 
-For rollback, create a new PR restoring only managed files plus their manifest
-from the recorded previous project commit. Preserve unrelated application work
-and project-owned tooling; rerun checks and obtain owner approval. Do not reset
-shared history, silently edit generated prompts, or move an existing release tag.
+From the reviewed Factory checkout, preview an ordinary update into a private
+file. `update` preserves the exact ordered roster and profile. Use `--operation
+managed` only for an explicitly approved transition to the managed profile. The
+operator reviews the role additions, removals, hashes, source and application
+revision. The preview writes nothing to either checkout. An installed pack with
+conflicts must be reconciled before approval.
+
+```bash
+python3 scripts/migrate_role_pack.py --target "$PROJECT_ROOT" plan \
+  --operation update > "$PRIVATE_PLAN"
+python3 scripts/migrate_role_pack.py --target "$PROJECT_ROOT" apply \
+  --plan "$PRIVATE_PLAN" --approved-pack "$APPROVED_PACK"
+```
+
+The approved pin follows the [F09 provenance format](SETUP_GUIDE.md#verify-an-installed-role-pack)
+and comes from independently reviewed material outside the application. The
+preview's digest identifies the proposed pack. It grants no source approval by
+itself. Apply validates the complete staged candidate with F09. Before writing
+its journal, it rechecks the approved source and pack, target checkout revision,
+and exact managed bytes including the project role profile.
+The ordinary installer still requires the existing ordered roster and does not
+perform a profile migration. A legacy package can update with its old roster
+before a separately planned managed migration.
+
+The local transaction needs a POSIX Git checkout with its Git-private transaction
+storage on the same filesystem as the managed files. The current installer and
+migration command share an advisory checkout writer lock. The owner-only journal
+lives in the checkout's Git directory. Both writers check for a pending marker or
+an incomplete journal under the lock and require recovery before proceeding.
+Before changes, stop older tools and other
+writers, and quiesce application role sessions and direct host discovery.
+The pending marker blocks updated readers. The activation manifest is removed
+before grouped writes, so older readers that require it refuse access in that
+window. The valid candidate manifest is published last. A reader that already
+loaded an old pack cannot be recalled by this mechanism.
+
+After an interrupted attempt, run `recover` before any other package changes.
+An interrupted apply restores verified preimages, and an interrupted rollback
+completes the recorded rollback. A completed transaction with a lingering marker
+needs only verified final-state cleanup. The tool refuses unrecognized managed
+changes rather than overwriting them. Retain the private journal for recovery and
+the latest rollback. A later applied plan supersedes that local rollback record.
+
+```bash
+python3 scripts/migrate_role_pack.py --target "$PROJECT_ROOT" recover
+python3 scripts/migrate_role_pack.py --target "$PROJECT_ROOT" rollback
+```
+
+Rollback restores the previous managed files, manifest and provenance metadata.
+An explicit profile migration owns only the top-level `role_profile` field in
+project metadata. Rollback reverses that field while preserving later unrelated
+settings, product edits, and ordinary files next to a removed role wrapper. An
+unexpected skill entry, an unsafe residual path, changed managed bytes, or a
+conflicting profile stops the rollback. Older application-owned verifier copies
+may reject the retained directory. Use the current Factory verifier and handle
+any [application tooling update](SETUP_GUIDE.md#verify-an-installed-role-pack)
+separately. Review the resulting application diff, run product and publication
+checks, and use a separate PR for any approved update or rollback. The ordinary
+owner approval and merge procedure still applies.
 
 ## First controlled adoption
 
