@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -102,6 +103,49 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(install(self.root, ["code-reviewer"]), first)
         self.assertEqual(unrelated.read_text(), "user data")
 
+    def test_bound_profile_repeat_preserves_managed_bytes(self):
+        target = bootstrap(self.root / "sample", "sample")
+        manifest_path = target / ".factory/manifest.json"
+        previous = json.loads(manifest_path.read_text())
+        paths = [manifest_path, *(target / name for name in previous["files"])]
+        before = {path: path.read_bytes() for path in paths}
+
+        self.assertEqual(install(target, previous["roles"]), previous)
+        self.assertEqual({path: path.read_bytes() for path in paths}, before)
+        self.assertEqual(verify_installed_pack(target)["role_profile"], "managed")
+
+    def test_bound_profile_repeat_refuses_invalid_project_metadata_before_write(self):
+        target = bootstrap(self.root / "sample", "sample")
+        metadata = target / ".factory/project.json"
+        manifest_path = target / ".factory/manifest.json"
+        previous = json.loads(manifest_path.read_text())
+        paths = [manifest_path, *(target / name for name in previous["files"])]
+        before = {path: path.read_bytes() for path in paths}
+        invalid = (
+            ("different profile", '{"role_profile": "custom"}', "profile binding mismatch"),
+            ("missing file", None, "profile binding mismatch"),
+            ("missing profile", '{}', "profile binding mismatch"),
+            ("malformed JSON", '{', "Expecting property name"),
+            ("malformed profile", '{"role_profile": ["managed"]}', "invalid project role profile"),
+            ("duplicate fields", '{"role_profile": "managed", "role_profile": "managed"}',
+             "duplicate field"),
+        )
+        for name, content, error in invalid:
+            with self.subTest(name=name):
+                if content is None:
+                    metadata.unlink()
+                else:
+                    metadata.write_text(content)
+                with (
+                    patch.object(Path, "write_bytes") as write_bytes,
+                    patch.object(Path, "write_text") as write_text,
+                ):
+                    with self.assertRaisesRegex(ValueError, error):
+                        install(target, previous["roles"])
+                    write_bytes.assert_not_called()
+                    write_text.assert_not_called()
+                self.assertEqual({path: path.read_bytes() for path in paths}, before)
+
     def test_local_changes_block_update_before_any_write(self):
         install(self.root, ["code-reviewer"])
         prompt = self.root / ".factory/prompts/code-reviewer.md"
@@ -190,7 +234,11 @@ class InstallationTests(unittest.TestCase):
         metadata = json.loads(metadata_path.read_text())
         metadata.pop("role_profile")
         metadata_path.write_text(json.dumps(metadata))
-        manifest = json.loads((target / ".factory/manifest.json").read_text())
+        manifest_path = target / ".factory/manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        for field in PACK_FIELDS:
+            manifest.pop(field)
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
         roles = manifest["roles"]
         before = {p.relative_to(target): p.read_bytes() for p in target.rglob("*") if p.is_file()}
         self.assertEqual(install(target, roles), manifest)

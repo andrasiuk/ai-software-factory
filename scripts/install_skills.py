@@ -148,6 +148,8 @@ def install(target, roles, source=ROOT):
         check_profile_roles(profile, roles)
         if type(bound) is not bool or (profile in ROLE_PROFILES and not bound):
             raise ValueError("invalid managed profile binding")
+        if previous is not None and bound and read_project_profile(target) != profile:
+            raise ValueError("pack and project role profile binding mismatch")
         manifest.update(role_profile=profile, project_profile_bound=bound,
                         source_revision=observed_source_revision(source, materials))
         manifest["pack_digest"] = pack_digest(manifest)
