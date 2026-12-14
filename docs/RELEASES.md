@@ -1,21 +1,20 @@
 # Releases and controlled project adoption
 
-## Unpublished local follow-up
+## Main branch and published versions
 
-`1.0.0-pre.5` is the ENG-12 local role-selection candidate. Registry schema 2
-adds aliases, scope, PM default and a separate owner-only AI Systems Architect.
-All eleven operational prompt/skill versions and bytes remain unchanged; the
-shared contract remains 1.1.0. Selected application packs keep the same managed
-file set, with updated registry metadata only when explicitly installed from this
-candidate. Existing packs and the published pre.4 tag remain untouched.
+`1.0.0-pre.5` is Factory metadata on `main`, observed on 2026-12-14.
+[Factory PR 5](https://github.com/andrasiuk/ai-software-factory/pull/5) merged the
+ENG-12 role-selection candidate. Registry schema 2 adds aliases, scope, PM default
+and a separate owner-only AI Systems Architect. The later
+[PM 1.3.0 change](https://github.com/andrasiuk/ai-software-factory/pull/24)
+and [Run v1 recovery](https://github.com/andrasiuk/ai-software-factory/pull/25)
+also merged to `main`. See [role selection](ROLE_SELECTION.md).
 
-No release/tag/publication is performed. The source-derived owner prompt needs
-owner publication approval, exact staged/history scans and separate review of
-external text before any future publication. Independent current-head review,
-QA and fresh-session behavior remain release blockers. See
-[ENG-12](implementation/ENG-12.md) and [role selection](ROLE_SELECTION.md).
+The release inventory on that date contains the published pre.4 tag.
+Application adoption requires a separate review of the source and exact pack
+pins under the controlled update workflow below.
 
-## Current candidate
+## Published pre-release
 
 [v1.0.0-pre.4](https://github.com/andrasiuk/ai-software-factory/releases/tag/v1.0.0-pre.4)
 was published as a **pre-release** on 2026-12-10, targeting the owner-approved
@@ -27,8 +26,9 @@ See [merge evidence](evidence/role-candidate-merge.json).
 
 This is not stable MVP acceptance. All roles remain provisional until ENG-4
 behavioral evaluation is accepted. ENG-5 retains the optional native launch
-blocker. ENG-6 tracks effective provider-event verification. Releases do not
-silently update existing projects or grant automatic dispatch/merge authority.
+blocker. ENG-6 closed for the bounded provider-event investigation. See the
+[Linear workflow and maintenance receipt](LINEAR_WORKFLOW.md#native-pr-events).
+A release does not update installed applications or grant dispatch/merge authority.
 
 Published at 11:03:41Z; GitHub readback confirmed `prerelease=true`,
 `draft=false` and the exact target commit above. No binary assets were uploaded.

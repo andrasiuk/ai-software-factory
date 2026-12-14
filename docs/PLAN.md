@@ -1,13 +1,23 @@
 # Implementation plan
 
-Owner request: [MASTER TASK](requirements/MASTER_TASK.md). Audit date: 2026-12-10
-(Europe/Warsaw). Initial branch: `setup/factory-v1`; current follow-up branch:
-`codex/factory-handover-checkpoint` after the approved PR 3 merge. Status is evidence-based.
+## Current checkpoint
 
-Current local work is ENG-12 on `codex/eng-12-persistent-role-selection`, based on
-`5f7663f`. The older branch checkpoints below remain historical. See the
-[readiness, design and verification record](implementation/ENG-12.md) for the
-owner-authorized local-only scope. No application work resumes.
+See the [master task](requirements/MASTER_TASK.md) for original acceptance and
+read Linear for live issue state. As observed on 2026-12-14, the original
+role-selection task ENG-12 and the managed-app, owner work-mode and Run v1
+deliveries ENG-30, ENG-38 and ENG-39 are Done. See
+[role selection](ROLE_SELECTION.md) and [Run recovery](COORDINATOR.md#recover-an-interrupted-run-offline).
+ENG-4 is Backlog for professional role evaluation. ENG-5 remains Blocked for
+the native launch route. ENG-6 is Done for its bounded provider-event
+investigation. These states were read from Linear on that date.
+
+This Factory checkpoint does not resume paused application work. The original
+audit and branch checkpoints below record earlier observations.
+
+## Initial implementation checkpoints
+
+The audit began on 2026-12-10 in `setup/factory-v1`. The ENG-12 local work
+began from `5f7663f`. See the [ENG-12 implementation record](implementation/ENG-12.md).
 
 Owner amendment on 2026-12-10: both existing repositories and future products
 are public, with MIT for original work. This supersedes the original private
@@ -15,7 +25,7 @@ repository requirement; the original master task is retained unchanged.
 Visibility is applied. Pilot source/PR/CI are verified. Public packages exclude
 Lyra source; the existing skill remains a local authoring dependency.
 
-| Phase | Deliverable and exit check | Current state |
+| Phase | Deliverable and exit check | State at the original checkpoint |
 | --- | --- | --- |
 | 0 Environment audit | Redacted local/account inventory and official sources | Audit recorded; account entitlements partly unknown |
 | 1 GitHub infrastructure | Free organization, two public repositories, verified remote access | Free `andrasiuk` and both public repos verified; local origins configured; scoped connector read/write verified; factory PR 1 merged with owner approval; pilot PR 1 merged at 6c6defd; main protections read back |
@@ -34,7 +44,7 @@ checks before advancing. Record independent work while external access is
 blocked; resume the blocked phase after access becomes available. Do not equate
 a local rehearsal with the required integrated pilot.
 
-## Open external dependencies
+## External dependencies at the initial checkpoint
 
 Linear configuration, native PR linking and direct Cloud instruction/test access
 are verified. Three native Codex mentions failed before launch, including after
@@ -172,15 +182,15 @@ Merge-event observation completed at 12:17:11Z with unchanged Linear states and
 histories. Only afterward, at 12:17:47.111Z, the coordinator explicitly moved
 ENG-11 to Done. ENG-6 remains In Progress for final independent acceptance.
 
-## ENG-12 local role selection
+## ENG-12 local role selection checkpoint
 
 Pre.5 adds conversation-local role selection, registry aliases/default/scope,
 selected-file validation and an owner-only source-derived AI Systems Architect.
-Existing operational prompts/skills, shared contract and application packs remain
-unchanged. No release or remote state transition is made. Local readiness and
-claim are in the implementation record; Linear remains Analysis as last observed.
-Fresh-session/compaction behavior and independent Code Review/QA remain separate
-acceptance gates. The original source and translation stay privately outside Git.
+At the initial local checkpoint, the operational prompts/skills, shared contract
+and application packs were unchanged. There was no release or remote state
+transition at that checkpoint. The implementation record preserves local
+readiness and claim evidence from Linear Analysis. The original source and
+translation remain private.
 
 Subsequent owner-requested runtime validation found a working application-bundled
 CLI behind the PATH-selected Snap launcher. Fresh desktop role selection,
@@ -188,5 +198,6 @@ multi-turn retention, explicit switches, independent-chat isolation and actual
 local app-server compaction now have observed evidence. Temporary pinned-pack
 model probes also refuse absent PM, changed pins and disabled QA. See
 [behavioral validation](implementation/ENG-12-behavioral-validation.md) and its
-independent QA report. This supersedes the earlier not-run checkpoint; merge
-still requires the owner's concrete approval.
+independent QA report. This superseded the earlier not-run checkpoint. The
+result later merged in [Factory PR 5](https://github.com/andrasiuk/ai-software-factory/pull/5),
+and ENG-12 was read back as Done on 2026-12-14.

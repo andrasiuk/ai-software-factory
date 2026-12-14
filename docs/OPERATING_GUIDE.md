@@ -58,6 +58,26 @@ evidence to the owner for merge approval. After an explicit decision, record
 its exact PR and revisions using the private merge approval template. After
 an observed merge, reconcile Linear to Done.
 
+Use the [portable handoff](../templates/reports/handoff.md) and
+[Run reference rules](COORDINATOR.md#portable-handoffs). The recipient should be
+able to identify the next action from the packet and its sources without prior
+conversation history. Check access to mandatory inputs before claiming work.
+
+## Read and report tool results
+
+Start from the exact ticket, repository paths and pending action. Read the
+affected sections at their current revision. Expand the read when a dependency,
+failure or unresolved decision requires more context. Use the
+[role reading map](README.md) to locate those sources.
+
+Record a check's command, environment, tested revision, exit code, criterion IDs
+and evidence link. Report incomplete output as truncated, an unexecuted check
+as not run, and prior-head results as stale. Preserve the observed exit code
+even when the displayed output is incomplete. Keep full diagnostics privately
+and provide a sanitized reference. If the result of a write is uncertain,
+check for the existing operation with [Run v1](COORDINATOR.md#recover-an-interrupted-run-offline)
+before any retry.
+
 ## Local preflight and evidence
 
 `python3 scripts/gates.py ready evidence.json --context current-context.json`

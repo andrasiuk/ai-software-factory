@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -57,6 +58,72 @@ class InstallationTests(unittest.TestCase):
                 self.assertEqual(registry["external_dependencies"], [])
                 self.assertFalse(any("lyra" in path or "ai-systems-architect" in path
                                      for path in manifest["files"]))
+
+    def test_generated_context_and_handoff_stay_portable_in_both_profiles(self):
+        source = self.root / "scaffold-source"
+        for directory in ("agents", ".agents/skills", "scripts", "templates/project"):
+            shutil.copytree(ROOT / directory, source / directory,
+                            ignore=shutil.ignore_patterns("__pycache__"))
+        registry = source / "agents/registry.yaml"
+        previous_registry = json.loads(registry.read_text())
+        previous_registry["factory_version"] = "0.9.0"
+        registry.write_text(json.dumps(previous_registry))
+
+        profiles = ("managed", "worker-only")
+        for profile in profiles:
+            result = self.run_bootstrap(self.root / profile, "--profile", profile,
+                                        source=source)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        shutil.rmtree(source)
+
+        required = {"README.md", "docs/SDLC.md", "docs/PRODUCT_SPECIFICATION.md",
+                    "docs/BUSINESS_REQUIREMENTS.md", "docs/ARCHITECTURE.md",
+                    "docs/adr/README.md", "docs/TEST_STRATEGY.md",
+                    "docs/SDLC.md#handoff"}
+        for profile in profiles:
+            with self.subTest(profile=profile):
+                target = self.root / profile
+                for document in target.rglob("*.md"):
+                    content = re.sub(r"```.*?```", "", document.read_text(), flags=re.S)
+                    links = set(re.findall(r"\]\(([^)]+)\)", content))
+                    if document == target / "AGENTS.md":
+                        self.assertLessEqual(required, links)
+                    for link in links:
+                        if "://" in link:
+                            continue
+                        relative, _, anchor = link.partition("#")
+                        destination = (document.parent / relative).resolve()
+                        if not relative:
+                            destination = document
+                        self.assertTrue(destination.is_relative_to(target), link)
+                        self.assertTrue(destination.is_file(), link)
+                        if anchor:
+                            headings = re.findall(r"^#+ (.+)$", destination.read_text(), re.M)
+                            self.assertIn(anchor, [heading.lower().replace(" ", "-")
+                                                   for heading in headings], link)
+
+                default = self.run_standalone(target, "select_role")
+                if profile == "managed":
+                    self.assertEqual(default.returncode, 0, default.stdout)
+                    self.assertEqual(json.loads(default.stdout)["role_id"], "project-manager")
+                else:
+                    self.assertEqual(default.returncode, 1, default.stdout)
+                    self.assertIn("Role resolution refused", json.loads(default.stdout)["error"])
+                explicit = self.run_standalone(target, "select_role", "--select", "QA")
+                self.assertEqual(explicit.returncode, 0, explicit.stdout)
+                self.assertEqual(json.loads(explicit.stdout)["role_id"], "qa-engineer")
+
+                agents = target / "AGENTS.md"
+                owned_instructions = agents.read_bytes() + b"\n## Local project decision\n"
+                agents.write_bytes(owned_instructions)
+                prior_manifest = json.loads((target / ".factory/manifest.json").read_text())
+                self.assertNotIn("AGENTS.md", prior_manifest["files"])
+                updated = install(target, prior_manifest["roles"])
+                self.assertNotEqual(updated["pack_digest"], prior_manifest["pack_digest"])
+                self.assertEqual(updated["role_profile"], profile)
+                self.assertEqual(updated["roles"], prior_manifest["roles"])
+                self.assertNotIn("AGENTS.md", updated["files"])
+                self.assertEqual(agents.read_bytes(), owned_instructions)
 
     def test_bootstrap_rejects_invalid_or_conflicting_profile_options_before_writes(self):
         target = self.root / "sample"

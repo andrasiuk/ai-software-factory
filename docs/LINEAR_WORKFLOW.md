@@ -11,8 +11,10 @@ without replacing its identity or issues. All 12 target states and seven shared
 views were configured in the UI and read back through MCP. Extra In Review and
 Duplicate statuses are preserved. Existing
 Feature/Bug labels satisfy feature/bug semantics; do not duplicate them only for
-letter case. Real pilot: ENG-2; child/dependency: ENG-3, both Blocked. Read existing entities
-and reuse IDs before adding. See [observed receipt](evidence/linear-verification.json).
+letter case. The setup receipt recorded ENG-2 and ENG-3 as Blocked at
+that checkpoint. Later observed reconciliation is in the
+[pilot report](PILOT_REPORT.md). Read the exact current state and reuse verified
+IDs before adding records. See [the setup receipt](evidence/linear-verification.json).
 
 ## Project configuration and application bindings
 
@@ -86,8 +88,12 @@ Disable automatic Ready to Merge and Done unless their gates are guaranteed.
 In MVP, review/QA/owner evidence is checked manually, then status is reconciled.
 Use `Related to ENG-n` linking where automatic closing would bypass those checks.
 
-The provider's default PR-merge → Done rule must be inspected and changed before
-the pilot if it bypasses acceptance. See [official integration documentation](https://linear.app/docs/github).
+Inspect the provider's effective PR-merge rule before relying on it. Use manual
+reconciliation unless the observed route satisfies every gate. The
+[2026-12-10 maintenance merge receipt](evidence/maintenance-merges.json) records
+the bounded merge-event observation and an explicit later status update. It
+does not establish the account's current settings. See
+[official integration documentation](https://linear.app/docs/github).
 
 ## Reconcile an observed merge
 

@@ -42,9 +42,25 @@ attestation, not an authenticated capability. Do not persist task text or privat
 source documents in a checkpoint. Do not inspect unrelated chat history to recover
 state. The resolver never writes checkpoints itself.
 
+## Context freshness
+
+Reuse loaded instructions and task documents while their verified versions are
+unchanged and the content remains available in this conversation. On a new
+task, recovery or observed change, verify the target and selected pins. Reload
+missing or changed sources and the task context needed for the action. Using
+`--current` checks the retained selection. A changed pin still follows the
+existing reselection and update rules.
+
+Before claiming work, reread the current ticket, scope, dependencies, assignee,
+claim and head. At readiness, review, QA, merge and Done, refresh the live
+facts and exact-head evidence required by [SDLC](SDLC.md). An old approval or
+role checkpoint cannot establish current test results. A missing source holds
+only the action that requires it. Record the source, affected gate and next
+step, and continue unrelated authorized work.
+
 ## Offline resolver
 
-From the exact target root, using the factory script when available:
+Run the resolver from the verified Factory or generated application root:
 
 ```sh
 python3 scripts/select_role.py
@@ -52,10 +68,11 @@ python3 scripts/select_role.py --select "CTO"
 python3 scripts/select_role.py --select "QA"
 ```
 
-`--root` explicitly selects a different target for read-only inspection. For an
-application, run the script from a known factory checkout with `--root` pointing
-to the application. This does not install code or instructions there. To retain
-a role, pass the previous result's **checkpoint object**, not the whole result,
+The generated application has its own `scripts/select_role.py`. For an older
+application without that script, a known Factory checkout can inspect it
+read-only using `--root` with that exact application path. Both paths use the
+application's own pins. To retain a role, pass the previous result's
+**checkpoint object**, not the whole result,
 through `--current` with its private JSON path. To switch explicitly, also pass
 `--select`. The session must supply its own checkpoint; the CLI does not know
 which chat invoked it. Re-running without it means a new/default selection.
