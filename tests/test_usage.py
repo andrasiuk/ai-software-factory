@@ -126,6 +126,61 @@ class UsageTests(unittest.TestCase):
         self.assertEqual(result['coverage']['conflicting_activity'], 1)
         self.assertIsNone(result['by_actor']['primary']['response_usage']['total_tokens']['known_sum'])
 
+    def test_partial_response_mirrors_keep_known_actor_and_usage_in_either_order(self):
+        worker_source = {'subagent': {'thread_spawn': {}}}
+        worker = self.file([meta('worker', worker_source), response()])
+        short_usage = {'input_tokens': 100, 'output_tokens': 20, 'total_tokens': 120}
+        mirrors = (
+            self.file([native_response(values=short_usage)]),
+            self.file([meta('worker', None), native_response(values=short_usage)]),
+            self.file([meta('worker', worker_source), native_response(values=short_usage)]),
+        )
+        for mirror in mirrors:
+            with self.subTest(mirror=mirror.name):
+                result = usage.summarize([worker, mirror])
+                self.assertEqual(result, usage.summarize([mirror, worker]))
+                self.assertEqual(result['coverage']['duplicate_responses'], 1)
+                self.assertEqual(result['coverage']['conflicting_responses'], 0)
+                group = result['by_actor']['worker']
+                self.assertEqual(group['responses'], 1)
+                for key, value in tokens().items():
+                    self.assertEqual(group['response_usage'][key]['known_sum'], value)
+                self.assertEqual(group['cached_subset_known_responses'], 1)
+                self.assertEqual(group['reasoning_subset_known_responses'], 1)
+
+    def test_conflicting_known_actors_and_usage_exclude_every_mirror(self):
+        worker_source = {'subagent': {'thread_spawn': {}}}
+        primary = self.file([meta('primary'), response()])
+        mirror = self.file([native_response(values={'total_tokens': 120})])
+        conflicts = (
+            self.file([meta('worker', worker_source), native_response()]),
+            self.file([meta('primary'), native_response(values={**tokens(), 'cached_input_tokens': 0})]),
+        )
+        for conflict in conflicts:
+            with self.subTest(conflict=conflict.name):
+                result = usage.summarize([primary, mirror, conflict])
+                self.assertEqual(result, usage.summarize([conflict, mirror, primary]))
+                self.assertEqual(result['coverage']['conflicting_responses'], 1)
+                for group in result['by_actor'].values():
+                    self.assertEqual(group['responses'], 0)
+                    self.assertIsNone(group['response_usage']['total_tokens']['known_sum'])
+
+    def test_complementary_mirrors_validate_the_joined_cached_subset(self):
+        subset = self.file([meta(), response(values={'cached_input_tokens': 40})])
+        for input_tokens in (100, 30):
+            with self.subTest(input_tokens=input_tokens):
+                whole = self.file([native_response(values={'input_tokens': input_tokens, 'total_tokens': 120})])
+                result = usage.summarize([subset, whole])
+                self.assertEqual(result, usage.summarize([whole, subset]))
+                group = result['by_actor']['primary']
+                if input_tokens >= 40:
+                    self.assertEqual(group['response_usage']['cached_input_tokens']['known_sum'], 40)
+                    self.assertEqual(group['response_usage']['input_tokens']['known_sum'], 100)
+                    self.assertEqual(group['cached_subset_known_responses'], 1)
+                else:
+                    self.assertEqual(result['coverage']['conflicting_responses'], 1)
+                    self.assertEqual(group['responses'], 0)
+
     def test_legacy_baseline_deltas_mirrors_and_file_order(self):
         first = self.file([meta(), counter(1), counter(2, tokens(160, 50, 30, 8, 190))])
         second = self.file([meta(), counter(2, tokens(160, 50, 30, 8, 190)),
@@ -139,6 +194,26 @@ class UsageTests(unittest.TestCase):
         self.assertIsNone(group['response_usage']['total_tokens']['known_sum'])
         self.assertEqual(result['coverage']['duplicate_snapshots'], 1)
         self.assertEqual(result, usage.summarize([first, second]))
+
+    def test_conflicting_cumulative_timestamp_cannot_prove_a_reset(self):
+        baseline = counter(1, tokens(10, 0, 0, 0, 10))
+        observed = counter(2, tokens(20, 0, 0, 0, 20))
+        contradiction = counter(2, tokens(5, 0, 0, 0, 5))
+        first = self.file([meta(), baseline, observed])
+        second = self.file([meta(), contradiction])
+        result = usage.summarize([first, second])
+        self.assertEqual(result, usage.summarize([second, first]))
+        self.assertEqual(result['coverage']['ambiguous_counter_sessions'], 1)
+        self.assertEqual(result['coverage']['reset_sessions'], 0)
+        self.assertIsNone(result['by_actor']['primary']['legacy_counter_deltas']['total_tokens']['known_sum'])
+
+        repeated = self.file([meta(), observed])
+        self.assertEqual(usage.summarize([first, second, repeated]),
+                         usage.summarize([repeated, first, second]))
+        proven_reset = self.file([meta(), counter(3, tokens(5, 0, 0, 0, 5))])
+        result = usage.summarize([first, second, proven_reset])
+        self.assertEqual(result, usage.summarize([proven_reset, second, first]))
+        self.assertEqual(result['coverage']['reset_sessions'], 1)
 
     def test_resets_ambiguous_time_missing_metrics_and_identity(self):
         cases = [

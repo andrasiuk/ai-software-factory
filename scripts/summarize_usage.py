@@ -160,6 +160,12 @@ def actor_from_metadata(payload):
     return 'unknown'
 
 
+def valid_subsets(usage, cache_subset, reasoning_subset):
+    input_tokens, cached_tokens, output_tokens, reasoning_tokens, _ = usage
+    return ((not cache_subset or input_tokens is None or cached_tokens <= input_tokens)
+            and (not reasoning_subset or output_tokens is None or reasoning_tokens <= output_tokens))
+
+
 def usage_values(value, metadata=None, api=False):
     usage = object_or_empty(value)
     values = {key: number(usage.get(key)) for key in METRICS}
@@ -171,11 +177,27 @@ def usage_values(value, metadata=None, api=False):
         values['reasoning_output_tokens'] = reasoning
     cache_subset = cached is not None and cached == values['cached_input_tokens']
     reasoning_subset = reasoning is not None and reasoning == values['reasoning_output_tokens']
-    for subset, part, whole in ((cache_subset, values['cached_input_tokens'], values['input_tokens']),
-                                (reasoning_subset, values['reasoning_output_tokens'], values['output_tokens'])):
-        if subset and whole is not None and part > whole:
-            raise InvalidInput()
-    return tuple(values[key] for key in METRICS), cache_subset, reasoning_subset
+    usage_counts = tuple(values[key] for key in METRICS)
+    if not valid_subsets(usage_counts, cache_subset, reasoning_subset):
+        raise InvalidInput()
+    return usage_counts, cache_subset, reasoning_subset
+
+
+def reconcile_response(previous, current):
+    previous_actor, previous_usage, previous_cache, previous_reasoning, previous_incomplete = previous
+    actor, usage, cache_subset, reasoning_subset, incomplete = current
+    if previous_actor != actor and 'unknown' not in (previous_actor, actor):
+        return None
+    paired = tuple(zip(previous_usage, usage))
+    if any(left is not None and right is not None and left != right for left, right in paired):
+        return None
+    joined_usage = tuple(left if left is not None else right for left, right in paired)
+    cache_subset |= previous_cache
+    reasoning_subset |= previous_reasoning
+    if not valid_subsets(joined_usage, cache_subset, reasoning_subset):
+        return None
+    known_actor = actor if previous_actor == 'unknown' else previous_actor
+    return known_actor, joined_usage, cache_subset, reasoning_subset, incomplete or previous_incomplete
 
 
 def metric(values):
@@ -225,8 +247,11 @@ class Summary:
             sid = identity(payload.get('id')) or sid
             self.file_sessions[file_index] = sid
             current = self.session(sid)
+            previous_actor = current['actor']
             actor = actor_from_metadata(payload)
-            if current['identified'] and current['actor'] != actor:
+            if actor == 'unknown':
+                actor = previous_actor
+            if current['identified'] and previous_actor not in ('unknown', actor):
                 raise InvalidInput()
             current.update(actor=actor, identified=isinstance(sid, bytes))
             self.formats['codex_rollout'] = True
@@ -286,13 +311,11 @@ class Summary:
             self.counts['unidentified_responses'] += 1
             return
         row = (actor, usage, cache_subset, reasoning_subset, incomplete)
-        previous = self.responses.get(rid)
-        if previous is not None and previous[:2] == row[:2]:
-            # Mirrors can omit subset/incomplete metadata without contradicting usage.
-            self.responses[rid] = (*row[:2], *(a or b for a, b in zip(previous[2:], row[2:])))
-            self.counts['duplicate_responses'] += 1
-        else:
-            deduplicate(self.counts, self.responses, rid, row, 'duplicate_responses', 'conflicting_responses')
+        previous, observations = self.responses.get(rid, (None, 0))
+        combined = row if not observations else None
+        if previous is not None:
+            combined = reconcile_response(previous, row)
+        self.responses[rid] = combined, observations + 1
 
     def counter(self, sid, payload, time):
         self.counts['cumulative_records'] += 1
@@ -307,12 +330,12 @@ class Summary:
             stream['invalid'] = True
             return
         snapshots = stream['snapshots']
-        if time in snapshots:
-            if snapshots[time] != values:
-                stream['invalid'] = True
-            else:
-                self.counts['duplicate_snapshots'] += 1
-        snapshots[time] = values
+        previous, observations = snapshots.get(time, (values, 0))
+        if previous != values:
+            snapshots[time] = None, 0
+            stream['invalid'] = True
+        else:
+            snapshots[time] = values, observations + 1
 
     def add_activity(self, sid, kind, value, metrics):
         key = identity(value)
@@ -323,9 +346,12 @@ class Summary:
                     'duplicate_activity', 'conflicting_activity')
 
     def result(self):
+        self.counts['conflicting_responses'] = sum(row is None for row, _ in self.responses.values())
+        self.counts['duplicate_responses'] = sum(observations - 1 for row, observations in self.responses.values()
+                                                 if row is not None)
         groups = {}
         for actor in ACTORS:
-            rows = [r for r in self.responses.values() if r is not None and r[0] == actor]
+            rows = [row for row, _ in self.responses.values() if row is not None and row[0] == actor]
             groups[actor] = {
                 'responses': len(rows),
                 'response_usage': {name: metric([r[1][i] for r in rows]) for i, name in enumerate(METRICS)},
@@ -337,7 +363,11 @@ class Summary:
             }
         legacy = {actor: [] for actor in ACTORS}
         for sid, stream in self.counters.items():
-            snapshots = [v for _, v in sorted(stream['snapshots'].items())]
+            snapshots = []
+            for _, (values, observations) in sorted(stream['snapshots'].items()):
+                if values is not None:
+                    snapshots.append(values)
+                    self.counts['duplicate_snapshots'] += observations - 1
             reset = any(any(b < a for a, b in zip(left, right))
                         for left, right in zip(snapshots, snapshots[1:]))
             self.counts['reset_sessions'] += reset

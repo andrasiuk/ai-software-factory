@@ -81,7 +81,7 @@ synthetic snapshots and the known behavior that later changes should correct.
 ## Offline usage measurement
 
 F16 adopts the bounded analyzer and synthetic tests from ENG-13 at the
-[historical integration revision](https://github.com/andrasiuk/ai-software-factory/tree/30e082ae1bf9e976eeccccd825e2e70021c637).
+[historical integration revision](https://github.com/andrasiuk/ai-software-factory/tree/30e082ae1bf9e976eeccbbccd825e2e70021c637).
 The original work was delivered through [PR #6](https://github.com/andrasiuk/ai-software-factory/pull/6).
 Only the relevant measurement behavior is carried forward.
 
@@ -117,9 +117,13 @@ durations use nonnegative integers up to 2^53 − 1.
 | Codex `token_count` | A separate legacy delta from the first observed snapshot to the last. Missing data, conflicting snapshots and counter resets suppress the delta. |
 | Codex top-level tool, turn and compaction records | Deduplicated calls and turns, observations with or without a completion, and separate compaction record counts by representation. |
 
-Exact mirrors are counted once. Conflicting responses and missing identities
-are reported separately and excluded. A session with response-local records
-suppresses its cumulative delta. An unscoped response suppresses all legacy
+Compatible mirrors are counted once and preserve each known metric and actor.
+Conflicting responses and missing identities are reported separately and
+excluded. Contradictory snapshots make the cumulative delta unknown. Definite
+resets require a decrease between unambiguous snapshots.
+
+A session with response-local records suppresses its cumulative delta. An
+unscoped response suppresses all legacy
 deltas because overlap cannot be resolved. The first legacy snapshot is a
 baseline exclusion, and `last_token_usage` is never added. Sum each reported
 metric separately. Cached input belongs within input and reasoning within output
