@@ -18,11 +18,13 @@ fixture bridge. It exposed typed local effects in checked scratch copies.
 
 Before each model session the driver rechecked ordinary included account
 eligibility, the configured model preset and the empty ambient MCP tool list.
-The bundled CLI was `0.176.0-alpha.10`. The requested and server-returned
-settings were `gpt-6.2-sol` with low effort and standard service. No observed
-reroute changed those settings. Per-turn backend model and effective
-reasoning effort are unknown. No purchases, paid API route or provider
-changes were requested. Exact provider billing is unknown.
+The bundled CLI was `0.176.0-alpha.10`. The server returned the requested
+thread configuration of `gpt-6.2-sol` with low reasoning effort. All 42 turn
+requests specified `serviceTierForTurn: "default"` to request standard service.
+No reroute events were observed. The server-returned and effective service
+tier, per-turn backend model, and effective reasoning effort remain unknown.
+No purchases, paid API route or provider changes were requested. Exact
+provider billing is unknown.
 
 The case setup, order, matching fixture revision, tool schema, and oracle
 were fixed before either arm started. Subsequent interface changes were
