@@ -93,9 +93,12 @@ Project and environment links, then approve project-specific product, business,
 architecture and test documents. The application check fails until product tests
 exist. Update an existing pack with its original ordered role list using
 `scripts/install_skills.py --target <existing-project> --roles <role-id> ...`.
-For a profile-bound application, the installed profile must match
-`role_profile` in `.factory/project.json` before a managed update can write any
-files. Role-set migrations and conflicts require an explicit reviewed change.
+Managed updates and CI validate the same project profile. A profile-bound pack
+requires matching `role_profile` in `.factory/project.json`. An unbound pack can
+omit the profile, and any supplied profile must match the installed pack.
+A named profile supplied for a legacy pack must match its ordered role list.
+Malformed project metadata blocks installation before managed files are written.
+Role-set migrations and conflicts require an explicit reviewed change.
 
 Prompt Engineer requires the owner's existing Lyra installation in the executing
 environment. The public factory records this dependency but never copies or

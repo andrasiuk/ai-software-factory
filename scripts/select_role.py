@@ -213,6 +213,25 @@ def check_profile_roles(profile, roles):
         raise ValueError('installed roles do not match the named profile')
 
 
+def check_pack_profile(manifest, project_profile):
+    """Validate the shared installation and CI profile contract."""
+    fields = set(PACK_FIELDS) & manifest.keys()
+    if not fields:
+        if project_profile is not None:
+            check_profile_roles(project_profile, manifest['roles'])
+        return project_profile, None  # Legacy manifests have no recorded binding.
+    if fields != set(PACK_FIELDS):
+        raise ValueError('incomplete installed pack metadata')
+
+    profile, bound = manifest['role_profile'], manifest['project_profile_bound']
+    check_profile_roles(profile, manifest['roles'])
+    if (type(bound) is not bool or (bound and project_profile is None)
+            or (project_profile is not None and profile != project_profile)
+            or (profile in ROLE_PROFILES and not bound)):
+        raise ValueError('pack and project role profile binding mismatch')
+    return profile, bound
+
+
 def pack_digest(manifest):
     """Hash the canonical ordered roster, profile binding, and managed file pins."""
     fields = ('factory_version', 'roles', 'files', 'role_profile', 'project_profile_bound')
@@ -264,24 +283,13 @@ def verify_installed_pack(root, *, approved_pack=None):
     root = Path(root).absolute()
     registry, _, _, manifest = load_registry(root, application_only=True)
     roles = registry['roles']
-    project_profile = read_project_profile(root)
-    fields = set(PACK_FIELDS) & manifest.keys()
-    profile, revision = project_profile, None
+    profile, bound = check_pack_profile(manifest, read_project_profile(root))
+    revision = None
     fingerprint = pack_digest(manifest)
-    if fields:
-        if fields != set(PACK_FIELDS):
-            raise ValueError('incomplete installed pack metadata')
-        profile, revision = manifest['role_profile'], manifest['source_revision']
-        check_profile_roles(profile, manifest['roles'])
-        bound = manifest['project_profile_bound']
-        if (type(bound) is not bool or (bound and project_profile is None)
-                or (project_profile is not None and profile != project_profile)
-                or (profile in ROLE_PROFILES and not bound)):
-            raise ValueError('pack and project role profile binding mismatch')
+    if bound is not None:
+        revision = manifest['source_revision']
         if (revision is not None and not full_revision(revision)) or manifest['pack_digest'] != fingerprint:
             raise ValueError('invalid source revision or pack digest mismatch')
-    elif profile is not None:
-        check_profile_roles(profile, manifest['roles'])
 
     expected_external = ['lyra'] if 'prompt-engineer' in manifest['roles'] else []
     if registry.get('external_dependencies', []) != expected_external:

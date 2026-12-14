@@ -7,10 +7,8 @@ from pathlib import Path, PurePosixPath
 import subprocess
 
 from select_role import (
-    PACK_FIELDS,
-    ROLE_PROFILES,
     check_instruction_identity,
-    check_profile_roles,
+    check_pack_profile,
     digest,
     full_revision,
     pack_digest,
@@ -136,20 +134,11 @@ def install(target, roles, source=ROOT):
         raise ValueError("managed file set changed; review migration explicitly")
     manifest = {"schema_version": 1, "factory_version": version, "roles": roles,
                 "files": {p: digest(data) for p, data in files.items()}}
-    previous_metadata = set(PACK_FIELDS) & previous.keys() if previous else set()
-    if previous_metadata and previous_metadata != set(PACK_FIELDS):
-        raise ValueError("incomplete managed pack metadata")
-    if previous is None or previous_metadata:
-        if previous is None:
-            project_profile = read_project_profile(target)
-            profile, bound = project_profile or "custom", project_profile is not None
-        else:
-            profile, bound = previous["role_profile"], previous["project_profile_bound"]
-        check_profile_roles(profile, roles)
-        if type(bound) is not bool or (profile in ROLE_PROFILES and not bound):
-            raise ValueError("invalid managed profile binding")
-        if previous is not None and bound and read_project_profile(target) != profile:
-            raise ValueError("pack and project role profile binding mismatch")
+    project_profile = read_project_profile(target)
+    profile, bound = check_pack_profile(previous if previous is not None else manifest, project_profile)
+    if previous is None:
+        profile, bound = profile or "custom", profile is not None
+    if bound is not None:
         manifest.update(role_profile=profile, project_profile_bound=bound,
                         source_revision=observed_source_revision(source, materials))
         manifest["pack_digest"] = pack_digest(manifest)

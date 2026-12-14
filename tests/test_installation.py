@@ -146,6 +146,70 @@ class InstallationTests(unittest.TestCase):
                     write_text.assert_not_called()
                 self.assertEqual({path: path.read_bytes() for path in paths}, before)
 
+    def test_installer_and_verifier_share_the_profile_contract(self):
+        histories = (
+            ("bound-managed", "managed", "custom", True),
+            ("unbound-custom", "custom", "managed", False),
+            ("legacy-managed", "managed", "worker-only", False),
+            ("legacy-custom", "custom", "managed", False),
+        )
+        for history, profile, conflicting, bound in histories:
+            cases = (
+                ("missing", None, not bound),
+                ("unspecified", "{}", not bound),
+                ("matching", json.dumps({"role_profile": profile}), True),
+                ("conflicting", json.dumps({"role_profile": conflicting}), False),
+                ("malformed", "{", False),
+            )
+            for case, contents, accepted in cases:
+                with self.subTest(history=history, case=case):
+                    name = f"{history}-{case}"
+                    target = self.root / name
+                    if history == "unbound-custom":
+                        target.mkdir()
+                        install(target, ["qa-engineer"])
+                    elif profile == "managed":
+                        bootstrap(target, name, profile="managed")
+                    else:
+                        bootstrap(target, name, ["qa-engineer"])
+
+                    manifest_path = target / ".factory/manifest.json"
+                    previous = json.loads(manifest_path.read_text())
+                    if history.startswith("legacy-"):
+                        for field in PACK_FIELDS:
+                            previous.pop(field)
+                        manifest_path.write_text(json.dumps(previous, indent=2) + "\n")
+
+                    metadata = target / ".factory/project.json"
+                    if contents is None:
+                        if metadata.exists():
+                            metadata.unlink()
+                    else:
+                        metadata.write_text(contents)
+                    paths = [manifest_path, *(target / path for path in previous["files"])]
+                    before = {path: path.read_bytes() for path in paths}
+
+                    if accepted:
+                        verified = verify_installed_pack(target)
+                        self.assertEqual(verified["integrity"], "verified")
+                        if history.startswith("legacy-"):
+                            self.assertIsNone(verified["source_revision"])
+                            self.assertEqual(verified["provenance"], "unverified")
+                        self.assertEqual(install(target, previous["roles"]), previous)
+                        self.assertEqual(verify_installed_pack(target), verified)
+                    else:
+                        with self.assertRaises(ValueError):
+                            verify_installed_pack(target)
+                        with (
+                            patch.object(Path, "write_bytes") as write_bytes,
+                            patch.object(Path, "write_text") as write_text,
+                        ):
+                            with self.assertRaises(ValueError):
+                                install(target, previous["roles"])
+                            write_bytes.assert_not_called()
+                            write_text.assert_not_called()
+                    self.assertEqual({path: path.read_bytes() for path in paths}, before)
+
     def test_local_changes_block_update_before_any_write(self):
         install(self.root, ["code-reviewer"])
         prompt = self.root / ".factory/prompts/code-reviewer.md"
