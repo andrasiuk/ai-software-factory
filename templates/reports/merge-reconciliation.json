@@ -1,0 +1,54 @@
+{
+  "retained_authorization": {
+    "verified_at": "<historical authorization verification timestamp>",
+    "owner_approval": null,
+    "plan": null
+  },
+  "tested_checkout": {
+    "repository_id": 75001,
+    "sha": "<independently observed F06 test checkout SHA>",
+    "tree": "<independently observed F06 test checkout tree SHA>"
+  },
+  "github": {
+    "observed_at": "<provider read timestamp>",
+    "repository_id": 75001,
+    "repository": "<verified owner/repository>",
+    "pr_number": 0,
+    "state": "closed",
+    "merged": true,
+    "base_ref": "main",
+    "head_sha": "<published PR head SHA>",
+    "merged_at": "<actual merge timestamp>",
+    "method": "<merge, squash, or rebase when verified>",
+    "merge_commit_sha": "<actual published merge result SHA>",
+    "main_tip_sha": "<independently observed current main tip SHA>",
+    "main_ancestry": {
+      "merge_sha": "<actual published merge result SHA>",
+      "main_tip_sha": "<independently observed current main tip SHA>",
+      "included": false
+    },
+    "result": {
+      "repository_id": 75001,
+      "sha": "<independently observed result commit SHA>",
+      "tree": "<independently observed result tree SHA>",
+      "parents": []
+    },
+    "replay": null
+  },
+  "linear": {
+    "observed_at": "<separate Linear read timestamp>",
+    "target": null,
+    "task_reference": {
+      "repository": "<verified owner/repository>",
+      "issue_id": "<current issue key>",
+      "issue_url": "<current issue URL>",
+      "issue_revision": "<current observed issue revision>"
+    },
+    "scope_description": "<actual current Linear issue description>",
+    "status": "<actual current Linear issue status>",
+    "completed_at": null,
+    "done_transition_at": null,
+    "claim_conflict": true,
+    "previous_write_unknown": null
+  }
+}

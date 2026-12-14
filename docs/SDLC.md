@@ -199,13 +199,46 @@ reference. Refresh GitHub and Linear after the decision. Follow the
 for observation fields and how to use the offline plan. Revocation, conflicts
 or missing current facts prevent a plan.
 
-Done adds: owner approval for that head, an observed merge to the agreed branch,
-merge evidence and a Linear state reconciled with the actual result. Never use
-agent completion, opening a PR or passing some tests as Done.
+Done requires the original owner decision and acceptance for the approved
+head, proof of its published merge into the agreed branch, and an independently
+observed matching Linear state. After a successful or ambiguous merge attempt,
+use the offline `reconcile_merge` gate before deciding which operation remains:
 
-Disable native automatic Done if it cannot verify these conditions; manually
-reconcile after merge. Read-before-write and read-after-write apply to each status
-change. Status rules are operating policy, not provider-enforced state machines.
+```bash
+python3 scripts/gates.py reconcile_merge retained-evidence.json --context retained-context.json --reconciliation private-post-merge.json
+python3 scripts/coordinate.py retained-snapshot.json --reconcile-merge private-post-merge.json
+```
+
+Retain the exact pre-merge evidence and scope context that passed F07, including
+the F03/F06 quality and the F07 owner approval and operation plan. The
+reconciliation gate verifies them at the recorded historical preflight time.
+It cannot issue a new merge plan. The private
+[reconciliation template](../templates/reports/merge-reconciliation.json)
+accepts the separate provider observations used to produce a MergeReceipt.
+The coordinator uses the retained snapshot's evidence and scope context;
+the task branch and checkout may already be gone.
+
+A verified receipt links the original approval, base, head, scope and tested
+tree to the published result. The operator observes the actual closed and merged
+PR, result commit, merge timestamp, method, and current `main` history from the
+exact repository. Match the regular merge's ordered base/head parents. For
+squash, require a single approved base parent. For rebase, require the
+provider-linked replay sequence rooted at that base and ending at the reported
+result. All methods require verified equivalence with the F06 tested tree. The
+[GitHub PR API](https://docs.github.com/en/rest/pulls/pulls#get-a-pull-request)
+returns different result commits for merge, squash, and rebase, so a result SHA
+alone cannot establish method-specific proof.
+
+The reconciliation result is an advisory `propose_linear_update` or `no_op`
+when all evidence agrees, `reconciliation_pending` when an observation is
+unavailable, or a discrepancy requiring investigation. A verified Done requires
+its observed completion time to fall between the merge and the Linear read.
+A proposed Linear update requires an explicit observation that no previous
+update outcome remains unresolved. Use the
+[Linear runbook](LINEAR_WORKFLOW.md#reconcile-an-observed-merge) for the operator
+read-back and permitted transition. Keep native automatic Done disabled if it
+cannot verify these conditions. The legacy `done` gate remains for existing
+evidence consumers.
 
 ## Claims and handoff
 
