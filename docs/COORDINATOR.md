@@ -200,17 +200,90 @@ control owners, checks and justified exceptions; reuse approved policy for
 unchanged boundaries. The shared contract carries the portable baseline.
 Do not put credentials, dumps or unnecessary account metadata into a packet.
 
-On Resume, recover a unique verified run from this conversation with its
-original execution boundary and remaining correction rounds. Compare the live
-target, scope, dependencies, ticket, claims and head with that boundary. A
-changed requirement or commit invalidates affected evidence. A role switch,
-context compaction or new conversation grants no delivery authority. For multiple
+On Resume, recover a unique verified run with its original execution boundary
+and remaining correction rounds. A new conversation can read the ticket-linked
+Run v1 checkpoint and reconcile it without importing the earlier active role or
+write authority. A role switch or compaction grants no authority. For multiple
 plausible runs, ask one question before acting.
 
 Uncertain writes require readback before retries. Never steal an active claim,
 poll forever or convert a timeout to successful completion. The PM reports the
 blocked action, its owner and the smallest next step while continuing other
 authorized work where the owner's latest boundary permits it.
+
+## Recover an interrupted run offline
+
+Keep one discoverable [Run v1 checkpoint](../templates/reports/run-checkpoint.json)
+linked from the verified Linear issue, with dated evidence references. The
+operator reads the current linked record, rather than a title match, archived
+comment or local cache. Keep the conversation role checkpoint separate. Store
+only the run boundary, stable identifiers and evidence references in Run v1.
+A linked record carries a null `request_id`; the pre-attachment journal stays
+private outside Git and provider text.
+
+For the first issue, record a random UUID as `request_id` in that private
+journal and leave `target.issue_id` and `issue_key` null. Use
+`run_recovery.operation_key(run, kind, sequence)` to derive a stable key. The
+provider marker is the exact line `factory-operation-v1:<key>` at the location
+chosen by the operator. Publish the marker only, never the request ID. Keep the
+same sequence, operation kind and key across retries and new chats. Assign a
+new sequence only to a genuinely new approved operation. Record `intent` before
+preflight and persist `unknown` before any provider send. Record `confirmed`
+with the provider's stable `object_id` only after verified readback. A verified
+issue attachment then stores its issue UUID and key and drops the private
+request ID. The original issue operation key can still be reconciled in the
+linked record. Loss of the pre-attachment identity requires reconciliation.
+
+```sh
+python3 scripts/coordinate.py run.json --recover-run provider-read.json
+python3 scripts/coordinate.py run.json --recover-run provider-read.json --recovery-mode resume
+```
+
+The second file contains private, normalized observations from the operator.
+There is no provider adapter in the helper. For a live run use a version 1
+object with `providers_verified: true` and a UTC `observed_at` no older than
+five minutes. Supply these facts after independent readback:
+
+| Field | Observation |
+| --- | --- |
+| `repository`, `target` | Verified GitHub repository and stable GitHub/Linear target. Before first creation, verify the workspace, team and project with `issue_id` null. |
+| `task` | Exact Linear `issue_key`, canonical `issue_url`, current `issue_revision` and `phase`. Use null only before an issue is attached. |
+| `boundary` | Latest `run_id`, `stopped`, `stop_at` and `fix_cycles_used` from the linked record or, before attachment, the private journal. An older copy cannot clear a recorded Stop. |
+| `scope_description`, `pack`, `active_claim` | Current Scope v1 description, verified pack profile and SHA-256, and current worker claim or explicit null. Obtain the application pack digest from the verified target manifest, without substituting the Factory registry. |
+| `branch`, `head_sha`, `base_sha`, `pr` | Fresh GitHub branch/head and base. Use null branch/head before one exists. If a PR is already known, re-read it by its exact number even if search finds another. `pr` holds `number`, the independently verified linked `issue_id`, `base_repository_id`, `head_repository_id`, `base_ref`, `branch`, `head_sha`, `base_sha` and `test_merge_sha`, or is null when no PR has been verified. |
+| `lookup` | The operation `key`, `complete` flag, `definitely_unsent` flag and candidate list. `definitely_unsent` requires positive evidence from the original dispatch journal. A complete search with zero visible objects alone cannot establish it. |
+| `pr_evidence`, `quality_evidence`, `trusted_scope_approval` | Optional [F06 provider facts](#read-only-helper), version 2 gate evidence and its separately verified Scope v1 approval. Checks are reported for the current PR identity, head, base and test merge only. |
+| `authorization` | Optional receipt for the exact pending action from the trusted owner channel. Bind `target`, `scope_hash`, `pack`, `branch`, `base_sha`, `head_sha`, `operation_key`, `parent_comment_id`, `approved_at`, `evidence_ref` and `revoked`. The run checkpoint supplies no approval. |
+
+A candidate has `kind`, the full `marker`, the independently verified `target`
+and `object`. For issue creation, `target.issue_id` is the candidate UUID and
+`object` contains its `issue_key`. For PR creation the object uses the same
+fields as `pr`. For comment creation it contains `comment_id` and the verified
+`parent_comment_id`, null only for a top-level issue comment. Check the exact
+object, membership and explicit relationships at the provider before marking
+any candidate as observed. Do not send a loose search result as a verified
+candidate. Incomplete searches, multiple distinct results, conflicting result
+rows, wrong markers and unexpected relationships hold the operation. An
+identical duplicate result row represents the same object. Match by identity,
+never by a title, truncated SHA, branch suffix or partial marker.
+
+`reuse_verified_object` identifies an existing artifact. `prepare_operator_recheck`
+is a read-only recommendation for a definitely unsent intent with a verified
+absence and a separately bound authority receipt. It never schedules a write.
+If a send may have occurred, repeated empty searches remain `operation_unknown`.
+Fresh head, base, scope, pack, claim or boundary differences have separate hold
+reasons. A missing provider read returns `provider_unknown` and retains
+`last_verified_at`. Observe an already-started action when available after Stop,
+without launching or cancelling another operation. Honor the recorded stopping
+point and correction usage; obtain fresh authority for any later logical
+operation. Both commands always report `dispatch`, `remote_write` and `authorized`
+as false. An exit code of zero means that the helper returned a structured
+observation or hold; inspect `status`, `reason` and `action` before continuing.
+
+This path can be disabled by returning to manual readback with the retained
+checkpoint. Keep known provider outcomes and verify their identity before any
+later action. The recoverer does not authenticate supplied evidence, coordinate
+competing operators or guarantee exactly-once provider writes.
 
 ## Limits and acceptance
 

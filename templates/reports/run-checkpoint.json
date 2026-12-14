@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "run_id": "demo-run-42",
+  "request_id": null,
+  "repository": "example/demo",
+  "target": {
+    "repo_id": 75001,
+    "linear_workspace_id": "00000000-0000-4000-8000-000000000001",
+    "linear_team_id": "00000000-0000-4000-8000-000000000002",
+    "linear_project_id": "00000000-0000-4000-8000-000000000003",
+    "issue_id": "00000000-0000-4000-8000-000000000004",
+    "base_ref": "main"
+  },
+  "issue_key": "DEMO-42",
+  "scope_hash": "8bb9ea099efb00d632920713d77e36a67daadf8198a8828bfc46c5f1ce460966",
+  "pack": {
+    "profile": "managed",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "worker_ref": "demo-worker-3",
+  "branch": "codex/demo-42-export",
+  "base_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "pr_number": null,
+  "operation": {
+    "kind": "create_pr",
+    "sequence": 2,
+    "key": "6438f1f5e372609a93896960896c80343b525a52aca7c1da94e4aa1647297359",
+    "outcome": "unknown",
+    "object_id": null,
+    "parent_comment_id": null
+  },
+  "last_verified": {
+    "evidence_ref": "fixture:demo-42-branch-readback",
+    "observed_at": "2026-12-13T09:00:00Z"
+  },
+  "stop_at": "ready_to_request_merge",
+  "fix_cycles_used": 0,
+  "stopped": false
+}
