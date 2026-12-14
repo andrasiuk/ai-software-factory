@@ -1,156 +1,143 @@
 # AI Software Factory
 
-**Take a product idea from a well-defined Linear ticket to a reviewed GitHub pull request.**
+**Take an app idea to a reviewed pull request with Codex.**
 
-AI Software Factory gives engineers a repeatable, human-supervised way to work
-with Codex. Versioned roles, reusable templates, and deterministic checks keep
-requirements, decisions, and test evidence traceable across handoffs. This
-repository holds the delivery infrastructure. Each business application lives
-in its own repository.
+Set up a new application with a pinned set of AI roles, templates, and delivery
+checks. Use Linear for requirements and decisions, and keep product code in its
+own GitHub repository. The Factory helps you turn a request into an approved
+ticket and see which checks passed on the code you are about to merge.
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Pilot PR](https://github.com/andrasiuk/factory-pilot/pull/1) · [Documentation](#documentation)
-
-> [!NOTE]
-> **MVP acceptance is pending.** All eleven operational role prompts are
-> provisional professional baselines and still require representative
-> evaluation. See [role maturity](docs/AGENT_ROLES.md#current-maturity).
-
-## At a glance
-
-- **Versioned AI roles and skills** give Codex a defined responsibility and
-  handoff. Application repositories can pin the roles they use.
-- **Linear** holds requirements, dependencies, and task state. **GitHub** holds
-  source, pull requests, and evidence for the commit being reviewed.
-- **Reusable templates** cover project setup, tickets, pull requests, and
-  handoffs. **Deterministic checks** run offline and in enabled GitHub Actions.
-- **People control the gates.** An operator starts Codex sessions manually.
-  Review and QA are independent, and the owner approves the scope and each merge.
-
-## How it works
-
-### System architecture
-
-```mermaid
-flowchart TD
-    accTitle: AI Software Factory responsibility layers
-    accDescr: The owner sets scope. Linear holds task state. Manually started Codex sessions use versioned instructions and submit work to GitHub. Checks, independent review, and QA produce evidence tied to the PR commit.
-    Owner["Product · owner decisions"] --> Linear["Project · Linear tasks and state"]
-    Linear -->|Manual handoff| Codex["Engineering · Codex sessions"]
-    Roles["Role registry and skills"] -.-> Codex
-    Codex --> GitHub["Engineering · GitHub source and PRs"]
-    GitHub --> Checks["Automation · deterministic checks"]
-    Checks --> Quality["Quality · independent review and QA"]
-```
-
-### Delivery workflow
-
-```mermaid
-flowchart TD
-    accTitle: Manual-first delivery from request to Linear reconciliation
-    accDescr: Scope approval and readiness precede the manual start. CI, independent review, and QA precede explicit owner approval of the PR commit. Linear is reconciled after the merge is observed.
-    Request["Owner request"] --> Analysis["Analysis and Linear ticket"]
-    Analysis --> Scope{"Owner approves scope"}
-    Scope --> Design["Design and readiness check"]
-    Design -->|Operator starts Codex manually| Build["Develop on a task branch and open a PR"]
-    Build --> CI["Local checks and GitHub Actions CI"]
-    CI --> Review["Independent code review"]
-    Review --> QA["Independent QA against acceptance criteria"]
-    QA --> Approval{"Owner approves the PR commit"}
-    Approval --> Merge["Merge to main"]
-    Merge --> Done["Verify merge and reconcile Linear"]
-```
-
-The diagram shows the passing path. A failed gate returns the task for changes.
-Review and QA evidence must refer to the current PR commit. See the [delivery gates](docs/SDLC.md).
-
-### Project management in action
-
-![Cropped Linear Engineering issues view showing AI Software Factory work in Blocked, Backlog, and Done](https://raw.githubusercontent.com/andrasiuk/ai-software-factory/041d2d17f8d75561fce1cec2d53401688bc0396a/docs/assets/linear-engineering-issues.webp)
-
-*AI Software Factory work in the shared Engineering issue view, captured on
-December 10, 2026. The crop shows how the team tracks task state, relationships,
-and project ownership. Codex sessions are started separately by an operator.*
-
-## Capabilities and maturity
-
-| Status | Evidence and current use |
-| --- | --- |
-| **Implemented and verified** | Role-pack installation, project and ticket templates, and offline checks. The [manual-route pilot](docs/PILOT_REPORT.md) passed hosted CI and merged with owner approval. |
-| **Manual · Level 1** | The desktop fallback was exercised with live Linear access and local tests. The operator reads the ready ticket and starts Codex. |
-| **Partially verified · Level 2** | Native GitHub PR links in Linear and a direct Codex Cloud pilot run were verified. Level 2 depends on verified live integrations for the route in use. |
-| **Blocked** | Native Linear-to-Codex launch fails during environment discovery. Use the desktop fallback while [ENG-5](https://linear.app/aliaksei-andrasiuk/issue/ENG-5/investigate-native-codex-environment-discovery-from-linear) is open. |
-| **Proposed · Level 3** | Autonomous orchestration exists as an architecture proposal. Current delivery uses manually started sessions. |
-
-See the [implementation report](docs/IMPLEMENTATION_REPORT.md) and
-[integration evidence](docs/INTEGRATIONS.md) for what was exercised and what remains open.
-
-## The AI team
-
-The [registry](agents/registry.yaml) defines eleven operational roles. Their
-prompts are provisional. A new factory conversation defaults to Project Manager
-unless the owner selects another role. See [role selection](docs/ROLE_SELECTION.md).
-
-| Role | Responsibility |
-| --- | --- |
-| Business Analyst | Turns approved product intent into requirements and testable acceptance criteria. |
-| Project Manager | Coordinates priorities, dependencies, claims, and handoffs. |
-| Solution Architect | Designs the smallest viable solution and records material decisions. |
-| Tech Lead | Prepares executable tickets and checks readiness. |
-| Frontend Developer | Implements and validates accessible, responsive user interfaces. |
-| Backend Developer | Implements and tests server and data behavior. |
-| Full-stack Developer | Delivers bounded features across existing frontend and backend interfaces. |
-| Code Reviewer | Independently inspects the current change for defects, security, and maintainability. |
-| QA Engineer | Independently verifies acceptance criteria against the current commit. |
-| DevOps Engineer | Makes local checks and approved infrastructure reproducible. |
-| Prompt Engineer | Authors and evaluates role instructions using the existing Lyra skill. |
+[Quick start](#quick-start) · [Worked example](#worked-example) · [Delivery workflow](#delivery-workflow) · [Architecture](#architecture) · [Capabilities and status](#capabilities-and-status)
 
 ## Quick start
 
-You need Git and Python **3.11 or newer**. The factory check runs offline with
-the Python standard library. The clone step requires access to GitHub.
+You need Git and Python **3.11 or newer**. The checks run offline with Python's
+standard library once the repository is cloned.
 
-```bash
+**1. Check the Factory.** Clone the repository and check out the example
+revision below. For your own application, choose a
+[reviewed Factory revision](docs/RELEASES.md) and record it before setup.
+
+```sh
 git clone https://github.com/andrasiuk/ai-software-factory.git
 cd ai-software-factory
+git checkout --detach fccd6754fa41d18cbfe4a639163b47b9730eaa74
 python3 scripts/check.py
 ```
 
-To run delivery, connect Codex to the intended GitHub repository and Linear
-project using the [setup guide](docs/SETUP_GUIDE.md). The
-[operating guide](docs/OPERATING_GUIDE.md) walks through the manual handoffs.
+**2. Scaffold an application.** From the same checkout, generate a managed
+project in a new directory and verify its installed roles.
 
-## Example request
+```sh
+python3 scripts/bootstrap_project.py --name my-app --target ../my-app --profile managed
+cd ../my-app
+python3 scripts/select_role.py --verify-pack
+```
 
-> Give contributors a command that turns a ticket title into an ASCII branch slug.
+This creates a local scaffold with project templates, six roles including a
+Project Manager (PM), and a manifest recording the pinned instructions. Pack
+verification checks for missing or changed role files. Add product tests before
+using the application check as evidence that the app works.
 
-The [pilot ticket](docs/pilot/TICKET.md) turned the request into a CLI scope
-and concrete acceptance examples. `Fix Login Bug` must produce `fix-login-bug`.
-A title with no ASCII letters or digits must exit with code `2`.
+**3. Set up delivery.** Give the app its own GitHub repository and Linear
+project, complete `.factory/project.json`, and commit the role pack and manifest
+with the app. Agree on the first ticket's acceptance criteria. Once the ticket
+is ready, start the selected role in Codex with the ticket link, app repository,
+and working environment. An authorized PM can coordinate the handoff within the
+capabilities of the current Codex session. Follow the [setup guide](docs/SETUP_GUIDE.md#5-checks-and-new-project)
+and [operating guide](docs/OPERATING_GUIDE.md#start-a-request) for the full setup.
 
-An operator started Codex manually. The
-[pilot pull request](https://github.com/andrasiuk/factory-pilot/pull/1) passed
-checks, independent review, and QA. After the owner approved the merge, the
-team verified the merge and reconciled the Linear issue.
+## Worked example
 
-## Documentation
+> Export only the selected rows to CSV.
 
-- **Set up and operate** with the [setup guide](docs/SETUP_GUIDE.md) and [operating guide](docs/OPERATING_GUIDE.md).
-- **Understand the system** through the [architecture](docs/ARCHITECTURE.md) and [role guide](docs/AGENT_ROLES.md).
-- **Verify behavior** against the [implementation report](docs/IMPLEMENTATION_REPORT.md) and [integration evidence](docs/INTEGRATIONS.md).
-- **Understand current limits** in the [security policy](docs/SECURITY.md), [cost policy](docs/COST_POLICY.md), and [roadmap](docs/ROADMAP.md).
+In the [managed-app pilot](https://linear.app/aliaksei-andrasiuk/issue/ENG-43/f15-live-pilot-export-only-selected-rows-to-csv),
+that request became a ticket for a small Python app. The approved criteria
+required only selected rows in source order, correct CSV quoting, and a
+header-only result for an empty selection.
 
-For all guides and evidence, see the [documentation index](docs/README.md).
+The first draft deliberately included an extra row to exercise the review gate.
+Review caught it, the developer added a regression test, and a fresh PM session
+recovered the same ticket and PR without duplicating either one. The corrected
+commit passed CI, independent review, and QA in the
+[pilot PR](https://github.com/andrasiuk/ai-software-factory-f15-pilot/pull/1).
+The owner later approved the [merge](https://github.com/andrasiuk/ai-software-factory-f15-pilot/commit/dc3c054dcaa5c3782ea30a7ee2d36e5252309d43).
 
-## Trust, cost, and licensing
+## Delivery workflow
 
-Use the narrowest available repository and workspace access. The host sandbox
-and connector scopes enforce tool access. Role instructions define operating
-responsibilities. The owner approves the exact PR commit before merge.
+```mermaid
+flowchart TD
+    accTitle: Delivery from request to verified completion
+    accDescr: Analyze the request and investigate open questions, then approve scope and confirm readiness. Start the selected Codex role, verify the current pull request commit through CI, review, and QA, and approve the exact merge before updating Linear.
+    Request["Analyze the request in Linear"] --> Ready{"Scope approved and ticket ready?"}
+    Ready -->|Open question| Research["Run a research spike or revise scope"]
+    Research --> Request
+    Ready -->|Authorized start| Build["Codex opens a draft PR from a task branch"]
+    Build --> Evidence{"Current commit passes CI, independent review, and QA?"}
+    Evidence -->|Changes requested| Build
+    Evidence -->|Checks pass| Approval["Owner approves the exact merge"]
+    Approval --> Done["Verify the merge and reconcile Linear"]
+```
 
-The design targets **zero additional recurring cost**. It uses local checks
-and approved GitHub Actions runs on standard runners. The workflow requires
-no paid API, dedicated hosting, or always-on agents. See the [cost policy](docs/COST_POLICY.md).
+Before implementation, record a [Scope v1](docs/SDLC.md#structured-scope-evidence)
+with the agreed criteria and have the Tech Lead confirm readiness. Settle
+unanswered design questions in a [research spike](templates/issues/research-spike.md)
+when needed. The developer works on a task branch, and CI, independent code
+review, and QA provide evidence for the current PR commit.
+
+A scope change goes back for approval. A changed commit needs fresh quality
+evidence. If work is interrupted, recover the run and check which actions
+already happened before retrying. Update Linear to Done after verifying the
+approved merge. See the [delivery gates](docs/SDLC.md) and
+[run recovery](docs/COORDINATOR.md#recover-an-interrupted-run-offline).
+
+## Architecture
+
+```mermaid
+flowchart TD
+    accTitle: Factory, Codex, Linear, and the application repository
+    accDescr: The owner and coordinator manage decisions and tasks in Linear. Factory supplies pinned roles and offline checks. Codex uses the ticket and app's installed instructions to work in the separate GitHub repository, where pull requests and commit-linked evidence are recorded.
+    Owner["Owner and PM"] --> Linear["Linear · Scope, status, and handoffs"]
+    Owner -->|Authorizes start| Codex["Codex · Scoped role sessions"]
+    Linear -->|Ticket and handoff| Codex
+    Factory["Factory repository · Role packs and offline checks"] -->|Supplies pinned roles| App["GitHub app repository · Code and PRs"]
+    Factory -->|Supplies preflight checks| Owner
+    App -->|Installed role instructions| Codex
+    Codex -->|Task branch and PR| App
+    App --> Quality["CI, independent review, and QA"]
+    Quality -->|Evidence for the current commit| Owner
+```
+
+The **Factory repository** supplies roles, templates, and offline tools that
+check inputs and evidence for handoffs. **Linear** holds the agreed scope and
+work status. **Codex** executes the selected role with the authority supplied by
+the host. The **application repository** holds product code, its pinned role
+pack, and GitHub PRs with linked check results. The owner controls scope and
+merge decisions. See the [architecture guide](docs/ARCHITECTURE.md) and
+[security model](docs/SECURITY.md) for enforcement boundaries.
+
+## Capabilities and status
+
+| Capability | What it gives you today |
+| --- | --- |
+| Versioned role packs | Check installed role integrity and preview [controlled updates or rollback](docs/RELEASES.md#upgrade-an-installed-pack). The [role guide](docs/AGENT_ROLES.md) covers the full registry. |
+| Scoped acceptance and recovery | Tie decisions and quality evidence to the ticket and PR commit. A fresh coordinator can [recover an interrupted run](docs/COORDINATOR.md#recover-an-interrupted-run-offline) and check existing issues, PRs, and merges before retrying writes. |
+| Optional routing and measurement | The [routing advisor](docs/implementation/ENG-45-adaptive-routing.md) recommends a role and can suggest a model and effort when an approved policy enables it. [Usage measurement](docs/ROLE_EVALUATION.md#offline-usage-measurement) runs on demand over selected records. |
+| Pilot and comparison evidence | The [managed-app pilot](https://github.com/andrasiuk/ai-software-factory-f15-pilot/pull/1) exercised the live review and merge path. A separate [local rehearsal](docs/pilot/ENG-46-layered-pilot.md) checked browser, API, and SQLite behavior. The [controlled comparison](docs/implementation/ENG-47-comparative-evaluation.md) used synthetic tasks and leaves owner time savings and actual spend unknown. |
+
+**Start with the verified manual workflow.** Use local Codex or launch directly
+in Codex Cloud when the target environment and access are verified. Launching
+Codex from a Linear ticket remains blocked on Legacy environment discovery
+([ENG-5](https://linear.app/aliaksei-andrasiuk/issue/ENG-5)). Background
+orchestration with Symphony is deferred. The project is still pre-release,
+with the operational role profiles provisional pending representative
+[evaluation](docs/AGENT_ROLES.md#current-maturity).
+
+## Further reading
+
+- [Setup and operating guide](docs/SETUP_GUIDE.md) for project configuration and [day-to-day handoffs](docs/OPERATING_GUIDE.md).
+- [Documentation map](docs/README.md) for role instructions, templates, architecture, and recorded evidence.
+- [Cost policy](docs/COST_POLICY.md) and [security model](docs/SECURITY.md) for account, access, and hosted CI boundaries.
 
 Original work is licensed under [MIT](LICENSE). Prompt authoring uses Lyra as an
-external local dependency. Its text is excluded from distribution. See
-[third-party notices](THIRD_PARTY_NOTICES.md).
+external local dependency. See the [third-party notices](THIRD_PARTY_NOTICES.md).
