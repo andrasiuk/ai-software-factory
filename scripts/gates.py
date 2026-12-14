@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 from merge_authorization import AUTHORIZE_MERGE, READY_TO_REQUEST_MERGE, prepare_merge_plan
+from merge_reconciliation import RECONCILE_MERGE, reconcile_merge
 from pr_evidence import correlate, run_url
 from scope import ScopeError, compare_scopes, parse_scope, scope_digest, validate_scope_approval
 
@@ -255,8 +256,13 @@ def _assess(record, gate, context):
     return result
 
 
-def assess(record, gate, context=None, *, merge_approval=None, now=None):
-    """Distinguish a readiness report from explicit offline merge authorization."""
+def assess(record, gate, context=None, *, merge_approval=None, reconciliation=None, now=None):
+    """Distinguish readiness, authorization and observed-merge reconciliation."""
+    if gate == RECONCILE_MERGE:
+        def verify_authorization(approval, verified_at):
+            return assess(record, AUTHORIZE_MERGE, context, merge_approval=approval, now=verified_at)
+
+        return reconcile_merge(context, reconciliation, verify_authorization, now=now)
     if gate not in ("merge", READY_TO_REQUEST_MERGE, AUTHORIZE_MERGE):
         return _assess(record, gate, context)
     result = _assess(record, READY_TO_REQUEST_MERGE, context)
@@ -294,12 +300,14 @@ def print_result(result, output_format):
         return
     for key in ("gate", "passed", "action", "role", "role_version", "dispatch", "remote_write",
                 "historical", "transition_allowed", "criterion_count", "reported_criteria_checked",
-                "ready_to_request_merge", "authorized", "deprecated_alias_for"):
+                "ready_to_request_merge", "authorized", "deprecated_alias_for",
+                "reconciliation_status", "linear_status"):
         if key in result:
             value = json.dumps(result[key]) if key in {"ready_to_request_merge", "authorized"} else result[key]
             print(f"{key}: {value}")
-    if "merge_plan" in result:
-        print(f"merge_plan: {json.dumps(result['merge_plan'])}")
+    for key in ("merge_plan", "merge_receipt", "linear_update"):
+        if key in result:
+            print(f"{key}: {json.dumps(result[key])}")
     if "pr_evidence" in result:
         ci = result["pr_evidence"]
         print(f"pr_evidence: {ci['status']}")
@@ -318,14 +326,17 @@ def print_result(result, output_format):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("gate", choices=(*_QUALITY_REQUIRED, "merge", AUTHORIZE_MERGE, "history"))
+    parser.add_argument("gate", choices=(*_QUALITY_REQUIRED, "merge", AUTHORIZE_MERGE, RECONCILE_MERGE, "history"))
     parser.add_argument("record", type=Path)
-    parser.add_argument("--context", type=Path, help="Current operator-verified evidence context")
+    parser.add_argument("--context", type=Path, help="Operator-verified context (retained pre-merge context for reconciliation)")
     parser.add_argument("--merge-approval", type=Path, help="Separate private owner merge receipt")
+    parser.add_argument("--reconciliation", type=Path, help="Private retained and post-merge observations")
     parser.add_argument("--format", choices=("json", "text"), default="json")
     args = parser.parse_args()
     if args.merge_approval is not None and args.gate != AUTHORIZE_MERGE:
         parser.error("--merge-approval requires authorize_merge")
+    if args.reconciliation is not None and args.gate != RECONCILE_MERGE:
+        parser.error("--reconciliation requires reconcile_merge")
     try:
         record = read_evidence_json(args.record)
         if args.gate == "history":
@@ -333,15 +344,21 @@ def main():
         else:
             context = read_evidence_json(args.context) if args.context else None
             approval = read_evidence_json(args.merge_approval) if args.merge_approval else None
-            result = assess(record, args.gate, context, merge_approval=approval)
+            observations = read_evidence_json(args.reconciliation) if args.reconciliation else None
+            result = assess(record, args.gate, context, merge_approval=approval, reconciliation=observations)
     except DuplicateEvidenceField as error:
         result = {"errors": [str(error)]}
     except (OSError, ValueError, RecursionError):
-        result = {"errors": ["Evidence record, context or private approval could not be read as JSON"]}
+        result = {"errors": ["Evidence record, context or private input could not be read as JSON"]}
     if args.gate in ("merge", READY_TO_REQUEST_MERGE, AUTHORIZE_MERGE):
         result.setdefault("ready_to_request_merge", False)
         result.setdefault("authorized", False)
         result.setdefault("remote_write", False)
+    if args.gate == RECONCILE_MERGE:
+        result.setdefault("reconciliation_status", "discrepancy")
+        result.setdefault("action", "report_discrepancy")
+        for key in ("authorized", "remote_write", "dispatch"):
+            result.setdefault(key, False)
     if args.gate == "merge":
         result.setdefault("deprecated_alias_for", READY_TO_REQUEST_MERGE)
     result["gate"] = args.gate
