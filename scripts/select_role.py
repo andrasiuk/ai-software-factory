@@ -24,6 +24,7 @@ WORKER_ONLY_ROLES = (
 )
 ROLE_PROFILES = {'managed': (DEFAULT_ROLE, *WORKER_ONLY_ROLES), 'worker-only': WORKER_ONLY_ROLES}
 PROJECT_METADATA = '.factory/project.json'
+PACK_TRANSITION = '.factory/role-pack-pending'
 PACK_FIELDS = ('role_profile', 'project_profile_bound', 'source_revision', 'pack_digest')
 
 
@@ -138,12 +139,20 @@ def registry_errors(registry, application=False):
     return errors
 
 
+def refuse_pack_transition(root):
+    marker = Path(root) / PACK_TRANSITION
+    if marker.exists() or marker.is_symlink():
+        raise ValueError('role-pack transition is pending; verify recovery before use')
+
+
 def load_registry(root, *, application_only=False, approved_manifest_sha256=None, factory_only=False):
     # Even a broken application marker prevents fallback to factory instructions.
     marker = root / '.factory'
     application = not factory_only and (
         application_only or approved_manifest_sha256 is not None or marker.exists() or marker.is_symlink()
     )
+    if application:
+        refuse_pack_transition(root)
     relative = '.factory/registry.json' if application else 'agents/registry.yaml'
     raw = read_local(root, relative)
     registry = json.loads(raw, object_pairs_hook=_unique_app_metadata if application else None)
