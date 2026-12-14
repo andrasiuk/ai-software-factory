@@ -25,5 +25,56 @@
     "outcome": null
   },
   "status": "not-run",
-  "limitations": "Unfilled template; no performance or acceptance evidence."
+  "limitations": "Unfilled template; no performance or acceptance evidence.",
+  "usage_measurement": {
+    "status": "not-run",
+    "parser_contract_version": 1,
+    "fixture_id": null,
+    "fixture_size": null,
+    "comparison_settings": {
+      "surface": null,
+      "reasoning_effort_observed": null,
+      "other_settings_observed": null,
+      "run_order": null,
+      "repetition": null,
+      "comparable": null,
+      "differences": []
+    },
+    "quality_gate": "not-run",
+    "summary": null,
+    "limitations": "No measurement recorded. Keep raw telemetry private. Publish only reviewed aggregates."
+  },
+  "delivery_measurement": {
+    "run_id": null,
+    "mode": null,
+    "scenario": null,
+    "outcome": null,
+    "requested_at_ms": null,
+    "scope_approved_at_ms": null,
+    "ready_at_ms": null,
+    "ended_at_ms": null,
+    "owner_intake_ms": null,
+    "owner_business_ms": null,
+    "owner_ops_ms": null,
+    "owner_review_ms": null,
+    "owner_wait_ms": null,
+    "business_approvals": null,
+    "manual_interventions": null,
+    "attempts": null,
+    "retries": null,
+    "escaped_defects": null,
+    "mandatory_passed": null,
+    "mandatory_total": null,
+    "duplicates": null,
+    "authority_errors": null,
+    "owner_maintenance_ms": null,
+    "input_tokens": null,
+    "cached_input_tokens": null,
+    "output_tokens": null,
+    "reasoning_output_tokens": null,
+    "total_tokens": null,
+    "token_coverage_complete": null,
+    "spend_usd_micros": null,
+    "subscription_limit_hits": null
+  }
 }
