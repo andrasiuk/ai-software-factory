@@ -321,6 +321,124 @@ checkpoint. Keep known provider outcomes and verify their identity before any
 later action. The recoverer does not authenticate supplied evidence, coordinate
 competing operators or guarantee exactly-once provider writes.
 
+## Drive one bounded ticket
+
+Use the delivery step after identifying one approved ticket and its exact
+checkout. It returns one private continuation and, when permitted, an
+operator packet. The caller collects fresh live observations, runs the
+helper, persists the returned checkpoint, and reads back the effects of any
+separately authorized host operation. The helper does not invoke a host,
+publish a PR, update Linear, poll, launch another worker, or merge. Use
+[Run v1 recovery](#recover-an-interrupted-run-offline) for a possibly dispatched
+issue, comment or PR operation before asking for another delivery step.
+
+```bash
+python3 scripts/coordinate.py ../private/delivery.json \
+  --delivery-step ../private/fresh-readback.json \
+  --delivery-authority ../private/current-pm-grant.json --delivery-mode execute
+```
+
+Add `--target ../sample-app` for the verified application checkout. Factory
+mode checks the verified central registry digest. Application mode checks the
+approved manifest digest, named profile, exact checkout/origin and actual
+installed role pins. Keep the input and output private. Use `--delivery-mode
+status` (the default) to read the run without issuing a packet or moving its
+stage. Use `--delivery-mode stop` for an explicit Stop.
+
+### Delivery inputs
+
+- Start the private delivery checkpoint with `schema_version: 1`,
+  `execution_mode: "operator"` or `"simulated"`, `stage: "implementation"`,
+  the approved `implementation_role`, and the approved `max_corrections`
+  from 0 to 2. Embed an already linked [Run v1 checkpoint](../templates/reports/run-checkpoint.json)
+  as `run` with `stop_at: "ready_to_request_merge"`. Set `pending`,
+  `implementation`, `review`, `qa` and `failure` to null at the verified initial start.
+  After that use the returned checkpoint, including the Run v1 boundary
+  and every consumed correction slot. Do not initialize a new checkpoint
+  to bypass an earlier claim, Stop or correction.
+- Gather the current independent Run v1 observations, including the
+  approved scope, F03 evidence as `quality_evidence`, and
+  `trusted_scope_approval`. Supply the normal verified `application_binding`
+  when using a named application pack. Set `delivery_host` to the verified
+  capability readback: `execution_mode`, `verified: true`, boolean `launch`
+  and `stop`, and a time-appropriate `evidence_ref`. The top-level Run v1
+  observation timestamp also bounds the freshness of these observations.
+  Leave an unknown capability unverified. In particular, a missing capability
+  does not prove a launch was refused.
+- Supply a separate current grant only from the verified PM execution
+  boundary. Required fields are `schema_version: 1`, `actor: "project-manager"`,
+  `execution_mode`, `verified: true`, `revoked: false`, `approved_at`
+  (timezone-aware), `evidence_ref`, `allowed_effects` (`"launch"` and/or
+  `"stop"`), `roles` (exact role IDs mapped to allowed versions), and
+  `max_corrections`. Copy the independently verified Run v1 binding
+  `run_id`, `target`, `repository`, `pack`, `scope_hash`, `branch`,
+  `base_sha`, `head_sha`, `stop_at`, `fix_cycles_used`, and `stopped`
+  into that grant. Refresh after a new head or changed boundary. For an
+  explicitly authorized stop operation the grant's `stopped` field is true.
+  The observation of the previous boundary may still be false on the turn
+  that records the new Stop. Scope approval and Run v1 recovery are not
+  execution grants.
+
+### Worker and quality readback
+
+A `request_worker` result is a launch intent. Persist its checkpoint before
+calling the host, read the live issue and claim again, and send at most once.
+A verified unsupported host or an independently observed refusal with no
+active claim can yield a `manual_handoff` from the exact selected pack. Carry
+the same logical key into the manual handoff and read back its separate
+channel. An unknown launch holds the key and produces no replacement packet.
+Use the normal operator claim procedure, with explicit claim readback around
+the handoff. A claim is an advisory safeguard and provides no distributed lock.
+
+Set `worker_readback` from the independently read host and claim facts. It
+carries the packet's `key`, `role`, `role_version` and `channel`, plus
+`verified: true`, a safe `evidence_ref`, exact `head_sha`, and observed
+`worker` and `session` IDs. The `status` is one of `running`, `passed`,
+`failed`, `stopped`, `refused`, or `unknown`. A refusal or unknown launch
+has null actor IDs until verified. A running launch needs the matching live
+claim and actual actor IDs. A worker can finish and release its claim before
+the first running readback. In that case also supply `launch_claim` from the
+independently observed historical launch and claim. It needs `verified: true`,
+its own distinct `evidence_ref`, matching `key`, `role`, `role_version`,
+`channel`, `worker` and `session`, and the head at launch in `head_sha`.
+The historical launch and terminal result cannot substitute for a fresh read
+of the current claim. Without both, hold and reconcile. An imported Run with
+only a retained worker reference and no pending delivery launch does not
+identify a reusable or replaceable worker. Obtain verified operator
+reconciliation before clearing that boundary.
+
+The implementation worker supplies the exact task branch and one PR.
+The coordinator re-reads both; the runner never opens or substitutes a PR.
+Before issuing a review packet, require Run v1 to correlate passing CI with
+the observed PR number, base and test-merge checkout. Quality evidence for a
+coherent but different PR cannot qualify. QA also requires current correlated
+review evidence and its separately bound worker receipt. After a confirmed
+correction, the new head retains the same PR number and must have its own
+F06 check run and independent Code Review and QA evidence.
+Use the approved issue phase when requesting each handoff. A failed
+review or QA yields `changes_requested`; record the corresponding Linear
+phase through the existing operator path. Each additional implementation
+launch reserves a correction slot before dispatch, including a manual
+fallback on the same key. A failed correction releases its worker only after
+verified terminal and claim-release readback, retaining the failure receipt and
+consumed slot. The next fresh authorized correction uses the remaining budget.
+Once exhausted, hold with the last failure. An initial implementation failure
+requires operator reconciliation before any further work. When the latest
+head and its three separate checks are verified and
+Linear is Ready to Merge, the result is `owner_merge_decision` with links to
+the open PR, CI, review and QA. Use the existing separately guarded F07
+path for any concrete merge.
+
+Stop holds all future launches. If an exact active worker and fresh stop
+support are verified, an explicit stop grant can yield one
+`request_worker_stop`. A stop intent remains pending until the host
+observation establishes termination and the claim is released. For an
+unsupported or unknown stop, observe without handing off to another worker.
+Keep simulator and actual observations separate: the example tests supply
+`execution_mode: "simulated"` and count fixture calls. This evidence does not
+show that an installed host or provider accepted real effects. For a manual
+return, keep the same confirmed Run and consult the existing handoff path.
+
 ## Limits and acceptance
 
 The helper trusts supplied attestations. It does not authenticate worker identity,

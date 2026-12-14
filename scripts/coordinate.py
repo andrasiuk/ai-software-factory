@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 
+from delivery import DEVELOPERS, advance
 from gates import (
     TASK_REFERENCE_FIELDS,
     DuplicateEvidenceField,
@@ -20,10 +21,9 @@ from merge_authorization import AUTHORIZE_MERGE, READY_TO_REQUEST_MERGE
 from merge_reconciliation import RECONCILE_MERGE
 from run_recovery import recover
 from scope import validate_target
-from select_role import RoleUnavailable, load_registry, resolve
+from select_role import RoleUnavailable, load_registry, resolve, verify_installed_pack
 
 ROOT = Path(__file__).resolve().parents[1]
-DEVELOPERS = {'backend-developer', 'frontend-developer', 'fullstack-developer', 'devops-engineer'}
 DEVELOPER_STATES = {'Ready for Development', 'In Progress', 'Changes Requested'}
 ROUTES = {
     'Backlog': ('business-analyst', 'clarify_scope'),
@@ -295,6 +295,34 @@ def inspect(target, role):
     return result
 
 
+def _delivery_role(role, run, observations, target):
+    """Reuse the normal coordinator's checked role pins for a delivery packet."""
+    if target is None:
+        if run["pack"]["profile"] != "factory" or observations.get("application_binding") is not None:
+            raise ValueError("use the bound application checkout")
+        selected = resolve(ROOT, role, factory_only=True)
+        if selected["checkpoint"]["registry_sha256"] != run["pack"]["sha256"]:
+            raise ValueError("Factory registry differs from the verified delivery pin")
+        return _role_fields(selected)
+    binding = observations.get("application_binding")
+    if run["pack"]["profile"] == "factory" or not isinstance(binding, dict):
+        raise ValueError("approved application delivery binding required")
+    approved = binding.get("approved")
+    if not isinstance(approved, dict) or approved.get("manifest_sha256") != run["pack"]["sha256"]:
+        raise ValueError("application manifest differs from the verified delivery pin")
+    task = observations["task"]
+    reference = {"repository": run["repository"], "issue_id": task["issue_key"],
+                 "issue_url": task["issue_url"], "issue_revision": task["issue_revision"]}
+    snapshot = {"state": task["phase"], "application_binding": binding,
+                "scope_context": {"verified_target": run["target"], "task_reference": reference,
+                                  "head_sha": run["head_sha"]}}
+    source = {**reference, "branch": run["branch"], "head_sha": run["head_sha"]}
+    selected, _ = _application_handoff(target, snapshot, source, role)
+    if verify_installed_pack(target)["role_profile"] != run["pack"]["profile"]:
+        raise ValueError("application role profile differs from the verified delivery pin")
+    return _role_fields(selected)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('snapshot', nargs='?', type=Path, help='Private operator snapshot JSON')
@@ -303,6 +331,9 @@ def main():
     mode.add_argument('--target', type=Path, help='Resolve only the app pack at this checkout root')
     mode.add_argument('--reconcile-merge', type=Path, help='Private retained and post-merge observations')
     mode.add_argument('--recover-run', type=Path, help='Private fresh observations for Run v1 recovery')
+    parser.add_argument('--delivery-step', type=Path, help='Private fresh observations for one bounded delivery step')
+    parser.add_argument('--delivery-authority', type=Path, help='Private current PM execution authority for that step')
+    parser.add_argument('--delivery-mode', choices=('status', 'execute', 'stop'), help='Delivery defaults to status')
     parser.add_argument('--recovery-mode', choices=('status', 'resume'), help='Run recovery defaults to status')
     parser.add_argument('--inspect-role', help='Inspect an app role locally without a snapshot or a handoff')
     parser.add_argument('--authorize-merge', action='store_true', help='Validate a separate owner merge receipt')
@@ -319,19 +350,43 @@ def main():
     if args.recover_run is not None and (args.snapshot is None or args.inspect_role is not None
                                          or args.authorize_merge):
         parser.error('--recover-run requires a Run v1 checkpoint and only recovery observations')
+    if args.delivery_step is not None:
+        if (args.snapshot is None or args.inspect_role is not None or args.authorize_merge
+                or args.recover_run is not None or args.reconcile_merge is not None):
+            parser.error('--delivery-step requires a delivery checkpoint and only delivery observations')
+    elif args.delivery_mode is not None or args.delivery_authority is not None:
+        parser.error('--delivery-mode and --delivery-authority require --delivery-step')
     if args.recovery_mode is not None and args.recover_run is None:
         parser.error('--recovery-mode requires --recover-run')
     mode_name = 'factory' if args.target is None else 'application'
     if args.recover_run is not None:
         mode_name = 'run_recovery'
+    if args.delivery_step is not None:
+        mode_name = 'bounded_delivery'
     if args.reconcile_merge is not None:
         mode_name = 'post_merge'
     try:
         if args.target is not None and args.inspect_role is not None and args.snapshot is None:
             result = inspect(args.target, args.inspect_role)
         elif args.snapshot is not None and args.inspect_role is None:
-            snapshot = read_evidence_json(args.snapshot)
-            if args.reconcile_merge is not None:
+            snapshot = read_evidence_json(args.snapshot, strict=args.delivery_step is not None)
+            if args.delivery_step is not None:
+                try:
+                    observations = read_evidence_json(args.delivery_step, strict=True)
+                except (OSError, ValueError, RecursionError):
+                    observations = None
+                try:
+                    grant = (read_evidence_json(args.delivery_authority, strict=True)
+                             if args.delivery_authority is not None else None)
+                except (OSError, ValueError, RecursionError):
+                    grant = None
+
+                def resolve_delivery_role(role, run, live):
+                    return _delivery_role(role, run, live, args.target)
+
+                result = advance(snapshot, observations, grant, role_resolver=resolve_delivery_role,
+                                 mode=args.delivery_mode or 'status')
+            elif args.reconcile_merge is not None:
                 result = reconcile(snapshot, read_evidence_json(args.reconcile_merge))
             elif args.recover_run is not None:
                 try:
@@ -358,7 +413,8 @@ def main():
                     'registry_sha256', 'instruction_sha256', 'next_step', 'mode', 'status', 'reason',
                     'run_id', 'last_verified_at', 'observed_at', 'repository', 'target', 'linear_workspace_url', 'scope_hash',
                     'pack', 'active_claim', 'task', 'branch', 'base_sha', 'pr_number', 'head_sha', 'checks',
-                    'operation_key', 'operation_outcome', 'operation_object', 'stopped', 'stop_at', 'fix_cycles_used'):
+                    'operation_key', 'operation_outcome', 'operation_object', 'stopped', 'stop_at', 'fix_cycles_used',
+                    'execution_mode', 'checkpoint', 'permit', 'receipt', 'recovery', 'evidence'):
             if result.get(key) is not None:
                 print(f'{key}: {json.dumps(result[key])}')
     return int(bool(result['errors']))
