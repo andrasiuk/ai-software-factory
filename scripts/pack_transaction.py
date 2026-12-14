@@ -11,7 +11,7 @@ import tempfile
 
 from select_role import (
     OPERATIONAL_ROLES, PACK_TRANSITION, PROJECT_METADATA, _unique_app_metadata,
-    checkout_id, digest, full_revision, read_local,
+    check_excluded_role_paths, checkout_id, digest, full_revision, read_local,
 )
 
 MANIFEST = ".factory/manifest.json"
@@ -283,11 +283,21 @@ def check_storage(root, journal_path, files):
             raise ValueError('managed paths and private transaction storage must share a filesystem')
 
 
+def check_pack_residue(root, files, *, replacing=None):
+    """Check real residual paths for the destination represented by staged bytes."""
+    manifest = json.loads(files[MANIFEST], object_pairs_hook=_unique_app_metadata)
+    removals = {name: digest(data) for name, data in (replacing or {}).items()
+                if data is not None and files[name] is None}
+    check_excluded_role_paths(root, manifest['roles'], removals=removals)
+
+
 def activate(root, path, journal, *, destination, finished, checkpoint=lambda _: None):
     """Apply a journaled file set while the activation manifest is unavailable."""
     before, after = journal['before'], journal['after']
     _verify_known(root, before, after)
     files = journal[destination]
+    replaced = before if destination == 'after' else after
+    check_pack_residue(root, files, replacing=replaced)
     check_storage(root, path, files)
     marker = _marker(root)
     try:
@@ -312,6 +322,7 @@ def activate(root, path, journal, *, destination, finished, checkpoint=lambda _:
     if (pack_bytes(root, MANIFEST) is not None
             or any(pack_bytes(root, relative) != data for relative, data in files.items() if relative != MANIFEST)):
         raise ValueError('managed bytes changed before activation')
+    check_pack_residue(root, files)
     write_pack_file(root, MANIFEST, files[MANIFEST], path.parent)
     checkpoint('published')
     save_journal(path, {**journal, 'state': finished})

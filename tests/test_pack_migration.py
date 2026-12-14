@@ -146,6 +146,7 @@ class PackMigrationTests(unittest.TestCase):
         initial = self.plan(app)
         self.assertEqual(self.apply_pack(app, initial, self.approved(initial)), 'applied')
         before_managed = snapshot(app)
+        previous_pack = verify_installed_pack(app)
         migrate = self.plan(app, operation='managed')
         self.assertEqual(set(migrate['managed_delta']['add']), {
             '.factory/prompts/project-manager.md', '.agents/skills/factory-project-manager/SKILL.md'})
@@ -156,13 +157,26 @@ class PackMigrationTests(unittest.TestCase):
         new_product = b'owner product changed after managed migration\n'
         (app / 'product.txt').write_bytes(new_product)
         (app / METADATA).write_bytes((app / METADATA).read_bytes().replace(b'caf\xc3\xa9', b'new display'))
-        commit(app, 'Later unrelated product edits')
-        self.assertEqual(rollback(app), 'rolled_back')
+        companion = '.agents/skills/factory-project-manager/owner-local.txt'
+        (app / companion).write_bytes(b'owner file beside the managed wrapper\x00\xff')
+        checker = 'scripts/select_role.py'
+        (app / checker).write_bytes((app / checker).read_bytes() + b'\n# Application-owned tooling change.\n')
+        commit(app, 'Later unrelated product and tooling edits')
+        before_managed[companion] = (app / companion).read_bytes()
+        before_managed[checker] = (app / checker).read_bytes()
+        result = subprocess.run([sys.executable, str(ROOT / 'scripts/migrate_role_pack.py'),
+                                 '--target', str(app), 'rollback'], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)['status'], 'rolled_back')
         before_managed['product.txt'] = new_product
         before_managed[METADATA] = PROFILE.replace(b'caf\xc3\xa9', b'new display')
         self.assertEqual(before_managed, snapshot(app))
+        self.assertEqual(verify_installed_pack(app, approved_pack=self.approved(initial)),
+                         {**previous_pack, 'provenance': 'verified'})
+        self.assertEqual(resolve(app, 'QA Engineer')['role_id'], 'qa-engineer')
+        with self.assertRaises(ValueError):
+            resolve(app, 'Project Manager')
         self.assertEqual(rollback(app), 'no-op')
-        self.assertFalse((app / '.agents/skills/factory-project-manager').exists())
 
     def test_legacy_missing_profile_metadata_creation_and_undo_preserve_later_keys(self):
         app = self.legacy(metadata=None)
@@ -342,15 +356,32 @@ class PackMigrationTests(unittest.TestCase):
         old = snapshot(app)
         plan = self.plan(app, operation='managed')
         self.apply_pack(app, plan, self.approved(plan))
+        role_dir = '.agents/skills/factory-project-manager'
+        companion = f'{role_dir}/owner-local.txt'
+        old[companion] = b'preserve this across interrupted rollback'
+        (app / companion).write_bytes(old[companion])
+
         def stop(label):
             if label == 'profile':
                 raise Interrupted(label)
+
         with self.assertRaises(Interrupted):
             rollback(app, checkpoint=stop)
         (app / 'product.txt').write_bytes(b'new product while rollback was interrupted')
+        nested = app / role_dir / 'nested/SKILL.md'
+        nested.parent.mkdir()
+        nested.write_text('Unexpected skill entry.')
+        interrupted = snapshot(app)
+        with self.assertRaisesRegex(ValueError, 'unexpected installed Factory role'):
+            recover(app)
+        self.assertEqual(snapshot(app), interrupted)
+        self.assertTrue(pending(app))
+        nested.unlink()
+        nested.parent.rmdir()
         self.assertEqual(recover(app), 'rolled_back')
         old['product.txt'] = b'new product while rollback was interrupted'
         self.assertEqual(snapshot(app), old)
+        self.assertEqual(verify_installed_pack(app)['role_count'], 5)
         app = self.legacy('drift-app')
         plan = self.plan(app, operation='managed')
         with self.assertRaises(Interrupted):
@@ -376,17 +407,45 @@ class PackMigrationTests(unittest.TestCase):
         self.assertEqual(snapshot(app), old)
         self.assertEqual(self.apply_pack(app, plan, pin), 'applied')
         skills = app / '.agents/skills/factory-project-manager'
-        (skills / 'owner-local.txt').write_bytes(b'owner data')
+        residual = skills / 'alias.txt'
+        residual.symlink_to('absent.txt')
         drift = snapshot(app)
-        with self.assertRaisesRegex(ValueError, 'unmanaged files accompany'):
+        with self.assertRaisesRegex(ValueError, 'unsafe residual Factory skill path'):
             rollback(app)
         self.assertEqual(snapshot(app), drift)
-        (skills / 'owner-local.txt').unlink()
+        self.assertTrue(residual.is_symlink())
+        self.assertFalse(pending(app))
+        residual.unlink()
         (app / '.factory/prompts/project-manager.md').write_bytes(b'owner drift')
         drift = snapshot(app)
         with self.assertRaisesRegex(ValueError, 'managed files changed'):
             rollback(app)
         self.assertEqual(snapshot(app), drift)
+
+    def test_managed_transition_preserves_data_beside_removed_operational_role(self):
+        app = bootstrap(self.directory / 'custom-app', 'custom-app', ['backend-developer'])
+        wrapper = app / '.agents/skills/factory-backend-developer/SKILL.md'
+        notes = wrapper.parent / 'notes'
+        notes.mkdir()
+        (notes / 'owner.txt').write_bytes(b'ordinary owner directory')
+        git(app, 'init', '-q')
+        commit(app, 'Synthetic custom package with owner data')
+        before = snapshot(app)
+        nested = notes / 'SKILL.md'
+        nested.write_text('Unexpected nested skill entry.')
+        blocked = self.plan(app, operation='managed')
+        self.assertEqual(blocked['conflicts'], [
+            {'path': MANIFEST, 'reason': 'unexpected or unsafe residual role paths'},
+        ])
+        nested.unlink()
+        plan = self.plan(app, operation='managed')
+        self.assertEqual(plan['conflicts'], [])
+        self.assertEqual(self.apply_pack(app, plan, self.approved(plan)), 'applied')
+        self.assertFalse(wrapper.exists())
+        self.assertEqual((notes / 'owner.txt').read_bytes(), b'ordinary owner directory')
+        self.assertEqual(verify_installed_pack(app)['role_count'], 6)
+        self.assertEqual(rollback(app), 'rolled_back')
+        self.assertEqual(snapshot(app), before)
 
     def test_marker_blocks_resolution_until_verified_recovery(self):
         app = self.legacy()

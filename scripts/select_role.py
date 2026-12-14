@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+import stat
 import unicodedata
 
 OPERATIONAL_ROLES = {
@@ -287,6 +288,52 @@ def check_installed_role(role, contents):
         raise ValueError('installed role identity, version, availability or wrapper link mismatch')
 
 
+def _mode_if_present(path):
+    try:
+        return path.lstat().st_mode
+    except FileNotFoundError:
+        return None
+
+
+def _pinned_removal(root, path, mode, removals):
+    relative = path.relative_to(root).as_posix()
+    return (stat.S_ISREG(mode) and relative in removals
+            and digest(read_local(root, relative)) == removals[relative])
+
+
+def _check_residual_skill(root, directory, removals):
+    directories = [directory]
+    while directories:
+        for entry in directories.pop().iterdir():
+            mode = entry.lstat().st_mode
+            if entry.name.casefold() == 'skill.md':
+                if entry.parent == directory and _pinned_removal(root, entry, mode, removals):
+                    continue
+                raise ValueError('unexpected installed Factory role outside the managed roster')
+            if stat.S_ISDIR(mode):
+                directories.append(entry)
+            elif not stat.S_ISREG(mode):
+                raise ValueError('unsafe residual Factory skill path')
+
+
+def check_excluded_role_paths(root, roles, *, removals=None):
+    """Reject excluded role instructions while allowing inert operational data."""
+    removals = removals or {}
+    for role_id in sorted((OPERATIONAL_ROLES | OWNER_ROLES) - set(roles)):
+        owner_only = role_id in OWNER_ROLES
+        prompt = root / f'.factory/prompts/{role_id}.md'
+        prompt_mode = _mode_if_present(prompt)
+        if prompt_mode is not None and (owner_only or not _pinned_removal(root, prompt, prompt_mode, removals)):
+            raise ValueError('unexpected installed Factory role outside the managed roster')
+        directory = root / f'.agents/skills/factory-{role_id}'
+        directory_mode = _mode_if_present(directory)
+        if directory_mode is None:
+            continue
+        if owner_only or not stat.S_ISDIR(directory_mode):
+            raise ValueError('unexpected installed Factory role outside the managed roster')
+        _check_residual_skill(root, directory, removals)
+
+
 def verify_installed_pack(root, *, approved_pack=None):
     """Check all managed role files without resolving or activating a role."""
     root = Path(root).absolute()
@@ -306,11 +353,7 @@ def verify_installed_pack(root, *, approved_pack=None):
     contents, _ = instruction_bytes(root, manifest['files'], manifest)
     for role in roles:
         check_installed_role(role, contents)
-    for role_id in (OPERATIONAL_ROLES | OWNER_ROLES) - set(manifest['roles']):
-        for path in (root / f'.factory/prompts/{role_id}.md',
-                     root / f'.agents/skills/factory-{role_id}'):
-            if path.exists() or path.is_symlink():
-                raise ValueError('unexpected installed Factory role outside the managed roster')
+    check_excluded_role_paths(root, manifest['roles'])
 
     provenance = 'unverified'
     if approved_pack is not None:

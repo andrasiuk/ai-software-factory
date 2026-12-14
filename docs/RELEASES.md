@@ -92,8 +92,12 @@ python3 scripts/migrate_role_pack.py --target "$PROJECT_ROOT" rollback
 Rollback restores the previous managed files, manifest and provenance metadata.
 An explicit profile migration owns only the top-level `role_profile` field in
 project metadata. Rollback reverses that field while preserving later unrelated
-settings and product edits. Changed managed bytes or a conflicting profile stop
-the rollback. Review the resulting application diff, run product and publication
+settings, product edits, and ordinary files next to a removed role wrapper. An
+unexpected skill entry, an unsafe residual path, changed managed bytes, or a
+conflicting profile stops the rollback. Older application-owned verifier copies
+may reject the retained directory. Use the current Factory verifier and handle
+any [application tooling update](SETUP_GUIDE.md#verify-an-installed-role-pack)
+separately. Review the resulting application diff, run product and publication
 checks, and use a separate PR for any approved update or rollback. The ordinary
 owner approval and merge procedure still applies.
 

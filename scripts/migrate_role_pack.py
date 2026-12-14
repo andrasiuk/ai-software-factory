@@ -12,6 +12,7 @@ from pack_transaction import (
     MANIFEST,
     PACK_PATHS,
     activate,
+    check_pack_residue,
     check_storage,
     checkout_journal,
     exclusive_transaction,
@@ -28,6 +29,7 @@ from select_role import (
     PROJECT_METADATA,
     ROLE_PROFILES,
     _unique_app_metadata,
+    check_excluded_role_paths,
     check_pack_profile,
     checkout_id,
     digest,
@@ -130,7 +132,7 @@ def _paths(existing, selected):
     return paths
 
 
-def _changes(root, old_manifest, files):
+def _changes(root, old_manifest, files, selected_roles):
     paths = _paths(old_manifest['files'], files)
     conflicts = []
     for path in paths:
@@ -138,12 +140,13 @@ def _changes(root, old_manifest, files):
             current = pack_bytes(root, path)
             if _sha(current) != old_manifest['files'].get(path):
                 conflicts.append({'path': path, 'reason': 'installed pin mismatch or unmanaged destination'})
-            if path not in files and path.startswith('.agents/skills/') and current is not None:
-                directory = safe_path(root, path).parent
-                if any(entry.name != 'SKILL.md' for entry in directory.iterdir()):
-                    conflicts.append({'path': path, 'reason': 'unmanaged files accompany a role to be removed'})
         except (OSError, ValueError):
             conflicts.append({'path': path, 'reason': 'unavailable or unsafe managed path'})
+    removals = {path: old_manifest['files'][path] for path in old_manifest['files'].keys() - files.keys()}
+    try:
+        check_excluded_role_paths(root, selected_roles, removals=removals)
+    except (OSError, ValueError):
+        conflicts.append({'path': MANIFEST, 'reason': 'unexpected or unsafe residual role paths'})
     return paths, conflicts
 
 
@@ -174,7 +177,7 @@ def _plan(root, source, revision, operation):
         new_bound = bound if bound is not None else profile is not None
         new_metadata = raw_profile
     files, manifest = _prospective(source, roles, new_profile, new_bound)
-    paths, conflicts = _changes(root, old, files)
+    paths, conflicts = _changes(root, old, files, roles)
     if not conflicts:
         try:
             verify_installed_pack(root)
@@ -279,6 +282,7 @@ def apply(target, plan, approved_pack, source=ROOT, *, checkpoint=lambda _: None
         before = {relative: pack_bytes(root, relative) for relative in staged}
         if {relative: _sha(data) for relative, data in before.items()} != plan['expected']:
             raise ValueError('installed files changed during staging')
+        check_pack_residue(root, staged, replacing=before)
         journal = {'checkout_id': checkout_id(root), 'plan_digest': plan['plan_digest'], 'state': 'applying',
                    'before': before, 'after': staged}
         if git_target(Path(source).resolve())[2] != plan['source']['source_revision']:
@@ -300,6 +304,7 @@ def recover(target, *, checkpoint=lambda _: None):
                 if not _matches(root, journal[destination]):
                     raise ValueError('completed journal differs from installed bytes; recovery refused')
                 _verify_staged(journal[destination], path.parent)
+                check_pack_residue(root, journal[destination])
                 remove_marker(root)
             return 'no-op'
         rolling_back = journal['state'] == 'rolling_back'
@@ -335,12 +340,8 @@ def rollback(target, *, checkpoint=lambda _: None):
             if _profile_token(actual) != _profile_token(new_meta):
                 raise ValueError('owned project role profile changed; rollback refused')
             restored[PROJECT_METADATA] = old_meta if actual == new_meta else _set_profile(actual, _profile_token(old_meta))
-        # Removing a role's wrapper must not hide an unmanaged file added after application.
-        for relative, data in restored.items():
-            if relative.startswith('.agents/skills/') and data is None and current[relative] is not None:
-                if any(entry.name != 'SKILL.md' for entry in safe_path(root, relative).parent.iterdir()):
-                    raise ValueError('unmanaged files accompany a role to be removed; rollback refused')
         _verify_staged(restored, path.parent)
+        check_pack_residue(root, restored, replacing=current)
         undo = {**journal, 'state': 'rolling_back', 'before': current, 'after': restored}
         check_storage(root, path, restored)
         save_journal(path, undo)
