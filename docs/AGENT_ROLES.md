@@ -10,8 +10,11 @@ selects a canonical role and retains its pinned version for later turns. See
 2 keeps the eleven operational entries in `roles` and one owner-only strategic
 AI Systems Architect 1.0.0 in `owner_roles`. AI Architect/CTO refer to that owner
 role, never Solution Architect. The installer and coordinator continue to use
-only operational roles. The owner role is a source-derived local candidate;
-publication and independent semantic/behavioral acceptance remain pending.
+only operational roles. The owner role is a source-derived candidate present in
+[Factory PR 5](https://github.com/andrasiuk/ai-software-factory/pull/5). The
+[ENG-12 evidence](implementation/ENG-12-behavioral-validation.md) covers
+selection and recovery behavior. Strategic role competency requires its own
+representative evaluation.
 
 The requested roles are Business Analyst, Project Manager, Solution Architect,
 Tech Lead, Frontend Developer, Backend Developer, Full-stack Developer,
@@ -38,9 +41,9 @@ have not each completed a dedicated professional task evaluation.
 
 [ENG-4](https://linear.app/aliaksei-andrasiuk/issue/ENG-4/strengthen-and-evaluate-provisional-professional-role-prompts) tracks competency gaps, Lyra DEEP authoring and independent
 behavioral evaluation, starting with Backend Developer and Frontend Developer.
-It is In Progress after explicit owner authorization. Ten updated candidates
-now include architecture/full-stack decisions, technical routing and distributed
-security responsibilities. See the
+It was observed in Backlog on 2026-12-14. The current role candidates include
+architecture/full-stack decisions, technical routing and distributed security
+responsibilities. See the
 [authoring and evaluation record](ROLE_EVALUATION.md). Independent behavioral
 evaluation remains pending; the owner-installed Lyra is unchanged.
 

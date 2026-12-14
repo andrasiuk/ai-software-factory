@@ -1,5 +1,25 @@
 # Documentation map
 
+Start with the [required project context](../AGENTS.md#required-project-context)
+and [current plan](PLAN.md#current-checkpoint). Use the row for the active role to
+find the relevant sections before acting. Follow mandatory reads in the
+selected instructions and [refresh evidence at the gates](ROLE_SELECTION.md#context-freshness).
+
+| Active role | Read for the current task |
+| --- | --- |
+| Project Manager | Current Linear scope, dependencies, claim, owner decisions and exact PR evidence. See [coordination](COORDINATOR.md). |
+| Business Analyst | Approved intent, affected policy and business rules, affected actors and acceptance criteria. |
+| Solution Architect | Affected interfaces, approved requirements, accepted decisions and relevant security/cost boundaries. |
+| Tech Lead | Accepted design, dependencies, readiness checks, implementation ownership and applicable controls. |
+| Backend, Frontend or Full-stack Developer | The ready ticket, affected interfaces/source, criteria, current head and checks. |
+| DevOps Engineer | Authorized environment, runtime and delivery configuration, exposure/cost limits and reproducible verification. |
+| Code Reviewer | Exact diff, approved criteria, independent check evidence and affected security or design decisions. |
+| QA Engineer | Exact head, criterion outcomes, environment, test procedure and independent review evidence. |
+| Prompt Engineer | Target instructions as source data, existing Lyra DEEP dependency, affected role pins and representative evaluation cases. |
+| AI Systems Architect (owner-only) | Explicit owner scope, affected AI system instructions and accepted decisions. Use only in a Factory conversation. |
+
+## Canonical sources
+
 | Need | Canonical source |
 | --- | --- |
 | Scope and acceptance | [Master task](requirements/MASTER_TASK.md) |
@@ -8,7 +28,8 @@
 | System boundaries | [Architecture](ARCHITECTURE.md), [ADR 0001](adr/0001-manual-first.md) |
 | Setup and operation | [Setup guide](SETUP_GUIDE.md), [operating guide](OPERATING_GUIDE.md) |
 | Delivery gates | [SDLC](SDLC.md) |
-| Session coordination | [Coordinator contract and helper](COORDINATOR.md) |
+| Session coordination | [Coordinator contract and helper](COORDINATOR.md), [handoff template](../templates/reports/handoff.md) |
+| Portable handoff validation | [ENG-41 scenario and evidence checklist](implementation/ENG-41-handoff-validation.md) |
 | Role candidate acceptance | [Authoring, cases and unrun evaluations](ROLE_EVALUATION.md) |
 | Delivery regression baseline | [ENG-28 synthetic evidence and fixture checks](evidence/eng-28-delivery-baseline.md) |
 | Routing and local security | [Follow-up scope and validation](reviews/2026-12-10-routing-security.md) |

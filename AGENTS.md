@@ -35,8 +35,25 @@ conversations, outside application packs and operational handoffs.
 
 ## Required project context
 
-Read `README.md`, `docs/README.md`, the current ticket, relevant accepted ADRs,
-and `docs/PLAN.md` before work. Keep durable facts in this repository, not chat.
+1. **At start.** Read the applicable instructions, `README.md`, the
+   [documentation map](docs/README.md) and the [current plan](docs/PLAN.md#current-checkpoint).
+   Establish the exact target, owner authorization and selected role pins.
+   Identify the current ticket when there is one. Read the selected contract,
+   prompt and skill and the applicable
+   [delivery](docs/SDLC.md), [security](docs/SECURITY.md) and
+   [cost](docs/COST_POLICY.md) rules.
+2. **Before an action.** Read the current scope and available criteria,
+   dependencies, claim and exact code revision. Check the approval required
+   for the action. Use the documentation map for affected requirements,
+   accepted decisions, source and checks. Refresh live facts at the gates.
+3. **When a question requires it.** Read historical reports or adjacent
+   components to resolve a missing decision, dependency or conflict. Retain the
+   original date and revision when citing historical evidence.
+
+Reuse unchanged, accessible context within this conversation under
+[the freshness rules](docs/ROLE_SELECTION.md#context-freshness).
+Name unavailable or stale evidence and hold the action it governs. Continue
+other authorized work. Keep durable facts in the repository and linked ticket.
 
 ## Scope and authority
 

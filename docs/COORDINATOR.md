@@ -192,13 +192,8 @@ same helper from the Factory checkout without installing a runtime in the app.
 
 ## Launch packet and recovery
 
-Use [the handoff template](../templates/reports/handoff.md), adding source
-revision/time, role version, relevant accepted decisions, scoped tool authority,
-verification commands and expected deliverable. Preserve canonical criterion IDs.
-Include the implementation-role rationale and applicable security criteria,
-control owners, checks and justified exceptions; reuse approved policy for
-unchanged boundaries. The shared contract carries the portable baseline.
-Do not put credentials, dumps or unnecessary account metadata into a packet.
+Use [the handoff template](../templates/reports/handoff.md) to prepare the next
+role. Read and verify required sources before acting on the packet.
 
 On Resume, recover a unique verified run with its original execution boundary
 and remaining correction rounds. A new conversation can read the ticket-linked
@@ -210,6 +205,31 @@ Uncertain writes require readback before retries. Never steal an active claim,
 poll forever or convert a timeout to successful completion. The PM reports the
 blocked action, its owner and the smallest next step while continuing other
 authorized work where the owner's latest boundary permits it.
+
+## Portable handoffs
+
+Use one compact handoff as a human-readable view of the ticket-linked Run v1,
+current provider reads and evidence. Link the Run record by its locator,
+revision and last verified UTC observation. Extract the exact target, branch,
+base/head and linked PR, scope digest and criterion IDs, stopping point and
+remaining correction limit. Verify changed facts from their authoritative
+sources. Record the actor, role/version, claim and accountable next action.
+Use the approved scope and current execution authority from their own sources.
+
+Provide only versioned links and the facts needed for the action. In particular,
+keep the private request journal, nonce, provider payloads, private approval
+records, credentials, raw logs and prior conversation's role checkpoint out of
+the packet. A recipient resolves their own selected pin. They use
+[Run recovery](#recover-an-interrupted-run-offline) when appropriate. The handoff
+neither changes the checkpoint format nor supplies write approval.
+
+On an unavailable or stale source, name its locator, affected criterion or
+gate, and the next accountable read. Leave dependent work held and continue
+other authorized work. Keep configured behavior separate from observed results.
+Preserve test exit codes, unexecuted checks, truncated diagnostic output,
+unknown outcomes and older evidence with their original revision. The
+[ENG-41 protocol](implementation/ENG-41-handoff-validation.md) supplies a worked
+test packet and exercises a new recipient.
 
 ## Recover an interrupted run offline
 

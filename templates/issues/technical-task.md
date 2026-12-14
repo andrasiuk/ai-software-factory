@@ -43,7 +43,11 @@ Exact repository URL and approved visibility, target branch and environment.
 
 ## Relevant Documentation
 
-Links required to begin without previous chat.
+Link the canonical requirements, accepted decisions and affected source/test
+paths by revision or observation time. For each required source, identify the
+action or criterion that depends on it. Name unavailable evidence as a blocker
+for that action. The next role should be able to start from these links and the
+[handoff report](../reports/handoff.md) without earlier conversation history.
 
 ## Acceptance Criteria
 

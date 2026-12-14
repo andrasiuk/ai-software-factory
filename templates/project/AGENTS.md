@@ -1,12 +1,15 @@
 # Project instructions
 
-Read README, the current Linear ticket, docs/PRODUCT_SPECIFICATION.md,
-docs/BUSINESS_REQUIREMENTS.md, docs/ARCHITECTURE.md, accepted ADRs and
-`docs/TEST_STRATEGY.md`. The project is {{PROJECT_NAME}}.
+The project is {{PROJECT_NAME}}. Use the instructions and documents in this checkout.
 
-Select the required `.agents/skills/factory-*` entry and read its referenced
-shared/role prompt. These files are committed so a Cloud checkout has the same
-instructions; verify actual discovery in the Cloud task before claiming it.
+## Conversation role
+
+Run `python3 scripts/select_role.py` from the project root. For an explicit
+selection use `--select` with the installed role ID, display name or alias.
+For an existing conversation use its own `--current` checkpoint and change the
+selection only on a direct owner request. Read the selected local
+`.agents/skills/factory-*` entry and its linked contract and prompt. Verify the
+selected files are available to the actual session before claiming work.
 
 In a new conversation, default to Project Manager if installed, unless the owner
 explicitly selects a different role in English or Russian. Resolve only against
@@ -26,6 +29,30 @@ authorized pack update; do not silently fall back, upgrade or install. AI Archit
 and CTO refer to the owner-only AI Systems Architect, which is not an application
 role; never substitute Solution Architect. Selection does not launch a worker or
 bypass readiness, cost, permissions, independent review/QA or merge approval.
+
+## Task context and recovery
+
+1. **At start.** Read the [project README](README.md), applicable instructions,
+   current ticket identity and owner authorization, selected role instructions
+   and [delivery gates](docs/SDLC.md). The selected contract contains the
+   application security, cost, claims and tool rules.
+2. **Before an action.** Refresh scope and criterion IDs, dependencies, assignee,
+   claim and exact code revision. Read the relevant [product scope](docs/PRODUCT_SPECIFICATION.md),
+   [business rules](docs/BUSINESS_REQUIREMENTS.md), [design](docs/ARCHITECTURE.md),
+   [accepted decisions](docs/adr/README.md), affected source and
+   [test strategy](docs/TEST_STRATEGY.md). PM checks live state and gate evidence,
+   BA checks approved intent, Architect and Tech Lead check design/readiness,
+   developers check affected interfaces, and Review/QA check the exact change
+   against the criteria. Prompt Engineer reads the target text and existing Lyra
+   dependency. Follow mandatory reads in the selected role.
+3. **When a question requires it.** Open history or adjacent components to resolve
+   a dependency, changed boundary, contradiction or missing decision.
+
+Reuse unchanged, accessible sources in this conversation. On a new task or
+recovery, verify the target and selected pins and reread missing or changed
+material. Refresh live facts at each gate. Use the local
+[handoff fields](docs/SDLC.md#handoff) to name missing evidence and hold only
+the affected gate. The recipient makes a separate role selection.
 
 Develop only approved ready tickets in this repository on task branches.
 Record current claim, dependencies and acceptance criteria. No direct main work,

@@ -71,6 +71,22 @@ advance to 1.3.0. See the [ENG-38 evaluation protocol](implementation/ENG-38-beh
 for independent model-run evidence collection. Editorial checks and offline
 tests do not establish measured improvement.
 
+## ENG-41 progressive context and portable handoffs
+
+On 2026-12-14 Prompt Engineer 2.0.0 read the installed Lyra skill and its
+support metadata. The skill SHA-256 matched `agents/lyra-source.json`, and the
+support metadata matched the SHA-256 recorded for ENG-38 above. The existing
+installation remained unmodified and its text is outside this delivery.
+
+Applied Lyra DEEP 6-D and DEBUG to the tiered instruction and handoff templates.
+The guidance separates required live evidence, action-specific context and
+historical reference reads. It preserves current scope, role pins, evidence
+limits and authority when a new recipient uses the compact packet. No
+versioned role or contract was edited. The
+[ENG-41 procedure](implementation/ENG-41-handoff-validation.md) defines independent
+fresh-session checks. Editorial review and offline tests do not establish token
+savings or comparative model quality.
+
 ## Validation scope
 
 Editorial checks cover intent, clarity, completeness, feasibility, consistency,
