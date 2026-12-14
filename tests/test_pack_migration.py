@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from bootstrap_project import bootstrap
 from install_skills import install
-from migrate_role_pack import apply, preview, recover, rollback
-from pack_transaction import exclusive_transaction, git_target, pending
+from migrate_role_pack import _verify_staged, apply, preview, recover, rollback
+from pack_transaction import JOURNAL_PATH, exclusive_transaction, git_target, pending
 from select_role import PACK_FIELDS, PACK_TRANSITION, ROLE_PROFILES, digest, read_local, resolve, verify_installed_pack
 
 MANIFEST = '.factory/manifest.json'
@@ -213,6 +213,36 @@ class PackMigrationTests(unittest.TestCase):
             apply(app, plan, pin, source)
         self.assertEqual(snapshot(app), before)
 
+    def test_apply_rechecks_checkout_and_approved_pack_after_staging(self):
+        source = factory_source(self.directory / 'moving-source')
+        messages = {'source': 'source revision', 'target': 'target checkout or revision',
+                    'approval': 'independently approved'}
+        for change, message in messages.items():
+            with self.subTest(change=change):
+                app = self.legacy(f'{change}-app')
+                plan = preview(app, source, 'managed')
+                pin = self.approved(plan)
+                before = snapshot(app)
+
+                def change_after_verification(*args):
+                    _verify_staged(*args)
+                    if change == 'approval':
+                        other = {**read_json(pin), 'pack_digest': '1' * 64}
+                        pin.write_text(json.dumps(other))
+                    else:
+                        checkout = source if change == 'source' else app
+                        git(checkout, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test',
+                            'commit', '--allow-empty', '-qm', 'Revision change without managed edits')
+
+                with patch('migrate_role_pack._verify_staged', side_effect=change_after_verification):
+                    with self.assertRaisesRegex(ValueError, message):
+                        apply(app, plan, pin, source)
+                self.assertEqual(snapshot(app), before)
+                self.assertFalse(pending(app))
+                _, git_dir, _ = git_target(app)
+                self.assertFalse((git_dir / JOURNAL_PATH).exists())
+                self.assertEqual(verify_installed_pack(app)['role_count'], 5)
+
     def test_apply_requires_the_external_matching_pin_and_exact_plan(self):
         app = self.legacy()
         plan = self.plan(app, operation='managed')
@@ -287,10 +317,25 @@ class PackMigrationTests(unittest.TestCase):
             with self.assertRaises(Interrupted):
                 self.apply_pack(app, plan, pin)
         self.assertFalse(pending(app))
+        _, git_dir, _ = git_target(app)
+        journal = git_dir / JOURNAL_PATH
+        old_journal = journal.read_bytes()
+        self.assertEqual(json.loads(old_journal)['state'], 'applying')
+        self.assertEqual(snapshot(app), old)
         with self.assertRaisesRegex(ValueError, 'interrupted'):
             self.apply_pack(app, plan, pin)
+        roles = list(ROLE_PROFILES['worker-only'])
+        with self.assertRaisesRegex(ValueError, 'interrupted'):
+            install(app, roles, self.source)
+        self.assertEqual(snapshot(app), old)
+        self.assertEqual(journal.read_bytes(), old_journal)
         self.assertEqual(recover(app), 'recovered')
         self.assertEqual(snapshot(app), old)
+        self.assertEqual(verify_installed_pack(app)['role_count'], len(roles))
+        updated = install(app, roles, self.source)
+        self.assertEqual(updated['roles'], roles)
+        self.assertEqual(install(app, roles, self.source), updated)
+        self.assertEqual(verify_installed_pack(app)['role_count'], len(roles))
 
     def test_interrupted_rollback_finishes_and_unknown_owned_drift_does_not_write(self):
         app = self.legacy()

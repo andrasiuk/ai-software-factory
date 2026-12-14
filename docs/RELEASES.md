@@ -58,8 +58,9 @@ python3 scripts/migrate_role_pack.py --target "$PROJECT_ROOT" apply \
 The approved pin follows the [F09 provenance format](SETUP_GUIDE.md#verify-an-installed-role-pack)
 and comes from independently reviewed material outside the application. The
 preview's digest identifies the proposed pack. It grants no source approval by
-itself. Apply rechecks the exact plan, original managed bytes, profile, source
-and target revision, then validates the complete staged candidate with F09.
+itself. Apply validates the complete staged candidate with F09. Before writing
+its journal, it rechecks the approved source and pack, target checkout revision,
+and exact managed bytes including the project role profile.
 The ordinary installer still requires the existing ordered roster and does not
 perform a profile migration. A legacy package can update with its old roster
 before a separately planned managed migration.
@@ -67,7 +68,9 @@ before a separately planned managed migration.
 The local transaction needs a POSIX Git checkout with its Git-private transaction
 storage on the same filesystem as the managed files. The current installer and
 migration command share an advisory checkout writer lock. The owner-only journal
-lives in the checkout's Git directory. Before changes, stop older tools and other
+lives in the checkout's Git directory. Both writers check for a pending marker or
+an incomplete journal under the lock and require recovery before proceeding.
+Before changes, stop older tools and other
 writers, and quiesce application role sessions and direct host discovery.
 The pending marker blocks updated readers. The activation manifest is removed
 before grouped writes, so older readers that require it refuse access in that

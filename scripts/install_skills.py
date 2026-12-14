@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Install pinned, selected instruction snapshots; refuse unmanaged conflicts."""
 import argparse
-from contextlib import contextmanager
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import subprocess
 
+from pack_transaction import MANIFEST, pack_writer, refuse_install_during_transaction, safe_path
 from select_role import (
     check_instruction_identity,
     check_pack_profile,
@@ -15,26 +15,10 @@ from select_role import (
     pack_digest,
     read_local,
     read_project_profile,
-    refuse_pack_transition,
     registry_errors,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = ".factory/manifest.json"
-
-
-def safe_path(root, relative):
-    path = PurePosixPath(relative)
-    if path.is_absolute() or ".." in path.parts or not path.parts:
-        raise ValueError(f"unsafe managed path: {relative}")
-    if not (relative.startswith(".factory/") or relative.startswith(".agents/skills/")):
-        raise ValueError(f"unexpected managed path: {relative}")
-    target = root.joinpath(*path.parts)
-    if root.is_symlink() or any(p.is_symlink() for p in (target, *target.parents)):
-        raise ValueError(f"symlink in target path: {relative}")
-    if any(p.exists() and not p.is_dir() for p in target.parents):
-        raise ValueError(f"non-directory parent in target path: {relative}")
-    return target
 
 
 def build_pack(roles, source=ROOT):
@@ -119,27 +103,6 @@ def observed_source_revision(source, materials):
     return None
 
 
-@contextmanager
-def pack_writer(target, *, lock_required=False):
-    """Share the checkout writer lock with planned migration on POSIX."""
-    try:
-        import fcntl
-    except ImportError:
-        if lock_required:
-            raise ValueError('planned migration requires a POSIX checkout lock') from None
-        yield
-        return
-    fd = os.open(target, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as error:
-            raise ValueError('another role-pack transaction is active') from error
-        yield
-    finally:
-        os.close(fd)
-
-
 def install(target, roles, source=ROOT):
     target = Path(target).absolute()
     if not target.is_dir():
@@ -149,7 +112,7 @@ def install(target, roles, source=ROOT):
 
 
 def _install(target, roles, source):
-    refuse_pack_transition(target)
+    refuse_install_during_transaction(target)
     files, version, materials = _build_pack(roles, source)
     manifest_path = safe_path(target, MANIFEST)
     previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else None

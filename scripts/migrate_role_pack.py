@@ -7,21 +7,24 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
-from install_skills import MANIFEST, ROOT, _build_pack, observed_source_revision, safe_path
+from install_skills import ROOT, _build_pack, observed_source_revision
 from pack_transaction import (
+    MANIFEST,
     PACK_PATHS,
     activate,
     check_storage,
+    checkout_journal,
     exclusive_transaction,
     git_target,
+    incomplete,
     pack_bytes,
     pending,
-    read_journal,
+    refuse_incomplete_transaction,
     remove_marker,
+    safe_path,
     save_journal,
 )
 from select_role import (
-    OPERATIONAL_ROLES,
     PROJECT_METADATA,
     ROLE_PROFILES,
     _unique_app_metadata,
@@ -234,39 +237,33 @@ def _valid_plan(plan, root, revision):
         raise ValueError('plan contains unresolved managed conflicts')
 
 
-def _journal_for(root, path):
-    journal = read_journal(path)
-    if journal is not None and journal.get('checkout_id') != checkout_id(root):
-        raise ValueError('role-pack journal belongs to another checkout')
-    if journal is None and pending(root):
-        raise ValueError('pending transition lacks a recoverable journal')
-    return journal
-
-
-def _during(journal):
-    return journal is not None and journal['state'] in ('applying', 'rolling_back')
-
-
 def _matches(root, files):
     return all(pack_bytes(root, relative) == data for relative, data in files.items())
+
+
+def _verify_plan_source(plan, source):
+    proposed = plan['candidate']
+    _, manifest = _prospective(source, proposed['roles'], proposed['role_profile'], proposed['project_profile_bound'])
+    actual = {field: manifest[field] for field in ('source_revision', 'pack_digest')}
+    if actual != plan['source']:
+        raise ValueError('source revision or pack changed since planning')
 
 
 def apply(target, plan, approved_pack, source=ROOT, *, checkpoint=lambda _: None):
     root, git_dir, _ = git_target(target)
     with exclusive_transaction(root, git_dir) as path:
-        root, _, revision = git_target(root)
+        locked_target = git_target(root)
+        if locked_target[1] != git_dir:
+            raise ValueError('target Git metadata changed before locking')
+        _, _, revision = locked_target
         _valid_plan(plan, root, revision)
         pin = _approved(root, plan, approved_pack)
-        journal = _journal_for(root, path)
-        if pending(root) or _during(journal):
-            raise ValueError('interrupted role-pack transaction; run recover first')
+        journal = checkout_journal(root, path)
+        refuse_incomplete_transaction(root, journal)
         if journal is not None and journal['state'] == 'applied' and journal.get('plan_digest') == plan['plan_digest']:
-            proposed = plan['candidate']
-            _, source_manifest = _prospective(source, proposed['roles'], proposed['role_profile'],
-                                              proposed['project_profile_bound'])
-            if (plan['source'] != {k: source_manifest[k] for k in plan['source']}
-                    or not _matches(root, journal['after'])):
-                raise ValueError('source or installed files changed since the completed plan')
+            _verify_plan_source(plan, source)
+            if not _matches(root, journal['after']):
+                raise ValueError('installed files changed since the completed plan')
             verify_installed_pack(root, approved_pack=pin)
             return 'no-op'
         current, staged = _plan(root, source, revision, plan['operation'])
@@ -276,12 +273,18 @@ def apply(target, plan, approved_pack, source=ROOT, *, checkpoint=lambda _: None
             verify_installed_pack(root, approved_pack=pin)
             return 'no-op'
         _verify_staged(staged, path.parent, pin)
+        check_storage(root, path, staged)
+        _verify_plan_source(plan, source)
+        _approved(root, plan, approved_pack)
         before = {relative: pack_bytes(root, relative) for relative in staged}
         if {relative: _sha(data) for relative, data in before.items()} != plan['expected']:
             raise ValueError('installed files changed during staging')
         journal = {'checkout_id': checkout_id(root), 'plan_digest': plan['plan_digest'], 'state': 'applying',
                    'before': before, 'after': staged}
-        check_storage(root, path, staged)
+        if git_target(Path(source).resolve())[2] != plan['source']['source_revision']:
+            raise ValueError('source revision changed before activation')
+        if git_target(root) != locked_target:
+            raise ValueError('target checkout or revision changed before activation')
         save_journal(path, journal)
         activate(root, path, journal, destination='after', finished='applied', checkpoint=checkpoint)
         return 'applied'
@@ -290,8 +293,8 @@ def apply(target, plan, approved_pack, source=ROOT, *, checkpoint=lambda _: None
 def recover(target, *, checkpoint=lambda _: None):
     root, git_dir, _ = git_target(target)
     with exclusive_transaction(root, git_dir) as path:
-        journal = _journal_for(root, path)
-        if not _during(journal):
+        journal = checkout_journal(root, path)
+        if not incomplete(journal):
             if pending(root):
                 destination = 'before' if journal['state'] == 'recovered' else 'after'
                 if not _matches(root, journal[destination]):
@@ -309,9 +312,8 @@ def recover(target, *, checkpoint=lambda _: None):
 def rollback(target, *, checkpoint=lambda _: None):
     root, git_dir, _ = git_target(target)
     with exclusive_transaction(root, git_dir) as path:
-        journal = _journal_for(root, path)
-        if pending(root) or _during(journal):
-            raise ValueError('interrupted role-pack transaction; run recover first')
+        journal = checkout_journal(root, path)
+        refuse_incomplete_transaction(root, journal)
         if journal is None or journal['state'] not in ('applied', 'rolled_back'):
             raise ValueError('no completed local role-pack change to roll back')
         if journal['state'] == 'rolled_back':

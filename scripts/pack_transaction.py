@@ -4,20 +4,79 @@ import base64
 from contextlib import contextmanager
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import stat
 import subprocess
 import tempfile
 
-from install_skills import MANIFEST, pack_writer, safe_path
-from select_role import OPERATIONAL_ROLES, PACK_TRANSITION, PROJECT_METADATA, _unique_app_metadata, digest, full_revision, read_local
+from select_role import (
+    OPERATIONAL_ROLES, PACK_TRANSITION, PROJECT_METADATA, _unique_app_metadata,
+    checkout_id, digest, full_revision, read_local,
+)
 
+MANIFEST = ".factory/manifest.json"
 JOURNAL_VERSION = 1
 MAX_JOURNAL = 128 * 1024 * 1024
+JOURNAL_PATH = 'factory-role-pack/journal.json'
 PACK_PATHS = {MANIFEST, PROJECT_METADATA, '.factory/registry.json', '.factory/prompts/contract.md'} | {
     path for role in OPERATIONAL_ROLES
     for path in (f'.factory/prompts/{role}.md', f'.agents/skills/factory-{role}/SKILL.md')
 }
+
+
+def safe_path(root, relative):
+    path = PurePosixPath(relative)
+    if path.is_absolute() or ".." in path.parts or not path.parts:
+        raise ValueError(f"unsafe managed path: {relative}")
+    if not (relative.startswith(".factory/") or relative.startswith(".agents/skills/")):
+        raise ValueError(f"unexpected managed path: {relative}")
+    target = root.joinpath(*path.parts)
+    if root.is_symlink() or any(p.is_symlink() for p in (target, *target.parents)):
+        raise ValueError(f"symlink in target path: {relative}")
+    if any(p.exists() and not p.is_dir() for p in target.parents):
+        raise ValueError(f"non-directory parent in target path: {relative}")
+    return target
+
+
+@contextmanager
+def pack_writer(target, *, lock_required=False):
+    """Share the checkout writer lock with planned migration on POSIX."""
+    try:
+        import fcntl
+    except ImportError:
+        if lock_required:
+            raise ValueError('planned migration requires a POSIX checkout lock') from None
+        yield
+        return
+    fd = os.open(target, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise ValueError('another role-pack transaction is active') from error
+        yield
+    finally:
+        os.close(fd)
+
+
+
+def _checkout_git(root, *args):
+    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+    git = ['git', '--no-replace-objects', '-C', str(root)]
+    try:
+        return subprocess.check_output(
+            [*git, 'rev-parse', *args], env=env, stderr=subprocess.DEVNULL, timeout=5,
+        ).decode().splitlines()
+    except (OSError, UnicodeError, subprocess.SubprocessError) as error:
+        raise ValueError('cannot identify the Git checkout') from error
+
+
+def _git_directory(root, top, git_dir):
+    git_dir = Path(git_dir)
+    if (Path(top) != root or not git_dir.is_absolute() or not git_dir.is_dir()
+            or any(p.is_symlink() for p in (git_dir, *git_dir.parents))):
+        raise ValueError('target Git root or metadata directory mismatch')
+    return git_dir
 
 
 def git_target(root):
@@ -25,20 +84,10 @@ def git_target(root):
     root = Path(root).absolute()
     if not root.is_dir() or any(p.is_symlink() for p in (root, *root.parents)):
         raise ValueError('target must be an exact, real application checkout')
-    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
-    git = ['git', '--no-replace-objects', '-C', str(root)]
-    try:
-        top, git_dir, revision = subprocess.check_output(
-            [*git, 'rev-parse', '--show-toplevel', '--absolute-git-dir', '--verify', 'HEAD^{commit}'],
-            env=env, stderr=subprocess.DEVNULL, timeout=5,
-        ).decode().splitlines()
-    except (OSError, ValueError, subprocess.SubprocessError) as error:
-        raise ValueError('exact committed application checkout required') from error
-    git_dir = Path(git_dir)
-    if (Path(top) != root or not full_revision(revision) or not git_dir.is_absolute()
-            or not git_dir.is_dir() or any(p.is_symlink() for p in (git_dir, *git_dir.parents))):
-        raise ValueError('target Git root or revision mismatch')
-    return root, git_dir, revision
+    top, git_dir, revision = _checkout_git(root, '--show-toplevel', '--absolute-git-dir', '--verify', 'HEAD^{commit}')
+    if not full_revision(revision):
+        raise ValueError('exact committed application checkout required')
+    return root, _git_directory(root, top, git_dir), revision
 
 
 def pack_bytes(root, relative):
@@ -109,14 +158,15 @@ def _private(path, *, directory):
 @contextmanager
 def exclusive_transaction(root, git_dir):
     with pack_writer(root, lock_required=True):
-        directory = git_dir / 'factory-role-pack'
+        journal = git_dir / JOURNAL_PATH
+        directory = journal.parent
         try:
             directory.mkdir(mode=0o700)
             sync_directory(git_dir)
         except FileExistsError:
             pass
         _private(directory, directory=True)
-        yield directory / 'journal.json'
+        yield journal
 
 
 def _encoded(files):
@@ -139,16 +189,19 @@ def _pins(files):
 
 
 def read_journal(path):
-    if not os.path.lexists(path):
+    if not os.path.lexists(path.parent):
         return None
     _private(path.parent, directory=True)
+    if not os.path.lexists(path):
+        return None
     _private(path, directory=False)
     with path.open('rb') as stream:
         data = stream.read(MAX_JOURNAL + 1)
     if len(data) > MAX_JOURNAL:
         raise ValueError('oversized role-pack journal')
     document = json.loads(data, object_pairs_hook=_unique_app_metadata)
-    if (type(document.get('schema_version')) is not int or document['schema_version'] != JOURNAL_VERSION
+    if (not isinstance(document, dict) or type(document.get('schema_version')) is not int
+            or document['schema_version'] != JOURNAL_VERSION
             or document.get('state') not in ('applying', 'applied', 'rolling_back', 'rolled_back', 'recovered')):
         raise ValueError('unknown role-pack journal state')
     before, after = (_decoded(document[key]) for key in ('before', 'after'))
@@ -158,6 +211,33 @@ def read_journal(path):
         raise ValueError('incomplete transaction preimages')
     document.update(before=before, after=after)
     return document
+
+
+def checkout_journal(root, path):
+    journal = read_journal(path)
+    if journal is not None and journal.get('checkout_id') != checkout_id(root):
+        raise ValueError('role-pack journal belongs to another checkout')
+    if journal is None and pending(root):
+        raise ValueError('pending transition lacks a recoverable journal')
+    return journal
+
+
+def incomplete(journal):
+    return journal is not None and journal['state'] in ('applying', 'rolling_back')
+
+
+def refuse_incomplete_transaction(root, journal):
+    if pending(root) or incomplete(journal):
+        raise ValueError('interrupted role-pack transaction; run recover first')
+
+
+def refuse_install_during_transaction(root):
+    """Check both transition indicators while holding the checkout writer lock."""
+    journal = None
+    if os.path.lexists(root / '.git'):
+        top, git_dir = _checkout_git(root, '--show-toplevel', '--absolute-git-dir')
+        journal = checkout_journal(root, _git_directory(root, top, git_dir) / JOURNAL_PATH)
+    refuse_incomplete_transaction(root, journal)
 
 
 def save_journal(path, journal):
