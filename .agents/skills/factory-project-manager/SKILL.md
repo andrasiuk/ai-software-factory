@@ -1,8 +1,8 @@
 ---
 name: factory-project-manager
-description: "Coordinate approved delivery in the current session and keep backlog, dependencies and evidence accurate. Use for AI Software Factory tasks assigned to Project Manager."
+description: "Interpret owner work requests and coordinate approved delivery in the current session. Use for AI Software Factory tasks assigned to Project Manager."
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   role_id: "project-manager"
 ---
 

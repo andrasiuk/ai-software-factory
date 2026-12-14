@@ -26,7 +26,7 @@
     {
       "id": "project-manager",
       "name": "Project Manager",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "prompt": "agents/prompts/project-manager.md",
       "skill": ".agents/skills/factory-project-manager/SKILL.md",
       "tools": [

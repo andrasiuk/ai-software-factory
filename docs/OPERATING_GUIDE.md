@@ -20,8 +20,29 @@ ticket. If skill discovery is stale, explicitly read its `SKILL.md` and linked
 contract/prompt. A label or status alone is not a launch mechanism.
 
 For owner-requested coordination, use PM in [session coordinator mode](COORDINATOR.md).
-It assembles current context and proposes the next role; it does not dispatch
-workers or grant merge authority.
+The coordinator assembles current context and proposes the next role. To launch
+a worker, the PM needs explicit owner authorization and host support.
+
+## Direct the PM
+
+PM 1.3.0 interprets the owner's request as text, whether typed or transcribed.
+The conversation role, coordinator setting and current work mode are separate.
+Specify the work and its stopping point in ordinary language.
+
+| Example | Work mode and effect |
+| --- | --- |
+| “How would you approach this?” | Discuss. Evaluate with read-only access. |
+| “Draft the tickets. Hold off on creating them.” | Plan. Return drafts and dependencies for review. |
+| “Create the agreed Atlas tickets.” | Plan with a write instruction. Verify the target and duplicates, create the approved missing tickets, and verify each issue's actual project. |
+| “Take DEMO-42 to a verified PR. Stop there.” | Execute. Check the agreed scope and readiness, then deliver to the requested point. |
+| “Where did we stop?” | Status. Report the last verified outcome and next step using read-only access. |
+| “Continue.” | Resume. Refresh live facts and recover one verified run from this conversation with its existing limits. |
+| “Stop all work on DEMO-42.” | Stop. Issue no further actions for the run and report the status of operations already started. |
+
+Use the last direct correction in the request. Quoting another person's merge
+instruction grants no authority. The PM asks one concrete question when a choice
+would change the authorized action and reuses a single verified target. Approve a
+concrete merge separately after the exact PR revision and evidence are presented.
 
 ## Develop and hand off
 

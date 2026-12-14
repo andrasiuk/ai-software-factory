@@ -56,6 +56,21 @@ of sufficient depth or measured quality. [ENG-4](https://linear.app/aliaksei-and
 improvements and representative evaluations. No prompt text or version changes
 are part of this status-only checkpoint.
 
+## ENG-38 PM work modes
+
+On 2026-12-14 Prompt Engineer 2.0.0 read the existing installed Lyra skill
+and its support metadata. The skill SHA-256 matched the existing
+`agents/lyra-source.json` record. The support metadata SHA-256 was
+`450afa9881c561c888e6084aa99337d6c688fd1b717c95368e036d244c1260ad`.
+The installation remained unmodified and its contents stayed outside the patch.
+
+The Lyra DEEP 6-D workflow and DEBUG checks were applied to the canonical PM
+prompt. The main changes are owner-intent interpretation, bounded execution
+and same-conversation recovery. The matched PM prompt, registry entry and skill
+advance to 1.3.0. See the [ENG-38 evaluation protocol](implementation/ENG-38-behavioral-validation.md)
+for independent model-run evidence collection. Editorial checks and offline
+tests do not establish measured improvement.
+
 ## Validation scope
 
 Editorial checks cover intent, clarity, completeness, feasibility, consistency,
