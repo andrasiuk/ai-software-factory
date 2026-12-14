@@ -257,6 +257,61 @@ class RoutingTests(unittest.TestCase):
         live["capabilities"][-1]["access"] = "paid"
         self.assert_hold(route, policy, "no_supported_escalation_tuple")
 
+    def test_policy_and_host_ids_cannot_attest_actual_or_existing_settings(self):
+        for reserved in ("policy", "host", "scope"):
+            with self.subTest(reserved=reserved):
+                route, policy = fixture()
+                live = route["observation"]
+                reused = {
+                    "policy": policy["evidence_id"], "host": live["evidence_id"],
+                    "scope": route["scope_context"]["trusted_approval"]["evidence_ref"],
+                }[reserved]
+                live["actual_route"] = {"verified": True, "evidence_id": reused,
+                                        "settings": settings("DEEP", "fixture-actual", "high")}
+                result = recommend(route, policy, now=NOW)
+                self.assertEqual(result["action"], "recommend")
+                self.assertEqual(result["observed"], dict.fromkeys(("model", "reasoning_effort", "profile")))
+                self.assertIsNone(result["evidence"]["observed_settings"])
+                del live["actual_route"]
+                policy["enabled"] = False
+                live["existing_route"] = {"verified": True, "evidence_id": reused,
+                                          "settings": settings("STANDARD")}
+                self.assert_hold(route, policy, "automatic_selection_disabled")
+
+    def test_conflicting_optional_receipts_cannot_attest_two_different_facts(self):
+        route, policy = fixture()
+        live = route["observation"]
+        live["existing_route"] = {"verified": True, "evidence_id": "fixture-route",
+                                  "settings": settings("STANDARD")}
+        live["actual_route"] = {"verified": True, "evidence_id": "fixture-route",
+                                "settings": settings("DEEP", effort="high")}
+        policy["enabled"] = False
+        result = self.assert_hold(route, policy, "automatic_selection_disabled")
+        self.assertIsNone(result["evidence"]["observed_settings"])
+        live["actual_route"]["evidence_id"] = "fixture-turn"
+        result = recommend(route, policy, now=NOW)
+        self.assertEqual(result["action"], "retain_existing")
+        self.assertEqual(result["observed"], settings("DEEP", effort="high"))
+
+    def test_policy_and_host_ids_cannot_prove_risk_or_repeated_failure(self):
+        route, policy = fixture()
+        live = route["observation"]
+        live["execution"] = "failed"
+        live["existing_route"] = {"verified": True, "evidence_id": "fixture-existing",
+                                  "settings": settings("STANDARD")}
+        live["escalation_signal"] = signal = {
+            "verified": True, "kind": "new_risk", "evidence_id": policy["evidence_id"],
+            "independent_failure_ids": [],
+        }
+        self.assert_hold(route, policy, "escalation_not_eligible")
+        signal.update(kind="repeated_error", evidence_id="fixture-risk",
+                      independent_failure_ids=[policy["evidence_id"], live["evidence_id"]])
+        self.assert_hold(route, policy, "escalation_not_eligible")
+        signal["independent_failure_ids"] = ["fixture-first-failure", "fixture-second-failure"]
+        result = recommend(route, policy, now=NOW)
+        self.assertEqual(result["action"], "propose_escalation")
+        self.assertEqual(result["recommended"], settings("DEEP", "fixture-deep", "high"))
+
     def test_pinned_app_route_cannot_substitute_an_uninstalled_role(self):
         with tempfile.TemporaryDirectory() as directory:
             app = Path(directory)

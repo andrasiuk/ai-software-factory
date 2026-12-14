@@ -110,7 +110,11 @@ input records for both modes. Supply the following fields.
   or `unknown`). The read-back may be at most five minutes old and must
   follow the current approval. Optional `existing_route` and `actual_route`
   receipts each contain `verified`, `evidence_id` and `settings`. An actual
-  settings receipt uses its own ID and can use `null` for unknown values.
+  settings receipt can use `null` for unknown values. Use a distinct evidence
+  ID for each verified fact. Scope, policy and host-capability IDs cannot
+  stand in for observed settings, an existing route, a risk signal or a
+  previous failure. Optional receipts that reuse an ID cannot attest either
+  conflicting fact.
 
 A `recommend`, `retain_existing`, `needs_prerequisite` or `propose_escalation`
 result exits 0. Check the action before using any settings. A `hold` exits 1,

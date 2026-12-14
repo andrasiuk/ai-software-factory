@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Recommend an implementation role and settings from private operator evidence."""
 import argparse
+from collections import Counter
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -181,10 +182,26 @@ def _available(entries):
     return {settings for settings, available in rows.items() if available}
 
 
-def _observed(receipt, live):
+def _independent_evidence(live, policy, scope_ref):
+    reserved = {live["evidence_id"], scope_ref}
+    if isinstance(policy, dict) and _token(policy.get("evidence_id")):
+        reserved.add(policy["evidence_id"])
+    uses = Counter()
+    for field in ("actual_route", "existing_route", "escalation_signal"):
+        receipt = live.get(field)
+        if isinstance(receipt, dict) and receipt.get("verified") is True and _token(receipt.get("evidence_id")):
+            uses[receipt["evidence_id"]] += 1
+            if field == "escalation_signal":
+                failures = receipt.get("independent_failure_ids")
+                if isinstance(failures, list) and len(failures) <= 2:
+                    uses.update(value for value in failures if _token(value))
+    return {reference for reference, count in uses.items() if count == 1 and reference not in reserved}
+
+
+def _observed(receipt, independent):
     unknown = (dict.fromkeys(FIELDS), None)
     if not (_fields(receipt, "verified evidence_id settings") and receipt["verified"] is True
-            and _token(receipt["evidence_id"]) and receipt["evidence_id"] != live["evidence_id"]):
+            and _token(receipt["evidence_id"]) and receipt["evidence_id"] in independent):
         return unknown
     try:
         settings = _settings(receipt["settings"], partial=True)
@@ -193,9 +210,9 @@ def _observed(receipt, live):
         return unknown
 
 
-def _current_route(receipt, permitted):
+def _current_route(receipt, permitted, independent):
     if not (_fields(receipt, "verified evidence_id settings") and receipt["verified"] is True
-            and _token(receipt["evidence_id"])):
+            and _token(receipt["evidence_id"]) and receipt["evidence_id"] in independent):
         return None
     try:
         settings = _settings(receipt["settings"])
@@ -204,18 +221,20 @@ def _current_route(receipt, permitted):
     return settings if settings in permitted else None
 
 
-def _escalation(result, signal, live, policy, binding, permitted, baseline):
+def _escalation(result, live, policy, binding, permitted, baseline, independent):
+    signal = live["escalation_signal"]
     result["reason"] = "escalation_not_eligible"
     if not (_fields(signal, "verified kind evidence_id independent_failure_ids")
             and signal["verified"] is True and _token(signal["evidence_id"])
+            and signal["evidence_id"] in independent
             and isinstance(signal["independent_failure_ids"], list)
             and len(signal["independent_failure_ids"]) <= 2
-            and all(_token(value) for value in signal["independent_failure_ids"])):
+            and all(_token(value) and value in independent for value in signal["independent_failure_ids"])):
         return result
     failures = signal["independent_failure_ids"]
     triggered = ((signal["kind"] == "new_risk" and not failures)
                  or (signal["kind"] == "repeated_error" and live["execution"] == "failed"
-                     and len(set(failures)) == 2 and signal["evidence_id"] not in failures))
+                     and len(failures) == 2))
     if (not triggered or not policy["enabled"] or live["escalation_used"]
             or live["corrections_used"] >= policy["max_corrections"] or baseline is None
             or baseline[2] == "DEEP"):
@@ -275,9 +294,13 @@ def recommend(route, policy=None, *, target=None, now=None):
                 or _utc(route["scope_context"]["trusted_approval"]["approved_at"]) > observed_at):
             result["reason"] = "observation_not_current"
             return result
+        scope_ref = route["scope_context"]["trusted_approval"]["evidence_ref"]
+        if live["evidence_id"] == scope_ref:
+            return result
+        independent = _independent_evidence(live, policy, scope_ref)
         result["binding_sha256"] = sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         result["evidence"]["observation"] = live["evidence_id"]
-        result["observed"], result["evidence"]["observed_settings"] = _observed(live.get("actual_route"), live)
+        result["observed"], result["evidence"]["observed_settings"] = _observed(live.get("actual_route"), independent)
         if (live["execution"] not in ("idle", "failed") or live["active_claim"] is not None
                 or live["stopped"] is not False):
             result["reason"] = "execution_unresolved_or_claim_in_use"
@@ -287,20 +310,20 @@ def recommend(route, policy=None, *, target=None, now=None):
             return result
         result["reason"] = "routing_policy_unverified"
         allowed = _allowed(policy, binding, observed_at)
-        if policy["evidence_id"] == live["evidence_id"]:
+        if policy["evidence_id"] in (live["evidence_id"], scope_ref):
             return result
         result["evidence"]["policy"] = policy["evidence_id"]
         result["reason"] = "host_capabilities_unverified"
         available = _available(live["capabilities"])
         permitted = [settings for settings in allowed if settings in available]
-        baseline = _current_route(live.get("existing_route"), permitted)
+        baseline = _current_route(live.get("existing_route"), permitted, independent)
         if live.get("escalation_signal") is not None:
             if (type(live.get("escalation_used")) is not bool
                     or type(live.get("corrections_used")) is not int
                     or not 0 <= live["corrections_used"] <= policy["max_corrections"]):
                 result["reason"] = "escalation_history_unverified"
                 return result
-            return _escalation(result, live["escalation_signal"], live, policy, binding, permitted, baseline)
+            return _escalation(result, live, policy, binding, permitted, baseline, independent)
         if live["execution"] == "failed":
             result["reason"] = "failed_outcome_requires_reassessment"
             return result
