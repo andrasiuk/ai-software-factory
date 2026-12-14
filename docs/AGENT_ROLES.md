@@ -18,10 +18,11 @@ Tech Lead, Frontend Developer, Backend Developer, Full-stack Developer,
 Code Reviewer, QA Engineer, DevOps Engineer and Prompt Engineer.
 
 Each role has a canonical file under `agents/prompts/`. Prompt Engineer is
-version `2.0.0`. BA, PM, Tech Lead, Backend, Frontend, Reviewer and QA have
-`1.2.0` candidates. Architect, Full-stack and DevOps are `1.1.0`; the shared
-contract is `1.1.0`. These versions add technical role selection and a portable
-local application security baseline without a new employee or tool authority.
+version `2.0.0`. PM `1.3.0` defines the
+[owner work modes](OPERATING_GUIDE.md#direct-the-pm). BA, Tech Lead, Backend,
+Frontend, Reviewer and QA have `1.2.0` candidates. Architect, Full-stack and
+DevOps are `1.1.0`. The shared local application security baseline is in
+contract `1.1.0`.
 Combine that file with `agents/prompts/contract.md`. Each `.agents/skills/`
 entry links to those two files. The prefix `factory-` avoids collisions with
 existing personal roles such as `business-analyst`; it changes no responsibility.

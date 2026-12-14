@@ -1,10 +1,9 @@
 # Conversation role selection
 
 Selection contract version: `1.0.0`. Registry selection schema: `1`.
-Factory release candidate: `1.0.0-pre.5`; operational role versions are unchanged.
-This contract is procedural guidance for Codex. The resolver is an offline
-validator, not a model router, daemon, authorization mechanism or persistent
-Codex configuration feature. There is no token-savings measurement or claim.
+Factory release candidate: `1.0.0-pre.5`. The registry records individual role
+versions. This contract is procedural guidance for Codex. The resolver validates
+local role selection offline. There is no token-savings measurement or claim.
 
 ## Select, retain and recover
 
@@ -70,9 +69,10 @@ policy. A registry change does not silently upgrade active context.
 
 Legacy pre.4 application packs are read locally using their canonical IDs and
 display names. They do not gain aliases from current factory metadata. Missing
-PM stays unavailable. New pack metadata carries aliases/default/scope, while the
-eleven role prompt/skill bytes and selected managed file set remain unchanged.
-Only a separately authorized managed update changes an existing application.
+PM stays unavailable. New pack metadata carries aliases/default/scope. Role
+selection preserves the managed file set. Only a separately
+authorized managed update changes an existing application's pinned bytes.
+An existing application on PM 1.2.0 continues using that version until adoption.
 
 ## Owner role and boundaries
 
@@ -86,6 +86,22 @@ Scope/aliases describe intent and availability, not technical permissions. A
 selected PM cannot implement an unready ticket; an architect cannot approve its
 own work as independent; a role switch cannot authorize a merge, paid service or
 worker launch. All existing factory gates apply.
+
+## PM work and recovery
+
+PM 1.3.0 uses the [owner work modes](OPERATING_GUIDE.md#direct-the-pm) to decide
+what to do after its role has been selected. Keep the approved delivery boundary
+separate from the role checkpoint. On a role switch keep the PM run dormant.
+Returning to PM leaves it dormant until an applicable owner instruction resumes
+one verified run. A new conversation starts without any prior run authority.
+
+For same-conversation compaction, keep references to the approved boundary,
+latest direct owner decision, correction count and pending actions when the host
+supports them. Recover role pins and refresh the live delivery facts before
+resuming. A checkpoint helps locate evidence. It does not grant authorization.
+With incomplete or ambiguous evidence, hold affected actions and ask for the
+one missing choice that changes the permitted action, if a choice is required.
+See the [ENG-38 behavior protocol](implementation/ENG-38-behavioral-validation.md).
 
 ## Behavioral acceptance
 

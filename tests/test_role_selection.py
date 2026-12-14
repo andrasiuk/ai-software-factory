@@ -258,6 +258,31 @@ class RoleSelectionTests(unittest.TestCase):
                 self.assertEqual((self.target / path).read_bytes(), data)
         self.assertEqual(resolve(self.target, 'QA')['role_id'], 'qa-engineer')
 
+    def test_prior_pm_pack_keeps_its_pins_when_factory_pm_is_newer(self):
+        older_source = self.factory_copy()
+        pm = next(role for role in self.registry['roles'] if role['id'] == 'project-manager')
+        pm['version'] = '1.2.0'
+        (older_source / pm['prompt']).write_text(
+            '# Project Manager fixture\n\nRole ID: `project-manager`\nVersion: `1.2.0`\n')
+        (older_source / pm['skill']).write_text(
+            '---\nname: factory-project-manager\nmetadata:\n'
+            '  version: "1.2.0"\n  role_id: "project-manager"\n---\n\n'
+            '[Contract](../../../agents/prompts/contract.md)\n'
+            '[Prompt](../../../agents/prompts/project-manager.md)\n')
+        self.write_registry(self.registry)
+
+        app = self.target / 'installed-app'
+        app.mkdir()
+        manifest = install(app, ['project-manager'], source=older_source)
+        installed = resolve(app)
+        factory = resolve(ROOT)
+        self.assertEqual(installed['role_version'], '1.2.0')
+        self.assertNotEqual(factory['role_version'], installed['role_version'])
+        self.assertEqual(resolve(app, current=installed['checkpoint']), installed)
+        self.assertEqual(installed['checkpoint']['instruction_sha256'],
+                         {path: manifest['files'][path] for path in installed['instructions']})
+        self.assertEqual(json.loads((app / '.factory/manifest.json').read_text()), manifest)
+
     def test_application_without_pm_never_uses_factory_default(self):
         install(self.target, ['qa-engineer'])
         with self.assertRaises(ValueError):

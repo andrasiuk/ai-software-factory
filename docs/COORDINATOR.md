@@ -33,6 +33,29 @@ A small task uses the technical ticket directly. A multi-step task can add one
 linked execution plan. The coordinator does not rewrite requirements into a
 second bespoke prompt. Stable role instructions and current task data stay separate.
 
+## Execution boundary
+
+Read the entire current owner turn before calling a tool that can cause an
+effect. In Discuss and Status use read-only inspection. In Plan return drafts
+by default. Create agreed tickets only with a direct owner instruction. Verify
+the exact repository and Linear workspace, team and project.
+Check for duplicates, create each missing agreed ticket and verify its
+membership on readback. Hold further writes if the readback mismatches.
+
+For Execute record the verified target, objective, approved scope reference,
+permitted writes, worker-launch permission, stopping point and correction
+round limit. Reuse an approved limit if available. Track remaining rounds so a
+resume cannot restart the counter. Tool read retries follow the shared
+contract. Keep one active worker per ticket and require independent Code Review
+and QA on the current revision. Preserve a new idea as a plan until scope is
+approved. The [owner work modes](OPERATING_GUIDE.md#direct-the-pm) apply even
+when a helper returns a technically available next operation.
+
+On Stop, halt new actions for the affected work. Observe operations already in
+flight where read-only evidence is available and report unknown outcomes.
+Closing, reverting or cancelling requires its own authority. An explicitly
+authorized merge still uses the separate [F07 preflight](SDLC.md#ready-to-merge-and-definition-of-done).
+
 ## Technical routing before implementation
 
 PM is the owner's delivery contact; Tech Lead owns the implementation-role
@@ -177,11 +200,17 @@ control owners, checks and justified exceptions; reuse approved policy for
 unchanged boundaries. The shared contract carries the portable baseline.
 Do not put credentials, dumps or unnecessary account metadata into a packet.
 
-On resume, compare live ticket, claims and head with the last checkpoint. A changed
-requirement or commit invalidates affected readiness/approval evidence. Uncertain
-writes require readback before retries. Never steal an active claim, poll forever,
-or convert a timeout to successful completion. The PM reports the blocked action,
-its owner and the smallest next step while continuing independent authorized work.
+On Resume, recover a unique verified run from this conversation with its
+original execution boundary and remaining correction rounds. Compare the live
+target, scope, dependencies, ticket, claims and head with that boundary. A
+changed requirement or commit invalidates affected evidence. A role switch,
+context compaction or new conversation grants no delivery authority. For multiple
+plausible runs, ask one question before acting.
+
+Uncertain writes require readback before retries. Never steal an active claim,
+poll forever or convert a timeout to successful completion. The PM reports the
+blocked action, its owner and the smallest next step while continuing other
+authorized work where the owner's latest boundary permits it.
 
 ## Limits and acceptance
 
