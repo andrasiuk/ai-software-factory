@@ -188,7 +188,9 @@ Synthetic checks exercise exactly two accepted runs, one failed product run,
 a separate authority case and older unmeasured records. Start F19 with a
 frozen fixture, identical criteria and comparable settings. If token capture
 is incomplete, retain timing and quality results and record the coverage gap.
-No actual benchmark, customer session logs or measured savings are claimed here.
+The F16 analyzer was verified with synthetic inputs. See the separate
+[F19 controlled comparison](implementation/ENG-47-comparative-evaluation.md)
+for observed model runs, fixture outcomes and unresolved measurements.
 
 ## Actual validation versus remaining work
 
