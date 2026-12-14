@@ -8,19 +8,7 @@ import shutil
 import tempfile
 
 from install_skills import ROOT, install
-
-
-WORKER_ONLY_ROLES = (
-    "business-analyst",
-    "tech-lead",
-    "fullstack-developer",
-    "code-reviewer",
-    "qa-engineer",
-)
-ROLE_PROFILES = {
-    "managed": ("project-manager", *WORKER_ONLY_ROLES),
-    "worker-only": WORKER_ONLY_ROLES,
-}
+from select_role import ROLE_PROFILES
 
 
 def bootstrap(target, name, roles=None, *, profile=None):
@@ -46,8 +34,9 @@ def bootstrap(target, name, roles=None, *, profile=None):
         raise ValueError("target parent must not be a symlink")
     with tempfile.TemporaryDirectory(prefix="factory-scaffold-", dir=target.parent) as temp:
         staging = Path(temp) / "project"
-        shutil.copytree(ROOT / "templates/project", staging)
-        for support_file in ("publication_guard.py", "ci_evidence.py"):
+        shutil.copytree(ROOT / "templates/project", staging,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        for support_file in ("publication_guard.py", "ci_evidence.py", "select_role.py"):
             shutil.copyfile(ROOT / "scripts" / support_file, staging / "scripts" / support_file)
         for path in staging.rglob("*"):
             if path.is_file():

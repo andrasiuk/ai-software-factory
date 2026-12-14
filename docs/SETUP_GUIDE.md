@@ -93,6 +93,11 @@ Project and environment links, then approve project-specific product, business,
 architecture and test documents. The application check fails until product tests
 exist. Update an existing pack with its original ordered role list using
 `scripts/install_skills.py --target <existing-project> --roles <role-id> ...`.
+Managed updates and CI validate the same project profile. A profile-bound pack
+requires matching `role_profile` in `.factory/project.json`. An unbound pack can
+omit the profile, and any supplied profile must match the installed pack.
+A named profile supplied for a legacy pack must match its ordered role list.
+Malformed project metadata blocks installation before managed files are written.
 Role-set migrations and conflicts require an explicit reviewed change.
 
 Prompt Engineer requires the owner's existing Lyra installation in the executing
@@ -103,8 +108,49 @@ private channel. Do not commit it to public repositories. Other roles work
 without Lyra. Old packs containing a managed Lyra copy need explicit migration;
 use a new target for a clean installation instead of silently deleting files.
 
-Use a reviewed central release/commit for installations. Commit the managed pack
-and manifest in the app repo for Cloud portability. Do not copy all central docs.
+Use a reviewed central release or commit for installations. Commit the managed
+pack and manifest in the application repository for Cloud portability.
+
+### Verify an installed role pack
+
+From a newly generated application, run the standard validation command or the
+read-only pack check on its own.
+
+```bash
+python3 scripts/check.py
+python3 scripts/select_role.py --verify-pack
+```
+
+The Python scaffold checks the entire installed pack before discovering product
+tests. The verifier checks the installed registry, ordered roles and profile,
+instruction identities and links, and every managed file digest. Both commands
+work offline. The standalone command runs only the pack check, so a repository
+with custom CI can run it alongside its existing build, tests and publication
+checks. For that opt-in path, add the reviewed `scripts/select_role.py` from the
+chosen Factory revision to the application in a separate reviewed change.
+
+New installations record a canonical pack digest. The installer records a source
+revision when the actual instruction inputs match the corresponding local Git
+commit. A source archive without Git history or locally changed inputs leaves the source
+revision unknown. A local manifest check establishes integrity, and valid
+legacy packs without provenance metadata also report integrity with unverified
+provenance.
+
+For approved provenance, an operator prepares a separate JSON record from the
+accepted Factory revision and independently reviewed pack digest. Supply the
+record from protected release or CI configuration outside the application checkout.
+Use its exact `source_revision` and `pack_digest` with integer `schema_version`
+set to 1.
+
+```bash
+python3 scripts/select_role.py --verify-pack --approved-pack /path/to/approved-pack.json
+python3 scripts/check.py --approved-pack /path/to/approved-pack.json
+```
+
+The verifier reports approved provenance when both pins match. A missing or
+inconsistent supplied pin fails the check. When a pack check fails, restore the
+last accepted package and its matching verifier, then rerun the product checks.
+Role-pack migrations have their own approval.
 
 ## 6. Enable hosted CI and finish pilot
 
